@@ -548,10 +548,30 @@ README.md                              This file
 
 ---
 
+## AI Tools and APIs Disclosure
+
+**In this repository (front-end edition):** no AI model or external API is called. All results on the dashboard are hard-coded sample data, and the login is a client-side demo check.
+
+**In the full AgroSentinel project (not included here):**
+
+| Tool / API | Provider | Used for |
+|---|---|---|
+| Gemini Flash models (vision) | Google | Reading leaf photos and returning symptom features |
+| gemini-embedding-001 | Google | Text embeddings for retrieving similar past cases |
+| OpenRouter | OpenRouter | Fallback route to a language model |
+| Open-Meteo API | Open-Meteo | Weather and wind history (no AI) |
+| ISRIC SoilGrids API | ISRIC | Soil properties (no AI) |
+
+**AI assistance in development:** parts of the code and documentation were written with the help of Claude Code (Anthropic), an AI coding assistant. The team reviewed and tested the output.
+
+**Note on figures:** percentages and benchmark numbers above come from early internal tests and are not independently validated.
+
+---
+
 ## License
 
-Proprietary. All rights reserved.
+Released under the [MIT License](LICENSE).
 
-Developed by Team **Green Human** — Bangladesh University of Engineering and Technology (BUET).
+Developed by Team **Green Hydra**.
 
 *NAIMUL ISLAM*
