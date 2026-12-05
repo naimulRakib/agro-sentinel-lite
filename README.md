@@ -1,3 +1,7 @@
+> **Hackathon edition: front-end only.** This repo has only the user interface (Next.js static export, sample data, client-side demo login `farmer1@gmail.com` / `12345678`). The backend parts described below (API routes, Supabase, AI pipeline) live in the full project and are not included here.
+>
+> Run: `npm install && npm run dev`
+
 # AgroSentinel
 
 **AI-powered crop disease and industrial pollution diagnosis platform for Bangladesh farmers**
