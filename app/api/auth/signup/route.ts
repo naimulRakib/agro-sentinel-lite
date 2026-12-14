@@ -4,11 +4,13 @@ import { NextResponse } from 'next/server'
 import { withSessionCookie } from '@/lib/auth/session'
 import { signupSchema } from '@/lib/auth/validation'
 import { db } from '@/lib/db'
+import { allow } from '@/lib/rateLimit'
 
 export async function POST(request: Request) {
   const parsed = signupSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: 'invalid' }, { status: 400 })
   const { password, ...data } = parsed.data
+  if (!allow('signup', 30, 10 * 60_000)) return NextResponse.json({ error: 'rate' }, { status: 429 })
 
   try {
     // Public sign-up only ever creates farmers; dealer accounts are provisioned separately.

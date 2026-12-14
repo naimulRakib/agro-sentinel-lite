@@ -1,0 +1,94 @@
+import 'server-only'
+import type { Farm } from '@prisma/client'
+import { db } from '../db'
+import { distanceKm } from '../engine/geo'
+import type { MetalInput } from '../engine/metal'
+import { diagnose, type Photo } from '../engine/pipeline'
+import { ABIOTIC, SPRAY } from '../engine/thresholds'
+import { analyseWithGemini } from '../vision/gemini'
+import { getWeather } from '../weather/openMeteo'
+import { saveImage } from './images'
+import { isoWeek } from './week'
+
+const daysAgo = (now: Date, days: number) => new Date(now.getTime() - days * 86_400_000)
+
+async function neighbourDrift(farm: Farm, now: Date) {
+  const events = await db.sprayEvent.findMany({
+    where: { farmId: { not: farm.id }, at: { gte: new Date(now.getTime() - SPRAY.driftHours * 3_600_000), lte: now } },
+    include: { farm: true },
+  })
+  return events.some((e) => distanceKm(farm, e.farm) <= SPRAY.driftRadiusKm)
+}
+
+/** Gathers the evidence, asks the engine, stores the result. The caller has checked ownership. */
+export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer; mime: string; ext: string }) {
+  const now = new Date()
+  const diseases = await db.disease.findMany()
+  // Only real, decided scans from this plot count as history.
+  const history = { farmId: farm.id, isDemoData: false, abstained: false }
+
+  const [vision, weather, sources, zone, survey, drift, abioticScans30d, metalScans90d] = await Promise.all([
+    analyseWithGemini(image.bytes, image.mime, diseases),
+    getWeather(farm.lat, farm.lng),
+    db.factory.findMany(),
+    db.zoneRisk.findUnique({ where: { district: farm.district } }),
+    db.survey.findUnique({ where: { farmId_weekIso: { farmId: farm.id, weekIso: isoWeek(now) } } }),
+    neighbourDrift(farm, now),
+    db.scan.count({ where: { ...history, abioticScore: { gte: ABIOTIC.leaningScore }, createdAt: { gte: daysAgo(now, 30) } } }),
+    db.scan.count({ where: { ...history, metalScore: { gte: ABIOTIC.leaningScore }, createdAt: { gte: daysAgo(now, 90) } } }),
+  ])
+
+  const best = vision?.candidates.slice().sort((a, b) => b.confidence - a.confidence)[0]
+  const disease = best && diseases.find((d) => d.id === best.disease_id) // unknown ids are dropped
+  const photo: Photo = {
+    isRiceLeaf: vision?.is_rice_leaf ?? null,
+    usable: vision?.usable ?? false,
+    burnPattern: vision?.burn_pattern ?? 0,
+    disease: disease ? { ...disease, confidence: best.confidence } : null,
+  }
+
+  const { verdict, exposure } = diagnose({
+    field: farm,
+    sources: sources.map((s) => ({ ...s, activeMonths: s.activeMonths as number[] })),
+    weather: weather.hours,
+    now,
+    photo,
+    canalContaminated: farm.canalContaminated,
+    soilPh: farm.soilPh,
+    arsenicRisk: (zone?.arsenicRisk ?? null) as MetalInput['arsenicRisk'],
+    neighbourSameProblem: farm.neighbourSameProblem,
+    smokeSeen: survey?.smokeSeen ?? false,
+    waterColorChange: survey?.waterColorChange ?? false,
+    neighbourDrift: drift || (survey?.neighbourSprayed ?? false),
+    abioticScans30d,
+    metalScans90d,
+  })
+
+  return db.scan.create({
+    data: {
+      userId,
+      farmId: farm.id,
+      imagePath: await saveImage(image.bytes, image.ext),
+      visionJson: vision ?? undefined,
+      bioticScore: verdict.detection_scores.biotic.percentage / 100,
+      abioticScore: verdict.detection_scores.abiotic.percentage / 100,
+      metalScore: verdict.detection_scores.heavy_metal.percentage / 100,
+      primaryCause: verdict.primary_cause,
+      secondaryCause: verdict.secondary_cause,
+      confidence: verdict.confidence,
+      abstained: verdict.primary_cause === 'unknown',
+      spraySuppressed: verdict.spray_suppressed,
+      overrides: verdict.trace.overrides,
+      // Stored with its inputs' provenance so the result page can say what was and was not available.
+      trace: JSON.parse(JSON.stringify({
+        verdict,
+        sources: exposure.sources.slice(0, 3),
+        weatherAt: weather.fetchedAt,
+        surveyed: Boolean(survey),
+        photoAnalysed: vision !== null,
+      })),
+      verdictBn: verdict.final_diagnosis,
+      remedyBn: verdict.remedy_bn,
+    },
+  })
+}

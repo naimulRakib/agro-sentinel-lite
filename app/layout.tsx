@@ -37,6 +37,7 @@ const NAV = [
   { href: '/#how', label: 'How it works' },
   { href: '/#features', label: 'What you can do' },
   { href: '/#status', label: 'Project status' },
+  { href: '/demo', label: 'Sample scenarios' },
 ]
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -137,9 +138,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </p>
             </div>
             <div className="grid gap-1.5 text-sm text-[var(--ink-2)] md:justify-items-end md:text-right">
-              <p className="font-semibold text-[var(--ink)]">Prepared for the AI Congress</p>
-              <p>Daffodil International University</p>
-              <p>GreenHydra research team</p>
+              <p className="font-semibold text-[var(--ink)]">Built for Aethermind 2026</p>
+              <p>Team Green Hydra</p>
             </div>
           </div>
           <div className="border-t border-[var(--line)] bg-[var(--paper)]">

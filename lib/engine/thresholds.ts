@@ -21,3 +21,66 @@ export const EXPOSURE = {
   /** Dose treated as "fully exposed" when normalising to 0..1 (about 40 h on the centre line, 1 km away). */
   saturationDose: 20,
 } as const
+
+/** A named piece of evidence and what it added. These rows drive the "Why?" panel. */
+export interface Contribution {
+  key: string
+  label: string
+  points: number
+}
+
+export const ABIOTIC = {
+  plume: 0.5, // scaled by exposure level; wind from a source is the strongest signal
+  burnPattern: 0.25, // scaled by what the photo shows
+  contaminatedCanal: 0.15,
+  smokeSeen: 0.08,
+  neighbourDrift: 0.1,
+  waterColorChange: 0.07,
+  neighbourSameProblem: 0.05,
+  repeatedPattern: 0.1,
+  repeatedPatternScans: 3, // within 30 days
+  leaningScore: 0.4, // a past scan counts as "leaning" from this score up
+} as const
+
+/** Points out of 100. */
+export const METAL = {
+  arsenic: { low: 5, medium: 12, high: 20 },
+  contaminatedCanal: 15,
+  lowPh: 8, // acidic soil makes metals more available to the plant
+  lowPhBelow: 5.5,
+  historyPerScan: 10,
+  historyMax: 30,
+  waterColorChange: 10,
+  sourceRadiusKm: 10,
+  tanneryOrDyeing: 15,
+  otherSource: 7,
+  severity: { moderate: 25, high: 50, critical: 75 },
+} as const
+
+export const BIOTIC = {
+  visionWeight: 0.7, // the model alone can never give more than this
+  strongWeather: { humidity: 85, wetDays: 5, bonus: 0.15 },
+  mildWeather: { humidity: 75, wetDays: 3, bonus: 0.08 },
+  wetDayMm: 1,
+  mimicAbioticAbove: 0.3,
+  mimicCap: 0.65,
+} as const
+
+export const FUSE = {
+  abioticOverride: 0.6,
+  plumeSuppressLevel: 0.35,
+  minTopScore: 0.4,
+  minMargin: 0.1,
+  compoundSecond: 0.45,
+} as const
+
+export const SPRAY = {
+  maxWindKmh: 15,
+  maxRain24hMm: 5,
+  reentryHours: 72,
+  horizonHours: 48,
+  firstHour: 6, // local time; no night spraying advice
+  lastHour: 17,
+  driftRadiusKm: 0.5,
+  driftHours: 6,
+} as const

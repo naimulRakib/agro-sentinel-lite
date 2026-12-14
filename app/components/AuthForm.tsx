@@ -6,6 +6,7 @@ const ERRORS: Record<string, string> = {
   credentials: 'Wrong email or password. · ইমেইল বা পাসওয়ার্ড ভুল হয়েছে',
   exists: 'This email already has an account. · এই ইমেইলে আগেই একাউন্ট আছে',
   invalid: 'Check the form: a valid email and at least 8 characters. · তথ্যগুলো আবার দেখুন',
+  rate: 'Too many attempts. Wait a few minutes. · কিছুক্ষণ পরে চেষ্টা করুন',
   network: 'Could not reach the server. Try again. · আবার চেষ্টা করুন',
 }
 

@@ -1,0 +1,49 @@
+/* eslint-disable @next/next/no-img-element -- private image served by an authenticated route */
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import ScanVerdict from '../../components/ScanVerdict'
+import WhyPanel from '../../components/WhyPanel'
+import { requireSession } from '@/lib/auth/session'
+import { db } from '@/lib/db'
+import type { SourceDose } from '@/lib/engine/exposure'
+import type { Verdict } from '@/lib/engine/fuse'
+
+export const metadata = { title: 'Scan result' }
+
+interface Trace {
+  verdict: Verdict
+  sources: SourceDose[]
+  weatherAt: string | null
+  surveyed: boolean
+  photoAnalysed: boolean
+}
+
+export default async function ResultPage({ params }: { params: Promise<{ id: string }> }) {
+  const session = await requireSession()
+  const scan = await db.scan.findFirst({ where: { id: (await params).id, userId: session.userId }, include: { farm: true } })
+  if (!scan?.trace) notFound()
+  const { verdict, sources, weatherAt, surveyed, photoAnalysed } = scan.trace as unknown as Trace
+
+  const missing = [
+    !photoAnalysed && 'The photo could not be analysed (the AI service is not configured or did not answer).',
+    !weatherAt && 'Weather was unavailable, so smoke exposure was not calculated.',
+    !surveyed && 'This week’s survey is not filled in.',
+  ].filter(Boolean)
+
+  return (
+    <div className="container-x grid max-w-3xl gap-5 py-8">
+      <h1 className="section-title">{scan.farm.name}</h1>
+      <p className="m-0 text-[13px] text-[var(--ink-3)]">{scan.createdAt.toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })}</p>
+      {missing.length > 0 && (
+        <ul role="status" className="card m-0 list-none text-[14px]" style={{ background: 'var(--warn-soft)' }}>{missing.map((m) => <li key={String(m)}>{m}</li>)}</ul>
+      )}
+      {scan.imagePath && <img src={`/api/scans/${scan.id}/image`} alt="Scanned leaf" className="max-h-72 rounded-lg object-contain" />}
+      <ScanVerdict result={verdict} />
+      <WhyPanel verdict={verdict} sources={sources} />
+      <div className="flex gap-3">
+        <Link href="/scan" className="btn-primary no-underline">New scan</Link>
+        <Link href="/dashboard" className="btn-ghost no-underline">Dashboard</Link>
+      </div>
+    </div>
+  )
+}

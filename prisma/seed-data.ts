@@ -59,27 +59,34 @@ export const FARMS = [
 ]
 
 const DRY_SEASON = [11, 12, 1, 2, 3, 4] // brick kilns fire in the dry season
-const TYPES = [
-  { type: 'brick_kiln', baseLoad: 1.2, activeMonths: DRY_SEASON },
-  { type: 'dyeing', baseLoad: 0.9, activeMonths: [] as number[] },
-  { type: 'tannery', baseLoad: 1.0, activeMonths: [] },
-  { type: 'textile', baseLoad: 0.6, activeMonths: [] },
+const KINDS = {
+  brick_kiln: { baseLoad: 1.2, activeMonths: DRY_SEASON },
+  dyeing: { baseLoad: 0.9, activeMonths: [] as number[] },
+  tannery: { baseLoad: 1.0, activeMonths: [] as number[] },
+  textile: { baseLoad: 0.6, activeMonths: [] as number[] },
+}
+
+/**
+ * [farm index, type, compass bearing from the farm, km]. Sources sit on particular
+ * sides only, so exposure depends on the wind. Winter wind here is mostly northerly:
+ * Savar has a kiln to the north, Gazipur only has sources to the south, and
+ * Narayanganj has wet-processing industry close by.
+ */
+const LAYOUT: [number, keyof typeof KINDS, number, number][] = [
+  [0, 'brick_kiln', 350, 2.5], [0, 'textile', 90, 5], [0, 'tannery', 180, 6],
+  [1, 'textile', 180, 6], [1, 'dyeing', 210, 8],
+  [2, 'dyeing', 20, 3], [2, 'brick_kiln', 120, 4], [2, 'textile', 270, 2],
 ]
 
-/** 8 illustrative sources around each demo farm, at fixed bearings and distances. */
-export const FACTORIES = FARMS.flatMap((farm) =>
-  Array.from({ length: 8 }, (_, i) => {
-    const kind = TYPES[i % TYPES.length]
-    const bearing = (i * 45 * Math.PI) / 180
-    const km = 1 + (i % 4) * 1.5
-    return {
-      name: `Illustrative ${kind.type.replace('_', ' ')} ${farm.district} ${i + 1}`,
-      type: kind.type,
-      lat: farm.lat + (km / 111) * Math.cos(bearing),
-      lng: farm.lng + (km / (111 * Math.cos((farm.lat * Math.PI) / 180))) * Math.sin(bearing),
-      baseLoad: kind.baseLoad,
-      coneDeg: 45,
-      activeMonths: kind.activeMonths,
-    }
-  }),
-)
+export const FACTORIES = LAYOUT.map(([index, type, degrees, km]) => {
+  const farm = FARMS[index]
+  const bearing = (degrees * Math.PI) / 180
+  return {
+    name: `Illustrative ${type.replace('_', ' ')}, ${farm.district}`,
+    type,
+    lat: farm.lat + (km / 111) * Math.cos(bearing),
+    lng: farm.lng + (km / (111 * Math.cos((farm.lat * Math.PI) / 180))) * Math.sin(bearing),
+    coneDeg: 45,
+    ...KINDS[type],
+  }
+})

@@ -1,44 +1,100 @@
+import Link from 'next/link'
 import ConditionTiles from '../components/ConditionTiles'
-import ScanVerdict, { type VerdictInput } from '../components/ScanVerdict'
 import { requireSession } from '@/lib/auth/session'
+import { db } from '@/lib/db'
+import { computeExposure } from '@/lib/engine/exposure'
+import type { WeatherHour } from '@/lib/engine/pipeline'
+import { spraySafeWindow } from '@/lib/engine/spraySafe'
+import { FUSE, SPRAY, EXPOSURE } from '@/lib/engine/thresholds'
+import { distanceKm } from '@/lib/engine/geo'
+import { getWeather } from '@/lib/weather/openMeteo'
 
-export const metadata = { title: 'Dashboard (sample data)' }
+export const metadata = { title: 'Dashboard' }
 
-// Sample results that show how each cause is presented. Not real scans.
-const SAMPLES: { title: string; result: VerdictInput }[] = [
-  { title: 'Burn after brick-kiln smoke', result: {
-    primary_cause: 'abiotic', final_diagnosis: 'রাসায়নিক পোড়া (ধোঁয়া)', spray_suppressed: true,
-    reasoning_bn: 'পাতার আগা সাদা হয়ে পুড়েছে, কোনো ছত্রাকের দাগ নেই, এবং গত সপ্তাহে বাতাস ইটভাটার দিক থেকে এসেছে।',
-    remedy_bn: 'ছত্রাকনাশক দেবেন না। সেচ দিন এবং ধোঁয়ার তারিখ লিখে রাখুন।',
-    detection_scores: { biotic: { percentage: 12 }, abiotic: { percentage: 81 }, heavy_metal: { percentage: 20 } } } },
-  { title: 'Rice blast in a humid week', result: {
-    primary_cause: 'biotic', final_diagnosis: 'ধানের ব্লাস্ট রোগ',
-    reasoning_bn: 'চোখের মতো দাগ, ধূসর কেন্দ্র ও বাদামি কিনারা; আর্দ্রতা ৯০% এর বেশি।',
-    remedy_bn: 'কৃষি কর্মকর্তার সাথে নিশ্চিত হয়ে অনুমোদিত ছত্রাকনাশক দিন।',
-    detection_scores: { biotic: { percentage: 78 }, abiotic: { percentage: 15 }, heavy_metal: { percentage: 8 } } } },
-  { title: 'Chlorosis near an effluent canal', result: {
-    primary_cause: 'heavy_metal', final_diagnosis: 'ভারী ধাতুর চাপ (সম্ভাব্য)', spray_suppressed: true,
-    reasoning_bn: 'শিরার মাঝে হলুদ ভাব, গাছ খাটো, এবং সেচের পানি কারখানার নালা থেকে আসে।',
-    remedy_bn: 'পরের চাষের আগে মাটি ও পানি পরীক্ষা করান।',
-    detection_scores: { biotic: { percentage: 6 }, abiotic: { percentage: 30 }, heavy_metal: { percentage: 72 } } } },
-]
+const CAUSE: Record<string, string> = { biotic: 'Crop disease', abiotic: 'Smoke or chemical', heavy_metal: 'Heavy metal', unknown: 'Not sure' }
+const when = (iso: string | Date) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', hour: '2-digit', minute: '2-digit' })
 
-export default async function Dashboard() {
-  await requireSession()
+type Farm = Awaited<ReturnType<typeof db.farm.findMany>>[number]
+
+async function PlotConditions({ farm }: { farm: Farm }) {
+  const now = new Date()
+  const [weather, factories, lastSpray, lastScan] = await Promise.all([
+    getWeather(farm.lat, farm.lng),
+    db.factory.findMany(),
+    db.sprayEvent.findFirst({ where: { farmId: farm.id }, orderBy: { at: 'desc' } }),
+    db.scan.findFirst({ where: { farmId: farm.id, createdAt: { gte: new Date(now.getTime() - SPRAY.reentryHours * 3_600_000) } }, orderBy: { createdAt: 'desc' } }),
+  ])
+  const current: WeatherHour | undefined = weather.hours.filter((h) => Date.parse(h.time) <= now.getTime()).at(-1)
+  if (!current) return <p className="card">Weather is unavailable right now. · আবহাওয়ার তথ্য পাওয়া যাচ্ছে না</p>
+
+  const sources = factories.map((f) => ({ ...f, activeMonths: f.activeMonths as number[] }))
+  const exposure = computeExposure(farm, sources, weather.hours, now)
+  const today = now.toISOString().slice(0, 10)
+  const suppressed = exposure.level >= FUSE.plumeSuppressLevel || (lastScan?.spraySuppressed ?? false)
+  const window = spraySafeWindow(weather.hours, now, lastSpray?.at ?? null, suppressed)
+  const next = window.find((h) => h.safe)
+
   return (
-    <main className="container-x grid gap-8 py-8">
-      <header className="grid gap-1">
-        <p className="eyebrow">Sample data</p>
-        <h1 className="section-title">Farm dashboard</h1>
-        <p className="text-[var(--ink-2)]">These conditions and scans are examples, built to show how results are presented.</p>
+    <>
+      <ConditionTiles
+        temperature={Math.round(current.temperatureC)} humidity={Math.round(current.humidity)} precipitationMm={current.precipitationMm}
+        windSpeedKmh={Math.round(current.speedKmh)} windFromDeg={Math.round(current.fromDeg)}
+        maxTemperature={Math.round(Math.max(...weather.hours.filter((h) => h.time.startsWith(today)).map((h) => h.temperatureC)))}
+        plumesActive={exposure.sources.length}
+        sourcesMonitored={sources.filter((s) => distanceKm(s, farm) <= EXPOSURE.maxDistanceKm).length}
+      />
+      <section className="card grid gap-2">
+        <h2 className="m-0 text-[1.1rem] font-semibold">Spray weather, next 48 hours · স্প্রে করার আবহাওয়া</h2>
+        <p className="m-0 text-[14px]">
+          {next ? `Weather first allows spraying: ${when(next.time)}. Only spray if a confirmed problem needs it.`
+            : `No suitable time: ${window[0]?.reason ?? 'no daylight hours in the forecast'}.`}
+        </p>
+        <div className="flex gap-0.5" role="img" aria-label={`${window.filter((h) => h.safe).length} of ${window.length} daylight hours suitable`}>
+          {window.map((h) => <span key={h.time} title={`${when(h.time)}: ${h.reason ?? 'suitable'}`} className="h-6 flex-1 rounded-sm" style={{ background: h.safe ? 'var(--safe)' : 'var(--line-strong)' }} />)}
+        </div>
+      </section>
+    </>
+  )
+}
+
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ farm?: string }> }) {
+  const session = await requireSession()
+  const [farms, scans] = await Promise.all([
+    db.farm.findMany({ where: { userId: session.userId }, orderBy: { name: 'asc' } }),
+    db.scan.findMany({ where: { userId: session.userId }, orderBy: { createdAt: 'desc' }, take: 8, include: { farm: true } }),
+  ])
+  const selected = (await searchParams).farm
+  const farm = farms.find((f) => f.id === selected) ?? farms[0]
+
+  return (
+    <div className="container-x grid gap-6 py-8">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="section-title">Hello, {session.name}</h1>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/scan" className="btn-primary no-underline">New scan</Link>
+          <Link href="/survey" className="btn-ghost no-underline">Weekly survey</Link>
+          <Link href="/farm/setup" className="btn-ghost no-underline">Add plot</Link>
+        </div>
       </header>
-      <ConditionTiles temperature={26} humidity={88} precipitationMm={4} windSpeedKmh={9} windFromDeg={135} maxTemperature={31} plumesActive={1} sourcesMonitored={6} />
-      {SAMPLES.map((s) => (
-        <section key={s.title} className="grid gap-3">
-          <h2 className="text-[1.15rem] font-semibold">{s.title}</h2>
-          <ScanVerdict result={s.result} />
-        </section>
-      ))}
-    </main>
+      {!farm ? <p className="card">Register a plot to start. · শুরু করতে একটি জমি যোগ করুন</p> : (
+        <>
+          <nav aria-label="Plots" className="flex flex-wrap gap-2">
+            {farms.map((f) => <Link key={f.id} href={`/dashboard?farm=${f.id}`} aria-current={f.id === farm.id ? 'page' : undefined} className={`${f.id === farm.id ? 'btn-secondary' : 'btn-ghost'} no-underline`}>{f.name}</Link>)}
+          </nav>
+          <PlotConditions farm={farm} />
+          <p className="m-0 text-[12px] text-[var(--ink-3)]">Pollution sources in this build are illustrative, not real sites.</p>
+        </>
+      )}
+      <section className="grid gap-2">
+        <h2 className="m-0 text-[1.1rem] font-semibold">Recent scans</h2>
+        {scans.length === 0 && <p className="m-0 text-[14px] text-[var(--ink-3)]">No scans yet. See the <Link href="/demo">sample scenarios</Link>.</p>}
+        {scans.map((s) => (
+          <Link key={s.id} href={`/scan/${s.id}`} className="card card-sm flex justify-between gap-3 no-underline">
+            <span>{CAUSE[s.primaryCause]} · {s.farm.name}</span>
+            <span className="text-[13px] text-[var(--ink-3)]">{when(s.createdAt)}</span>
+          </Link>
+        ))}
+      </section>
+    </div>
   )
 }

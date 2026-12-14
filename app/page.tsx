@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import {
   ArrowRight, Camera, Users, Wind, Activity, Droplets, CloudRain,
-  Map as MapIcon, Sprout, ClipboardList, Factory, Gauge, ScanSearch,
+  Sprout, ClipboardList, ScanSearch,
   Layers, Scale, ShieldCheck, Check,
 } from 'lucide-react'
 import { getSession } from '@/lib/auth/session'
@@ -57,12 +57,9 @@ const STEPS = [
 ] as const
 
 const FEATURES = [
-  { icon: MapIcon, title: 'Farm and factory map', text: 'See your plots, nearby factories and the plume direction on one map.', tab: 'overview' },
-  { icon: Sprout, title: 'Land registry', text: 'Register each plot, its crop and its boundary once.', tab: 'land' },
-  { icon: ClipboardList, title: 'Weekly field survey', text: 'Answer a few questions about water, smoke and neighbours. They feed every scan.', tab: 'survey' },
-  { icon: ScanSearch, title: 'Diagnostic scan', text: 'Photograph a leaf and get a verdict with reasons and a way to confirm it.', tab: 'scan' },
-  { icon: Factory, title: 'Pollution report', text: 'A summary of pollution-related scans and the sources behind them.', tab: 'pollution' },
-  { icon: Gauge, title: 'Risk assessment', text: 'A farm health score and heavy-metal risk for each plot.', tab: 'risk' },
+  { icon: Sprout, title: 'Plot registry', text: 'Register each plot with its location and water source.', href: '/farm/setup' },
+  { icon: ClipboardList, title: 'Weekly field survey', text: 'Answer three questions about smoke, water and spraying. They feed every scan.', href: '/survey' },
+  { icon: ScanSearch, title: 'Diagnostic scan', text: 'Photograph a leaf and get a verdict with every piece of evidence behind it.', href: '/scan' },
 ] as const
 
 export default async function Home() {
@@ -217,7 +214,7 @@ export default async function Home() {
           </header>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <Link key={f.tab} href={`/dashboard?tab=${f.tab}`}
+              <Link key={f.href} href={f.href}
                 className="group grid content-start gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--paper)] p-5 no-underline transition hover:border-[var(--brand)] hover:bg-white hover:shadow-[var(--shadow-1)]">
                 <span className="grid h-11 w-11 place-items-center rounded-lg bg-white text-[var(--brand)] ring-1 ring-[var(--line)] transition group-hover:bg-[var(--brand)] group-hover:text-white">
                   <f.icon size={22} aria-hidden />
@@ -248,7 +245,7 @@ export default async function Home() {
               'Photo checked against a strict format, with a safe fallback',
               'Three-cause evidence fusion that can say "not sure"',
               'Safety rules that block spray advice near pollution',
-              'Reproducible evaluation tooling',
+              'Every result lists the evidence behind it',
             ]} />
             <StatusCol tone="warn" title="Being validated" items={[
               'Accuracy on real field cases',
