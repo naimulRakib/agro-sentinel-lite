@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import ConditionTiles from '../components/ConditionTiles'
+import SprayLog from '../components/SprayLog'
 import VoiceAsk from '../components/VoiceAsk'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
@@ -8,6 +9,7 @@ import type { WeatherHour } from '@/lib/engine/pipeline'
 import { spraySafeWindow } from '@/lib/engine/spraySafe'
 import { FUSE, SPRAY, EXPOSURE } from '@/lib/engine/thresholds'
 import { distanceKm } from '@/lib/engine/geo'
+import { dhakaDay } from '@/lib/engine/time'
 import { getWeather } from '@/lib/weather/openMeteo'
 
 export const metadata = { title: 'Dashboard' }
@@ -30,7 +32,7 @@ async function PlotConditions({ farm }: { farm: Farm }) {
 
   const sources = factories.map((f) => ({ ...f, activeMonths: f.activeMonths as number[] }))
   const exposure = computeExposure(farm, sources, weather.hours, now)
-  const today = now.toISOString().slice(0, 10)
+  const today = dhakaDay(now)
   const suppressed = exposure.level >= FUSE.plumeSuppressLevel || (lastScan?.spraySuppressed ?? false)
   const window = spraySafeWindow(weather.hours, now, lastSpray?.at ?? null, suppressed)
   const next = window.find((h) => h.safe)
@@ -40,7 +42,7 @@ async function PlotConditions({ farm }: { farm: Farm }) {
       <ConditionTiles
         temperature={Math.round(current.temperatureC)} humidity={Math.round(current.humidity)} precipitationMm={current.precipitationMm}
         windSpeedKmh={Math.round(current.speedKmh)} windFromDeg={Math.round(current.fromDeg)}
-        maxTemperature={Math.round(Math.max(...weather.hours.filter((h) => h.time.startsWith(today)).map((h) => h.temperatureC)))}
+        maxTemperature={Math.round(Math.max(...weather.hours.filter((h) => dhakaDay(h.time) === today).map((h) => h.temperatureC)))}
         plumesActive={exposure.sources.length}
         sourcesMonitored={sources.filter((s) => distanceKm(s, farm) <= EXPOSURE.maxDistanceKm).length}
       />
@@ -53,6 +55,7 @@ async function PlotConditions({ farm }: { farm: Farm }) {
         <div className="flex gap-0.5" role="img" aria-label={`${window.filter((h) => h.safe).length} of ${window.length} daylight hours suitable`}>
           {window.map((h) => <span key={h.time} title={`${when(h.time)}: ${h.reason ?? 'suitable'}`} className="h-6 flex-1 rounded-sm" style={{ background: h.safe ? 'var(--safe)' : 'var(--line-strong)' }} />)}
         </div>
+        <SprayLog farmId={farm.id} />
       </section>
     </>
   )

@@ -5,6 +5,7 @@ import { distanceKm, type LatLng } from './geo'
 import { scoreMetal, type MetalInput } from './metal'
 import { scoreAbiotic } from './signals'
 import { BIOTIC } from './thresholds'
+import { dhakaDay } from './time'
 
 export interface WeatherHour extends WindHour {
   temperatureC: number
@@ -44,7 +45,7 @@ export function weekWeather(weather: WeatherHour[], now: Date) {
   })
   if (!past.length) return { meanHumidity: null, wetDays: null }
   const rain = new Map<string, number>()
-  for (const h of past) rain.set(h.time.slice(0, 10), (rain.get(h.time.slice(0, 10)) ?? 0) + h.precipitationMm)
+  for (const h of past) rain.set(dhakaDay(h.time), (rain.get(dhakaDay(h.time)) ?? 0) + h.precipitationMm)
   return {
     meanHumidity: past.reduce((s, h) => s + h.humidity, 0) / past.length,
     wetDays: [...rain.values()].filter((mm) => mm >= BIOTIC.wetDayMm).length,

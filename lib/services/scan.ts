@@ -62,7 +62,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     neighbourSameProblem: farm.neighbourSameProblem,
     smokeSeen: survey?.smokeSeen ?? false,
     waterColorChange: survey?.waterColorChange ?? false,
-    neighbourDrift: drift || (survey?.neighbourSprayed ?? false),
+    neighbourDrift: drift || Boolean(survey?.neighbourSprayed && now.getTime() - survey.createdAt.getTime() <= SPRAY.driftHours * 3_600_000),
     abioticScans30d,
     metalScans90d,
   })

@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024
-const ROOT = path.join(process.cwd(), 'uploads')
+const ROOT = path.join(process.cwd(), process.env.UPLOAD_DIR || 'uploads')
 
 /** Type from the file's own first bytes; the browser's claimed type is not trusted. */
 export function sniffImage(bytes: Buffer): { mime: string; ext: string } | null {

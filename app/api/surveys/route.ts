@@ -10,6 +10,7 @@ export const POST = authed(async (session, request) => {
   const { farmId, ...answers } = parsed.data
   if (!(await db.farm.findFirst({ where: { id: farmId, userId: session.userId } }))) return fail('not_found', 404)
   const weekIso = isoWeek(new Date())
-  await db.survey.upsert({ where: { farmId_weekIso: { farmId, weekIso } }, update: answers, create: { farmId, weekIso, ...answers } })
+  // createdAt records when these answers were given: the spray question expires after hours.
+  await db.survey.upsert({ where: { farmId_weekIso: { farmId, weekIso } }, update: { ...answers, createdAt: new Date() }, create: { farmId, weekIso, ...answers } })
   return NextResponse.json({ weekIso })
 })

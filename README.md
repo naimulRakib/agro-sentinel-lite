@@ -9,7 +9,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Sign-up and login, plot registration, weekly field survey
 - Leaf scan: photo analysis, 7-day wind exposure, abiotic and heavy-metal scoring, rule-based final decision
 - "Why?" panel listing every piece of evidence and safety rule
-- Dashboard with live weather and a 48-hour spray-weather window
+- Dashboard with live weather, a 48-hour spray-weather window and a spray record that enforces a 72-hour gap
 - Wind replay map of the past 7 days
 - Evidence report PDF with a QR code that checks the record is unchanged (English only)
 - Bangla read-aloud, and questions by voice or typing, routed by keyword
@@ -33,7 +33,7 @@ npm run db:setup
 npm run dev
 ```
 
-Demo logins: `farmer1@gmail.com` (farmer) and `dealer1@gmail.com` (area dashboard), password `12345678`. Checks: `npm test`, `npm run typecheck`, `npm run build`.
+Demo logins: `farmer1@gmail.com` (farmer) and `dealer1@gmail.com` (area dashboard), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push.
 
 ## How a decision is made
 
