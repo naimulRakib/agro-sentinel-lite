@@ -1,6 +1,8 @@
-> **Hackathon edition: front-end only.** This repo has only the user interface (Next.js static export, sample data, client-side demo login `farmer1@gmail.com` / `12345678`). The backend parts described below (API routes, Supabase, AI pipeline) live in the full project and are not included here.
+> **Build phase in progress (Aethermind 2026).** The sections below describe the product design; not all of it is built in this repository yet.
 >
-> Run: `npm install && npm run dev`
+> **Working now:** sign-up and login, database with demo data, wind-exposure engine with tests. The dashboard still shows sample results. See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+>
+> **Run:** copy `.env.example` to `.env` and set `AUTH_SECRET`, then `npm install && npm run db:setup && npm run dev`. Demo login: `farmer1@gmail.com` / `12345678`.
 
 # AgroSentinel
 
@@ -550,7 +552,11 @@ README.md                              This file
 
 ## AI Tools and APIs Disclosure
 
-**In this repository (front-end edition):** no AI model or external API is called. All results on the dashboard are hard-coded sample data, and the login is a client-side demo check.
+**In this repository so far:** no AI model or external API is called yet. Dashboard results are sample data; farms and pollution sources in the database are illustrative.
+
+**Open-source libraries:** Next.js, React, Tailwind CSS, Lucide, Prisma, SQLite, jose, bcryptjs, Zod, Vitest, tsx.
+
+**AI assistance in development:** code and documentation are written with the help of Claude Code (Anthropic), an AI coding assistant.
 
 **In the full AgroSentinel project (not included here):**
 
@@ -562,7 +568,6 @@ README.md                              This file
 | Open-Meteo API | Open-Meteo | Weather and wind history (no AI) |
 | ISRIC SoilGrids API | ISRIC | Soil properties (no AI) |
 
-**AI assistance in development:** parts of the code and documentation were written with the help of Claude Code (Anthropic), an AI coding assistant. The team reviewed and tested the output.
 
 **Note on figures:** percentages and benchmark numbers above come from early internal tests and are not independently validated.
 

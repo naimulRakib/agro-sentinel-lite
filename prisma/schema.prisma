@@ -1,0 +1,145 @@
+// SQLite for now. Only portable types are used (no enums, no geo types), so moving to
+// Postgres/Supabase is a change of `provider` and DATABASE_URL.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("farmer") // farmer | dealer | admin
+  name         String
+  phone        String?
+  district     String?
+  createdAt    DateTime @default(now())
+  farms        Farm[]
+  scans        Scan[]
+}
+
+model Farm {
+  id                   String       @id @default(cuid())
+  userId               String
+  user                 User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                 String
+  district             String
+  lat                  Float
+  lng                  Float
+  areaDecimal          Float
+  irrigationSource     String // canal | tubewell | river | rain
+  canalContaminated    Boolean      @default(false)
+  soilPh               Float?
+  neighbourSameProblem Boolean      @default(false)
+  scans                Scan[]
+  surveys              Survey[]
+  sprayEvents          SprayEvent[]
+}
+
+model Factory {
+  id           String  @id @default(cuid())
+  name         String
+  type         String // brick_kiln | tannery | dyeing | textile | other
+  lat          Float
+  lng          Float
+  baseLoad     Float
+  coneDeg      Float   @default(45)
+  activeMonths Json // number[]; empty means all year
+  illustrative Boolean @default(true)
+}
+
+model ZoneRisk {
+  district    String @id
+  arsenicRisk String // low | medium | high
+  knownMetals Json // string[]
+}
+
+model Disease {
+  id                String  @id
+  nameEn            String
+  nameBn            String
+  pathogenType      String // fungal | bacterial | viral
+  symptomsBn        String
+  canMimicPollution Boolean @default(false)
+  differentiatorBn  String
+  remedyBn          String
+}
+
+model WeatherCache {
+  gridCell   String   @id
+  fetchedAt  DateTime
+  hourlyJson Json
+}
+
+model Scan {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  farmId            String
+  farm              Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  imagePath         String?
+  createdAt         DateTime @default(now())
+  visionJson        Json?
+  bioticScore       Float
+  abioticScore      Float
+  metalScore        Float
+  primaryCause      String // biotic | abiotic | heavy_metal | unknown
+  secondaryCause    String?
+  confidence        Float?
+  abstained         Boolean  @default(false)
+  spraySuppressed   Boolean  @default(false)
+  overrides         Json?
+  trace             Json?
+  verdictBn         String?
+  remedyBn          String?
+  consentShare      Boolean  @default(false)
+  verifiedByOfficer Boolean  @default(false)
+  isDemoData        Boolean  @default(false)
+  reports           Report[]
+
+  @@index([farmId, createdAt])
+}
+
+model SprayEvent {
+  id      String   @id @default(cuid())
+  farmId  String
+  farm    Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  at      DateTime
+  product String
+}
+
+model Survey {
+  id               String   @id @default(cuid())
+  farmId           String
+  farm             Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  weekIso          String
+  smokeSeen        Boolean
+  waterColorChange Boolean
+  neighbourSprayed Boolean
+  createdAt        DateTime @default(now())
+
+  @@unique([farmId, weekIso])
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  type      String // outbreak | pollution
+  district  String
+  lat       Float
+  lng       Float
+  radiusKm  Float
+  count     Int
+  createdAt DateTime @default(now())
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  scanId    String
+  scan      Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  sha256    String   @unique
+  createdAt DateTime @default(now())
+}

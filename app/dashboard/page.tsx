@@ -1,5 +1,6 @@
 import ConditionTiles from '../components/ConditionTiles'
 import ScanVerdict, { type VerdictInput } from '../components/ScanVerdict'
+import { requireSession } from '@/lib/auth/session'
 
 export const metadata = { title: 'Dashboard (sample data)' }
 
@@ -22,11 +23,12 @@ const SAMPLES: { title: string; result: VerdictInput }[] = [
     detection_scores: { biotic: { percentage: 6 }, abiotic: { percentage: 30 }, heavy_metal: { percentage: 72 } } } },
 ]
 
-export default function Dashboard() {
+export default async function Dashboard() {
+  await requireSession()
   return (
     <main className="container-x grid gap-8 py-8">
       <header className="grid gap-1">
-        <p className="eyebrow">Sample data · front-end preview</p>
+        <p className="eyebrow">Sample data</p>
         <h1 className="section-title">Farm dashboard</h1>
         <p className="text-[var(--ink-2)]">These conditions and scans are examples, built to show how results are presented.</p>
       </header>

@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono, Noto_Sans_Bengali
 import './globals.css'
 import Link from 'next/link'
 import Logo from './components/Logo'
+import { getSession } from '@/lib/auth/session'
 
 // Display: headings. Body: UI text. Mono: numbers, IDs, labels. Bengali: fallback
 // glyphs (the other three have no Bengali), so Bangla text keeps a real typeface.
@@ -38,8 +39,8 @@ const NAV = [
   { href: '/#status', label: 'Project status' },
 ]
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = null as { email?: string } | null // front-end only: no session
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await getSession()
 
   return (
     <html lang="en">
@@ -73,7 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {user ? (
                 <>
                   <Link href="/dashboard" className="btn-primary no-underline">Dashboard</Link>
-                  <form action="/api/auth/signout" method="POST">
+                  <form action="/api/auth/logout" method="POST">
                     <button type="submit" className="btn-ghost">Sign out</button>
                   </form>
                 </>
@@ -103,7 +104,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {user ? (
                   <div className="grid gap-2 p-1">
                     <Link href="/dashboard" className="btn-primary no-underline">Dashboard</Link>
-                    <form action="/api/auth/signout" method="POST">
+                    <form action="/api/auth/logout" method="POST">
                       <button type="submit" className="btn-ghost w-full">Sign out</button>
                     </form>
                   </div>

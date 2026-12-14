@@ -5,6 +5,7 @@ import {
   Map as MapIcon, Sprout, ClipboardList, Factory, Gauge, ScanSearch,
   Layers, Scale, ShieldCheck, Check,
 } from 'lucide-react'
+import { getSession } from '@/lib/auth/session'
 
 /* Copy on this page only states what the code does or what the project has not
    yet measured. No accuracy figure appears because none has been measured yet. */
@@ -64,8 +65,8 @@ const FEATURES = [
   { icon: Gauge, title: 'Risk assessment', text: 'A farm health score and heavy-metal risk for each plot.', tab: 'risk' },
 ] as const
 
-export default function Home() {
-  const user = null as { email?: string } | null
+export default async function Home() {
+  const user = await getSession()
   const primary = user ? { href: '/dashboard', label: 'Open the dashboard' } : { href: '/signup', label: 'Create an account' }
 
   return (
