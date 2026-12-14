@@ -4,10 +4,12 @@ import { db } from '../db'
 import { distanceKm } from '../engine/geo'
 import type { MetalInput } from '../engine/metal'
 import { diagnose, type Photo } from '../engine/pipeline'
+import { buildReplay } from '../engine/replay'
 import { ABIOTIC, SPRAY } from '../engine/thresholds'
 import { analyseWithGemini } from '../vision/gemini'
 import { getWeather } from '../weather/openMeteo'
 import { saveImage } from './images'
+import type { StoredTrace } from './trace'
 import { isoWeek } from './week'
 
 const daysAgo = (now: Date, days: number) => new Date(now.getTime() - days * 86_400_000)
@@ -21,7 +23,7 @@ async function neighbourDrift(farm: Farm, now: Date) {
 }
 
 /** Gathers the evidence, asks the engine, stores the result. The caller has checked ownership. */
-export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer; mime: string; ext: string }) {
+export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer; mime: string; ext: string }, consentShare: boolean) {
   const now = new Date()
   const diseases = await db.disease.findMany()
   // Only real, decided scans from this plot count as history.
@@ -47,9 +49,10 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     disease: disease ? { ...disease, confidence: best.confidence } : null,
   }
 
+  const plumeSources = sources.map((s) => ({ ...s, activeMonths: s.activeMonths as number[] }))
   const { verdict, exposure } = diagnose({
     field: farm,
-    sources: sources.map((s) => ({ ...s, activeMonths: s.activeMonths as number[] })),
+    sources: plumeSources,
     weather: weather.hours,
     now,
     photo,
@@ -68,6 +71,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     data: {
       userId,
       farmId: farm.id,
+      consentShare,
       imagePath: await saveImage(image.bytes, image.ext),
       visionJson: vision ?? undefined,
       bioticScore: verdict.detection_scores.biotic.percentage / 100,
@@ -86,7 +90,8 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
         weatherAt: weather.fetchedAt,
         surveyed: Boolean(survey),
         photoAnalysed: vision !== null,
-      })),
+        replay: weather.fetchedAt ? buildReplay(farm, plumeSources, weather.hours, now) : undefined,
+      } satisfies Omit<StoredTrace, 'weatherAt'> & { weatherAt: Date | null })),
       verdictBn: verdict.final_diagnosis,
       remedyBn: verdict.remedy_bn,
     },

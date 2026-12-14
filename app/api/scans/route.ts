@@ -24,6 +24,6 @@ export const POST = authed(async (session, request) => {
   const type = sniffImage(bytes)
   if (!type) return fail('not_image', 415)
 
-  const scan = await runScan(session.userId, farm, { bytes, ...type })
+  const scan = await runScan(session.userId, farm, { bytes, ...type }, form?.get('consentShare') === 'on')
   return NextResponse.json({ id: scan.id }, { status: 201 })
 })

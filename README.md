@@ -10,9 +10,13 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Leaf scan: photo analysis, 7-day wind exposure, abiotic and heavy-metal scoring, rule-based final decision
 - "Why?" panel listing every piece of evidence and safety rule
 - Dashboard with live weather and a 48-hour spray-weather window
-- `/demo`: three scripted scenarios through the real engine, no network needed
+- Wind replay map of the past 7 days
+- Evidence report PDF with a QR code that checks the record is unchanged (English only)
+- Bangla read-aloud, using the device's own voice
+- Area dashboard for dealers: map, clusters and CSV, from shared results without names (includes labelled synthetic data)
+- `/demo`: three scripted scenarios through the real engine; only the map background needs a network
 
-Not built yet: plume map, voice, evidence report, dealer dashboard, accuracy evaluation. See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+Not built yet: voice questions, officer confirmation, accuracy evaluation, offline queue. See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
 ## Run
 
@@ -23,7 +27,7 @@ npm run db:setup
 npm run dev
 ```
 
-Demo login: `farmer1@gmail.com` / `12345678`. Checks: `npm test`, `npm run typecheck`, `npm run build`.
+Demo logins: `farmer1@gmail.com` (farmer) and `dealer1@gmail.com` (area dashboard), password `12345678`. Checks: `npm test`, `npm run typecheck`, `npm run build`.
 
 ## How a decision is made
 
@@ -52,5 +56,6 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 
 - **Google Gemini** (optional): reads the leaf photo. The photo is sent to Google for analysis.
 - **Open-Meteo:** weather and wind. Only a location rounded to about 5 km is sent.
-- **Open source:** Next.js, React, Tailwind CSS, Lucide, Prisma, SQLite, jose, bcryptjs, Zod, Vitest, tsx.
+- **OpenStreetMap:** map tiles.
+- **Open source:** Leaflet, pdf-lib, qrcode, Next.js, React, Tailwind CSS, Lucide, Prisma, SQLite, jose, bcryptjs, Zod, Vitest, tsx.
 - **AI assistance:** code and documentation are written with the help of Claude Code (Anthropic).

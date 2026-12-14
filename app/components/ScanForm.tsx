@@ -43,6 +43,7 @@ export default function ScanForm({ farms }: { farms: { id: string; name: string 
       <label className="grid gap-1.5 text-[14px] font-medium">Leaf photo · পাতার ছবি
         <input className="form-input" type="file" name="image" accept="image/*" capture="environment" required />
       </label>
+      <label className="flex gap-2 text-[14px]"><input type="checkbox" name="consentShare" /> <span>Share this result without my name for area alerts<br /><span lang="bn">আমার নাম ছাড়া ফলাফলটি এলাকার সতর্কতার জন্য দিন</span></span></label>
       <button className="btn-primary" disabled={busy} style={{ minHeight: 48 }}>
         {busy ? 'ছবি ও বাতাস দেখা হচ্ছে…' : 'Check this leaf · পরীক্ষা করুন'}
       </button>

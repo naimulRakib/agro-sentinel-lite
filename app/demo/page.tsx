@@ -1,7 +1,9 @@
 import ScanVerdict from '../components/ScanVerdict'
+import PlumeMap from '../components/PlumeMap'
 import WhyPanel from '../components/WhyPanel'
 import { SCENARIOS } from '@/lib/demo/scenarios'
 import { diagnose } from '@/lib/engine/pipeline'
+import { buildReplay } from '@/lib/engine/replay'
 
 export const metadata = { title: 'Sample scenarios' }
 
@@ -21,6 +23,7 @@ export default function DemoPage() {
             <p className="m-0 text-[14px] text-[var(--ink-2)]">{s.story}</p>
             <ScanVerdict result={verdict} />
             <WhyPanel verdict={verdict} sources={exposure.sources} />
+            {s.evidence.sources.length > 0 && <PlumeMap replay={buildReplay(s.evidence.field, s.evidence.sources, s.evidence.weather, s.evidence.now)} />}
           </section>
         )
       })}

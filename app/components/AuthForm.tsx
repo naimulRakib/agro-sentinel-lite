@@ -25,7 +25,10 @@ export default function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))),
       })
-      if (response.ok) return window.location.assign('/dashboard') // full load, so the header updates
+      if (response.ok) {
+        const { role } = await response.json()
+        return window.location.assign(role === 'farmer' ? '/dashboard' : '/dealer') // full load, so the header updates
+      }
       const body = await response.json().catch(() => ({}))
       setError(ERRORS[body.error] ?? ERRORS.network)
     } catch {

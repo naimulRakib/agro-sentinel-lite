@@ -2,27 +2,20 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ScanVerdict from '../../components/ScanVerdict'
+import PlumeMap from '../../components/PlumeMap'
+import ReadAloud from '../../components/ReadAloud'
 import WhyPanel from '../../components/WhyPanel'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
-import type { SourceDose } from '@/lib/engine/exposure'
-import type { Verdict } from '@/lib/engine/fuse'
+import type { StoredTrace } from '@/lib/services/trace'
 
 export const metadata = { title: 'Scan result' }
-
-interface Trace {
-  verdict: Verdict
-  sources: SourceDose[]
-  weatherAt: string | null
-  surveyed: boolean
-  photoAnalysed: boolean
-}
 
 export default async function ResultPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession()
   const scan = await db.scan.findFirst({ where: { id: (await params).id, userId: session.userId }, include: { farm: true } })
   if (!scan?.trace) notFound()
-  const { verdict, sources, weatherAt, surveyed, photoAnalysed } = scan.trace as unknown as Trace
+  const { verdict, sources, weatherAt, surveyed, photoAnalysed, replay } = scan.trace as unknown as StoredTrace
 
   const missing = [
     !photoAnalysed && 'The photo could not be analysed (the AI service is not configured or did not answer).',
@@ -39,9 +32,12 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       )}
       {scan.imagePath && <img src={`/api/scans/${scan.id}/image`} alt="Scanned leaf" className="max-h-72 rounded-lg object-contain" />}
       <ScanVerdict result={verdict} />
+      {verdict.remedy_bn && <ReadAloud text={`${verdict.final_diagnosis ?? ''}। ${verdict.remedy_bn}`} />}
       <WhyPanel verdict={verdict} sources={sources} />
-      <div className="flex gap-3">
+      {replay && <PlumeMap replay={replay} />}
+      <div className="flex flex-wrap gap-3">
         <Link href="/scan" className="btn-primary no-underline">New scan</Link>
+        <a href={`/api/scans/${scan.id}/report`} className="btn-secondary no-underline">Evidence report (PDF)</a>
         <Link href="/dashboard" className="btn-ghost no-underline">Dashboard</Link>
       </div>
     </div>

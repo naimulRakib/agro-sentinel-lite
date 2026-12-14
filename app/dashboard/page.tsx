@@ -74,6 +74,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Link href="/scan" className="btn-primary no-underline">New scan</Link>
           <Link href="/survey" className="btn-ghost no-underline">Weekly survey</Link>
           <Link href="/farm/setup" className="btn-ghost no-underline">Add plot</Link>
+          {session.role !== 'farmer' && <Link href="/dealer" className="btn-ghost no-underline">Area dashboard</Link>}
         </div>
       </header>
       {!farm ? <p className="card">Register a plot to start. · শুরু করতে একটি জমি যোগ করুন</p> : (

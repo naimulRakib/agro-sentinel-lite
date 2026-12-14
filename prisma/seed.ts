@@ -28,7 +28,42 @@ async function main() {
     await db.farm.createMany({ data: FARMS.map((f) => ({ ...f, userId: farmer.id })) })
   }
 
+  await seedDemoScans()
+
   console.log(`Seeded ${DISEASES.length} diseases, ${FACTORIES.length} sources, ${FARMS.length} demo farms.`)
+}
+
+/** Synthetic scans for the area dashboard. Every one is flagged isDemoData and shown as such. */
+async function seedDemoScans() {
+  // Its own account, which nobody can log into, so no real user's history is touched.
+  const owner = await db.user.upsert({
+    where: { email: 'synthetic@demo.invalid' }, update: {},
+    create: { email: 'synthetic@demo.invalid', passwordHash: 'no-login', name: 'Synthetic demo data' },
+  })
+  await db.farm.deleteMany({ where: { userId: owner.id } }) // cascades to the old synthetic scans
+
+  let seed = 42
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647 // same data every run
+  const causes = ['biotic', 'abiotic', 'heavy_metal', 'unknown']
+  for (const [i, centre] of FARMS.entries()) {
+    for (let plot = 0; plot < 10; plot++) {
+      const farm = await db.farm.create({
+        data: { ...centre, name: `Synthetic plot ${i}-${plot}`, userId: owner.id, lat: centre.lat + (random() - 0.5) * 0.05, lng: centre.lng + (random() - 0.5) * 0.05 },
+      })
+      await db.scan.createMany({
+        data: Array.from({ length: 5 }, () => {
+          const cause = random() < 0.6 ? ['abiotic', 'biotic', 'heavy_metal'][i] : causes[Math.floor(random() * 4)]
+          const score = (c: string) => (c === cause ? 0.6 + random() * 0.3 : random() * 0.35)
+          return {
+            userId: owner.id, farmId: farm.id, isDemoData: true,
+            createdAt: new Date(Date.now() - random() * 30 * 86_400_000),
+            primaryCause: cause, abstained: cause === 'unknown', spraySuppressed: cause === 'abiotic' || cause === 'heavy_metal',
+            bioticScore: score('biotic'), abioticScore: score('abiotic'), metalScore: score('heavy_metal'),
+          }
+        }),
+      })
+    }
+  }
 }
 
 main().finally(() => db.$disconnect())

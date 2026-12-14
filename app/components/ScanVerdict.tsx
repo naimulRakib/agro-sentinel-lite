@@ -154,8 +154,8 @@ export default function ScanVerdict({ result }: { result: VerdictInput }) {
       )}
 
       {/* Why / what to do / how to confirm */}
-      <div className="grid gap-px border-t border-[var(--line)] bg-[var(--line)] md:grid-cols-3">
-        <Block title="Why" titleBn="কেন">{result.reasoning_bn || 'No explanation was returned for this scan.'}</Block>
+      <div className="grid gap-px border-t border-[var(--line)] bg-[var(--line)] md:auto-cols-fr md:grid-flow-col">
+        {result.reasoning_bn && <Block title="Why" titleBn="কেন">{result.reasoning_bn}</Block>}
         <Block title="What to do" titleBn="করণীয়">{result.remedy_bn || 'No specific treatment advice for this result.'}</Block>
         <Block title="How to confirm" titleBn="নিশ্চিত হবেন যেভাবে" english>{CONFIRM[cause]}</Block>
       </div>
