@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import ConditionTiles from '../components/ConditionTiles'
+import VoiceAsk from '../components/VoiceAsk'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
 import { computeExposure } from '@/lib/engine/exposure'
@@ -43,7 +44,7 @@ async function PlotConditions({ farm }: { farm: Farm }) {
         plumesActive={exposure.sources.length}
         sourcesMonitored={sources.filter((s) => distanceKm(s, farm) <= EXPOSURE.maxDistanceKm).length}
       />
-      <section className="card grid gap-2">
+      <section id="spray" className="card grid scroll-mt-20 gap-2">
         <h2 className="m-0 text-[1.1rem] font-semibold">Spray weather, next 48 hours · স্প্রে করার আবহাওয়া</h2>
         <p className="m-0 text-[14px]">
           {next ? `Weather first allows spraying: ${when(next.time)}. Only spray if a confirmed problem needs it.`
@@ -77,6 +78,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {session.role !== 'farmer' && <Link href="/dealer" className="btn-ghost no-underline">Area dashboard</Link>}
         </div>
       </header>
+      <VoiceAsk />
       {!farm ? <p className="card">Register a plot to start. · শুরু করতে একটি জমি যোগ করুন</p> : (
         <>
           <nav aria-label="Plots" className="flex flex-wrap gap-2">

@@ -97,7 +97,7 @@ model Scan {
   verdictBn         String?
   remedyBn          String?
   consentShare      Boolean  @default(false)
-  verifiedByOfficer Boolean  @default(false)
+  officerCause      String? // what an officer or lab found, as reported by the farmer
   isDemoData        Boolean  @default(false)
   reports           Report[]
 

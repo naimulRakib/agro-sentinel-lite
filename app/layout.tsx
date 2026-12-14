@@ -38,6 +38,7 @@ const NAV = [
   { href: '/#features', label: 'What you can do' },
   { href: '/#status', label: 'Project status' },
   { href: '/demo', label: 'Sample scenarios' },
+  { href: '/evaluate', label: 'Accuracy' },
 ]
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

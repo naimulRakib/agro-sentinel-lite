@@ -12,11 +12,17 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Dashboard with live weather and a 48-hour spray-weather window
 - Wind replay map of the past 7 days
 - Evidence report PDF with a QR code that checks the record is unchanged (English only)
-- Bangla read-aloud, using the device's own voice
+- Bangla read-aloud, and questions by voice or typing, routed by keyword
+- Farmers can record what an officer found; `/evaluate` shows agreement and test accuracy
+- Installable as an app
 - Area dashboard for dealers: map, clusters and CSV, from shared results without names (includes labelled synthetic data)
 - `/demo`: three scripted scenarios through the real engine; only the map background needs a network
 
-Not built yet: voice questions, officer confirmation, accuracy evaluation, offline queue. See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+Not built yet: offline scan queue. The accuracy evaluation has not been run yet:
+
+```bash
+npm run eval -- <folder-of-labelled-photos> "<dataset name and licence>"
+``` See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
 ## Run
 
@@ -55,6 +61,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 ## AI tools, APIs and libraries
 
 - **Google Gemini** (optional): reads the leaf photo. The photo is sent to Google for analysis.
+- **Browser speech services:** voice questions use the browser's recogniser, which in Chrome sends audio to Google.
 - **Open-Meteo:** weather and wind. Only a location rounded to about 5 km is sent.
 - **OpenStreetMap:** map tiles.
 - **Open source:** Leaflet, pdf-lib, qrcode, Next.js, React, Tailwind CSS, Lucide, Prisma, SQLite, jose, bcryptjs, Zod, Vitest, tsx.

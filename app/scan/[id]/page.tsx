@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ScanVerdict from '../../components/ScanVerdict'
+import OutcomeForm from '../../components/OutcomeForm'
 import PlumeMap from '../../components/PlumeMap'
 import ReadAloud from '../../components/ReadAloud'
 import WhyPanel from '../../components/WhyPanel'
@@ -35,6 +36,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       {verdict.remedy_bn && <ReadAloud text={`${verdict.final_diagnosis ?? ''}। ${verdict.remedy_bn}`} />}
       <WhyPanel verdict={verdict} sources={sources} />
       {replay && <PlumeMap replay={replay} />}
+      <OutcomeForm scanId={scan.id} current={scan.officerCause} />
       <div className="flex flex-wrap gap-3">
         <Link href="/scan" className="btn-primary no-underline">New scan</Link>
         <a href={`/api/scans/${scan.id}/report`} className="btn-secondary no-underline">Evidence report (PDF)</a>

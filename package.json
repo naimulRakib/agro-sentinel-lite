@@ -8,6 +8,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "test": "vitest run",
+    "eval": "tsx --env-file=.env --conditions=react-server scripts/eval.ts",
     "typecheck": "tsc --noEmit",
     "db:setup": "prisma db push && tsx prisma/seed.ts",
     "postinstall": "prisma generate"

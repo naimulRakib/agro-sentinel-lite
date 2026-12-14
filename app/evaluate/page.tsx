@@ -1,0 +1,50 @@
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { db } from '@/lib/db'
+import type { summarise } from '@/lib/engine/evaluate'
+
+export const metadata = { title: 'How accurate is it?' }
+export const dynamic = 'force-dynamic'
+
+type Report = ReturnType<typeof summarise> & { dataset: string; model: string; ranAt: string; failed: number }
+
+const percent = (n: number | null) => (n === null ? '—' : `${Math.round(n * 100)}%`)
+
+export default async function EvaluatePage() {
+  const report: Report | null = await readFile(path.join(process.cwd(), 'data', 'evaluation.json'), 'utf8')
+    .then((text) => JSON.parse(text))
+    .catch(() => null)
+  const reported = await db.scan.findMany({ where: { officerCause: { not: null }, isDemoData: false }, select: { primaryCause: true, officerCause: true } })
+  const answered = reported.filter((s) => s.primaryCause !== 'unknown')
+  const agreed = answered.filter((s) => s.primaryCause === s.officerCause).length
+
+  return (
+    <div className="container-x grid max-w-3xl gap-6 py-8">
+      <h1 className="section-title">How accurate is it?</h1>
+      {!report ? (
+        <p className="alert alert-warning">No evaluation has been run yet, so there is no accuracy figure to show.</p>
+      ) : (
+        <section className="grid gap-4">
+          <p className="m-0 text-[14px]">Disease recognition on {report.total} labelled photos from {report.dataset}. Model: {report.model}. Run {report.ranAt.slice(0, 10)}. {report.failed} calls failed and are not counted.</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[['Correct, all photos', percent(report.accuracyOverall)], ['Correct when it answered', percent(report.accuracyWhenAnswered)], ['Answered "not sure"', percent(report.abstainRate)]].map(([label, value]) => (
+              <div key={label} className="card"><p className="m-0 text-[13px] text-[var(--ink-3)]">{label}</p><p className="m-0 text-[2rem] font-bold">{value}</p></div>
+            ))}
+          </div>
+          <div className="card overflow-x-auto">
+            <table className="w-full text-center text-[13px]">
+              <caption className="pb-2 text-left">Rows: true disease. Columns: answer given.</caption>
+              <thead><tr><th />{report.columns.map((c) => <th key={c} scope="col" className="p-1">{c.replaceAll('_', ' ')}</th>)}</tr></thead>
+              <tbody>{report.matrix.map((row) => <tr key={row.truth}><th scope="row" className="p-1 text-left">{row.truth.replaceAll('_', ' ')}</th>{row.counts.map((n, i) => <td key={report.columns[i]} className="p-1">{n}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        </section>
+      )}
+      <section className="card grid gap-1">
+        <h2 className="m-0 text-[1.1rem] font-semibold">From the field</h2>
+        <p className="m-0 text-[14px]">{reported.length ? `${reported.length} scans have an officer finding reported by the farmer. Of ${answered.length} where the app gave an answer, ${agreed} agree.` : 'No officer findings have been reported yet.'}</p>
+      </section>
+      <p className="text-[13px] text-[var(--ink-3)]">Smoke and heavy-metal scoring have no labelled test data and are unmeasured.</p>
+    </div>
+  )
+}
