@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { queueScan, queuedScans, scanForm, sendQueued } from '@/lib/client/scanQueue'
 import { FormError } from './AuthShell'
 
 /** Shrinks the photo before upload. Re-encoding also drops camera metadata such as GPS. */
@@ -16,20 +17,57 @@ async function shrink(file: File): Promise<Blob> {
 export default function ScanForm({ farms }: { farms: { id: string; name: string }[] }) {
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
+  const [waiting, setWaiting] = useState(0)
+  const [notice, setNotice] = useState<string>()
+  const sending = useRef(false) // "online" can fire again while a send is running
+
+  const flush = useCallback(async () => {
+    if (sending.current) return
+    sending.current = true
+    try {
+      const sent = navigator.onLine ? await sendQueued() : 0
+      if (sent) setNotice(`${sent} saved photo(s) sent. See the dashboard. · ছবি পাঠানো হয়েছে`)
+      setWaiting((await queuedScans()).length)
+    } catch {
+      // private browsing can disable storage; scanning online still works
+    }
+    sending.current = false
+  }, [])
+
+  useEffect(() => {
+    void flush()
+    window.addEventListener('online', flush)
+    return () => window.removeEventListener('online', flush)
+  }, [flush])
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const data = new FormData(e.currentTarget)
+    const form = e.currentTarget
+    const data = new FormData(form)
     setBusy(true)
     setError(undefined)
+    setNotice(undefined)
+    let scan
     try {
-      data.set('image', await shrink(data.get('image') as File), 'leaf.jpg')
-      const response = await fetch('/api/scans', { method: 'POST', body: data })
+      scan = { farmId: String(data.get('farmId')), consentShare: data.get('consentShare') === 'on', image: await shrink(data.get('image') as File) }
+    } catch {
+      setError('Could not read this photo. · ছবিটি পড়া যায়নি')
+      return setBusy(false)
+    }
+    const response = await fetch('/api/scans', { method: 'POST', body: scanForm(scan) }).catch(() => null)
+    if (response) {
       const body = await response.json().catch(() => ({}))
       if (response.ok) return window.location.assign(`/scan/${body.id}`)
       setError(body.error === 'rate' ? 'Too many scans. Wait a few minutes. · কিছুক্ষণ পরে চেষ্টা করুন' : 'The scan failed. Try again. · আবার চেষ্টা করুন')
-    } catch {
-      setError('Could not read or send this photo. · ছবিটি পাঠানো যায়নি')
+    } else {
+      try {
+        await queueScan({ ...scan, savedAt: Date.now() })
+        form.reset()
+        setNotice('No connection. The photo is saved and will be sent from this page when you are online. · ছবিটি রাখা হয়েছে')
+        await flush()
+      } catch {
+        setError('No connection, and the photo could not be saved. · পাঠানো যায়নি')
+      }
     }
     setBusy(false)
   }
@@ -37,6 +75,8 @@ export default function ScanForm({ farms }: { farms: { id: string; name: string 
   return (
     <form method="post" onSubmit={submit} className="card grid gap-4">
       <FormError message={error} />
+      {notice && <p role="status" className="alert alert-info m-0">{notice}</p>}
+      {waiting > 0 && <p className="m-0 text-[14px]">{waiting} photo(s) waiting to be sent. · অপেক্ষায় আছে</p>}
       <label className="grid gap-1.5 text-[14px] font-medium">Plot · জমি
         <select className="form-input" name="farmId">{farms.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
       </label>

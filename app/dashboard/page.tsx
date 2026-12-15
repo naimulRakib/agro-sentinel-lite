@@ -87,6 +87,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <nav aria-label="Plots" className="flex flex-wrap gap-2">
             {farms.map((f) => <Link key={f.id} href={`/dashboard?farm=${f.id}`} aria-current={f.id === farm.id ? 'page' : undefined} className={`${f.id === farm.id ? 'btn-secondary' : 'btn-ghost'} no-underline`}>{f.name}</Link>)}
           </nav>
+          <Link href={`/farm/${farm.id}`} className="justify-self-start text-[14px]">Edit this plot · জমির তথ্য বদলান</Link>
           <PlotConditions farm={farm} />
           <p className="m-0 text-[12px] text-[var(--ink-3)]">Pollution sources in this build are illustrative, not real sites.</p>
         </>

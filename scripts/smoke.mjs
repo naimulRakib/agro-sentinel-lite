@@ -80,6 +80,16 @@ try {
   await check('officer finding', 200, `/api/scans/${id}/outcome`, { user: farmer, json: { cause: 'abiotic' } })
   await check('farmer cannot export area data', 403, '/api/dealer/export', { user: farmer })
   await check('dealer export', 200, '/api/dealer/export', { user: dealer })
+  await check("delete someone else's scan", 404, `/api/scans/${id}`, { user: other, method: 'DELETE' })
+  await check('delete own scan', 200, `/api/scans/${id}`, { user: farmer, method: 'DELETE' })
+  await check('deleted photo is gone', 404, `/api/scans/${id}/image`, { user: farmer })
+  const patch = (user) => ({ user, method: 'PATCH', headers: { 'content-type': 'application/json', cookie: user }, body: JSON.stringify({ name: 'Renamed', irrigationSource: 'rain', soilPh: '' }) })
+  const edit = async (user) => (await fetch(`${BASE}/api/farms/${farm.id}`, patch(user))).status
+  assert.equal(await edit(other), 404)
+  assert.equal(await edit(farmer), 200)
+  passed += 2
+  await check("delete someone else's plot", 404, `/api/farms/${farm.id}`, { user: other, method: 'DELETE' })
+  await check('delete own plot', 200, `/api/farms/${farm.id}`, { user: farmer, method: 'DELETE' })
   for (const path of ['/', '/demo', '/evaluate', '/manifest.webmanifest']) await check(`public ${path}`, 200, path)
   console.log(`smoke: ${passed} checks passed`)
 } finally {

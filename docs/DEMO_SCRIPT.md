@@ -21,7 +21,7 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 | 7:30 | `/evaluate` | The measured number, and what is not measured. |
 
 ## Questions to expect
-- **How accurate is it?** Quote `/evaluate` only. If it has not been run, say so.
+- **How accurate is it?** "On 39 photos we had not tuned on, two diseases, it named the right one 20 times. That is why the app says 'possible', asks for confirmation, and does not rest the spray decision on the name alone." Smoke and metal scoring are unmeasured.
 - **Is this a ChatGPT wrapper?** The model reports what it sees; scoring, wind exposure and safety rules are our code, with tests.
 - **Are those factories real?** No, illustrative. Real use needs a surveyed source list.
 - **Who pays?** Dealers, insurers and NGOs; farmers use it free. Give prices only if we asked buyers.

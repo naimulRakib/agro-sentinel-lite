@@ -1,6 +1,6 @@
 import 'server-only'
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024
@@ -23,3 +23,6 @@ export async function saveImage(bytes: Buffer, ext: string): Promise<string> {
 }
 
 export const readImage = (name: string) => readFile(path.join(ROOT, path.basename(name)))
+
+/** Best effort: a file that is already gone is not an error. */
+export const deleteImage = (name: string) => rm(path.join(ROOT, path.basename(name)), { force: true })

@@ -15,10 +15,13 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Bangla read-aloud, and questions by voice or typing, routed by keyword
 - Farmers can record what an officer found; `/evaluate` shows agreement and test accuracy
 - Installable as an app
+- Edit or delete plots; delete scans with their photos and reports
+- Comparison with the previous scan of a plot
+- Photos taken without a connection are kept and sent from the scan page later (the page must already be open)
 - Area dashboard for dealers: map, clusters and CSV, from shared results without names (includes labelled synthetic data)
 - `/demo`: three scripted scenarios through the real engine; only the map background needs a network
 
-Not built yet: offline scan queue. The accuracy evaluation has not been run yet:
+Disease recognition has been measured on a small set (see `/evaluate`): **20 of 39** held-out photos of two diseases. To rerun on your own labelled photos:
 
 ```bash
 npm run eval -- <folder-of-labelled-photos> "<dataset name and licence>"
@@ -54,7 +57,8 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 
 ## Limitations
 
-- **No accuracy has been measured.** Scores are engineering heuristics, not probabilities or lab results.
+- **Disease naming from a photo is weak:** 51% (20 of 39 scored) on held-out photos of bacterial leaf blight and brown spot (UCI Rice Leaf Diseases, CC BY 4.0), mostly confused with blast. Always confirm.
+- Smoke and heavy-metal scoring are unmeasured. Scores are heuristics, not probabilities.
 - Pollution sources and demo plots are illustrative. District arsenic categories and disease notes are drafts not yet checked against DPHE/BRRI sources.
 - Data is stored in local SQLite and on local disk.
 

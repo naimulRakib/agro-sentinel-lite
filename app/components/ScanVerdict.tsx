@@ -5,8 +5,8 @@ import { ShieldAlert, ShieldCheck, CircleHelp, TriangleAlert } from 'lucide-reac
  * spray, how the three causes compare, why, and how to confirm.
  *
  * Honesty rules baked in:
- *  - Confidence is shown only when the server returned one, and is described
- *    as the model's own confidence, not a measured accuracy.
+ *  - The photo model's self-reported confidence is not shown: in testing it was
+ *    just as high when the disease name was wrong.
  *  - The three bars are evidence scores, not probabilities, and are labelled so.
  *  - "Spray blocked" mirrors the server's safety rules; this component never
  *    decides it.
@@ -60,7 +60,6 @@ export default function ScanVerdict({ result }: { result: VerdictInput }) {
     { cause: 'abiotic' as const,     pct: result.detection_scores?.abiotic?.percentage },
     { cause: 'heavy_metal' as const, pct: result.detection_scores?.heavy_metal?.percentage },
   ]
-  const hasConfidence = typeof result.confidence === 'number'
   const suppressed = result.spray_suppressed === true
 
   // Mirrors the server's decision; only the wording depends on the cause.
@@ -86,7 +85,7 @@ export default function ScanVerdict({ result }: { result: VerdictInput }) {
       <div className="grid gap-4 p-5 sm:p-6 md:grid-cols-[1fr_auto] md:items-start" style={{ background: c.soft }}>
         <div className="grid gap-2">
           <p className="mono text-[11px] font-medium uppercase tracking-[.08em]" style={{ color: c.color }}>
-            {cause === 'unknown' ? 'Result' : 'Most likely'}
+            {cause === 'unknown' ? 'Result' : cause === 'biotic' ? 'Possible, not confirmed' : 'Most likely'}
           </p>
           <h3 className="font-[family-name:var(--font-display)] text-[1.7rem] font-bold leading-tight sm:text-[2rem]" style={{ color: 'var(--ink)' }}>
             {c.name}
@@ -94,18 +93,13 @@ export default function ScanVerdict({ result }: { result: VerdictInput }) {
           {result.final_diagnosis && (
             <p lang="bn" className="text-[16px] font-medium text-[var(--ink-2)]">{result.final_diagnosis}</p>
           )}
+          {cause === 'biotic' && (
+            <p className="text-[13px] font-medium">The disease name from a photo is often wrong. Have it checked before treating. · রোগের নাম ভুল হতে পারে, যাচাই করুন</p>
+          )}
           {result.secondary_cause && cause !== 'unknown' && (
             <p className="text-[13px] text-[var(--ink-2)]">Also possible: <b className="font-semibold">{String(result.secondary_cause).replace('_', ' ')}</b></p>
           )}
         </div>
-        {hasConfidence && (
-          <div className="rounded-lg bg-white/80 px-4 py-3 text-center ring-1 ring-black/5 md:min-w-[9.5rem]">
-            <p className="m-0 font-[family-name:var(--font-display)] text-[1.9rem] font-bold leading-none tabular-nums">
-              {Math.round((result.confidence as number) * 100)}%
-            </p>
-            <p className="mt-1 text-[11px] leading-tight text-[var(--ink-3)]">Model confidence.<br />Not a measured accuracy.</p>
-          </div>
-        )}
       </div>
 
       {/* Spray decision */}

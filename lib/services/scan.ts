@@ -1,6 +1,7 @@
 import 'server-only'
 import type { Farm } from '@prisma/client'
 import { db } from '../db'
+import { consistentCandidate } from '../engine/consistency'
 import { distanceKm } from '../engine/geo'
 import type { MetalInput } from '../engine/metal'
 import { diagnose, type Photo } from '../engine/pipeline'
@@ -40,13 +41,13 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     db.scan.count({ where: { ...history, metalScore: { gte: ABIOTIC.leaningScore }, createdAt: { gte: daysAgo(now, 90) } } }),
   ])
 
-  const best = vision?.candidates.slice().sort((a, b) => b.confidence - a.confidence)[0]
+  const best = vision ? consistentCandidate(vision.candidates, vision) : undefined
   const disease = best && diseases.find((d) => d.id === best.disease_id) // unknown ids are dropped
   const photo: Photo = {
     isRiceLeaf: vision?.is_rice_leaf ?? null,
     usable: vision?.usable ?? false,
     burnPattern: vision?.burn_pattern ?? 0,
-    disease: disease ? { ...disease, confidence: best.confidence } : null,
+    disease: disease ? { ...disease, confidence: best!.confidence } : null,
   }
 
   const plumeSources = sources.map((s) => ({ ...s, activeMonths: s.activeMonths as number[] }))

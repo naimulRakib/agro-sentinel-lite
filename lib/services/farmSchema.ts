@@ -26,3 +26,8 @@ export const surveySchema = z.object({
   waterColorChange: checkbox,
   neighbourSprayed: checkbox,
 })
+
+/** Location and district are fixed once registered: saved scans and reports depend on them. */
+export const farmUpdateSchema = farmSchema.pick({
+  name: true, irrigationSource: true, canalContaminated: true, neighbourSameProblem: true, soilPh: true,
+})

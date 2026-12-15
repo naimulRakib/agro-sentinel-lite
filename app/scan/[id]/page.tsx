@@ -2,12 +2,14 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ScanVerdict from '../../components/ScanVerdict'
+import DeleteButton from '../../components/DeleteButton'
 import OutcomeForm from '../../components/OutcomeForm'
 import PlumeMap from '../../components/PlumeMap'
 import ReadAloud from '../../components/ReadAloud'
 import WhyPanel from '../../components/WhyPanel'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
+import { compareScans, FOLLOW_UP } from '@/lib/engine/progress'
 import type { StoredTrace } from '@/lib/services/trace'
 
 export const metadata = { title: 'Scan result' }
@@ -17,6 +19,11 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   const scan = await db.scan.findFirst({ where: { id: (await params).id, userId: session.userId }, include: { farm: true } })
   if (!scan?.trace) notFound()
   const { verdict, sources, weatherAt, surveyed, photoAnalysed, replay } = scan.trace as unknown as StoredTrace
+
+  const previous = await db.scan.findFirst({
+    where: { farmId: scan.farmId, id: { not: scan.id }, createdAt: { lt: scan.createdAt, gte: new Date(scan.createdAt.getTime() - FOLLOW_UP.windowDays * 86_400_000) } },
+    orderBy: { createdAt: 'desc' },
+  })
 
   const missing = [
     !photoAnalysed && 'The photo could not be analysed (the AI service is not configured or did not answer).',
@@ -34,9 +41,22 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       {scan.imagePath && <img src={`/api/scans/${scan.id}/image`} alt="Scanned leaf" className="max-h-72 rounded-lg object-contain" />}
       <ScanVerdict result={verdict} />
       {verdict.remedy_bn && <ReadAloud text={`${verdict.final_diagnosis ?? ''}। ${verdict.remedy_bn}`} />}
+      {previous && (
+        <section className="card grid gap-1">
+          <h2 className="m-0 text-[1.1rem] font-semibold">Since the last scan · আগের পরীক্ষার পর</h2>
+          <p className="m-0 text-[13px] text-[var(--ink-3)]">Compared with {previous.createdAt.toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka' })} on this plot. Evidence scores out of 100.</p>
+          {compareScans(previous, scan).map((c) => (
+            <p key={c.label} className="m-0 flex justify-between text-[14px]">
+              <span>{c.label}</span>
+              <span className="mono">{c.from} → {c.to} {c.trend === 'up' ? '▲ rising' : c.trend === 'down' ? '▼ falling' : 'steady'}</span>
+            </p>
+          ))}
+        </section>
+      )}
       <WhyPanel verdict={verdict} sources={sources} />
       {replay && <PlumeMap replay={replay} />}
       <OutcomeForm scanId={scan.id} current={scan.officerCause} />
+      <DeleteButton url={`/api/scans/${scan.id}`} label="Delete this scan" question="Delete this scan, its photo and its reports? · স্ক্যানটি মুছবেন?" />
       <div className="flex flex-wrap gap-3">
         <Link href="/scan" className="btn-primary no-underline">New scan</Link>
         <a href={`/api/scans/${scan.id}/report`} className="btn-secondary no-underline">Evidence report (PDF)</a>

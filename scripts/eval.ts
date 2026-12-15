@@ -8,6 +8,7 @@
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { consistentCandidate } from '../lib/engine/consistency'
 import { summarise, type EvalCase } from '../lib/engine/evaluate'
 import { diagnose } from '../lib/engine/pipeline'
 import { sniffImage } from '../lib/services/images'
@@ -36,13 +37,13 @@ async function main() {
       await new Promise((r) => setTimeout(r, PAUSE_MS))
       // A failed call is an outage, not the model saying "not sure", so it is left out and counted.
       if (!vision) { failed++; continue }
-      const best = vision.candidates.slice().sort((a, b) => b.confidence - a.confidence)[0]
+      const best = consistentCandidate(vision.candidates, vision)
       const disease = DISEASES.find((d) => d.id === best?.disease_id)
       const { verdict } = diagnose({
         field: { lat: 0, lng: 0 }, sources: [], weather: [], now: new Date(),
         photo: {
           isRiceLeaf: vision.is_rice_leaf, usable: vision.usable, burnPattern: vision.burn_pattern,
-          disease: disease ? { ...disease, confidence: best.confidence } : null,
+          disease: disease ? { ...disease, confidence: best!.confidence } : null,
         },
         canalContaminated: false, soilPh: null, arsenicRisk: null, neighbourSameProblem: false, smokeSeen: false,
         waterColorChange: false, neighbourDrift: false, abioticScans30d: 0, metalScans90d: 0,
