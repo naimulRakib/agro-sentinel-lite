@@ -21,7 +21,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Area dashboard for dealers: map, clusters and CSV, from shared results without names (includes labelled synthetic data)
 - `/demo`: three scripted scenarios through the real engine; only the map background needs a network
 
-Disease recognition has been measured on a small set (see `/evaluate`): **20 of 39** held-out photos of two diseases. To rerun on your own labelled photos:
+Disease recognition has been measured and is **not reliable**: **6 of 70** field photos of five diseases (see `/evaluate`), and 20 of 39 close-ups of two diseases. To rerun on your own labelled photos:
 
 ```bash
 npm run eval -- <folder-of-labelled-photos> "<dataset name and licence>"
@@ -57,7 +57,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 
 ## Limitations
 
-- **Disease naming from a photo is weak:** 51% (20 of 39 scored) on held-out photos of bacterial leaf blight and brown spot (UCI Rice Leaf Diseases, CC BY 4.0), mostly confused with blast. Always confirm.
+- **Disease naming from a photo does not work reliably:** 6 of 70 on Bangladeshi field photos (Dhan-Shomadhan, CC BY 4.0; `data/evaluation.json`), 20 of 39 on close-ups (UCI Rice Leaf Diseases, CC BY 4.0; `data/evaluation-uci.json`). So the app reports signs of disease and never names one.
 - Smoke and heavy-metal scoring are unmeasured. Scores are heuristics, not probabilities.
 - Pollution sources and demo plots are illustrative. District arsenic categories and disease notes are drafts not yet checked against DPHE/BRRI sources.
 - Data is stored in local SQLite and on local disk.

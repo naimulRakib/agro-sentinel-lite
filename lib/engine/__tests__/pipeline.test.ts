@@ -14,6 +14,11 @@ describe('demo scenarios (golden cases)', () => {
   it('humid blast: disease, spraying not blocked', () => {
     expect(run('blast')).toMatchObject({ primary_cause: 'biotic', spray_suppressed: false, confidence: 0.86 })
   })
+  it('never names a disease or gives treatment for one', () => {
+    const v = run('blast')
+    expect(JSON.stringify(v)).not.toContain('ব্লাস্ট')
+    expect(v.remedy_bn).toContain('কৃষি কর্মকর্তা')
+  })
   it('mixed evidence: abstains', () => {
     expect(run('unclear')).toMatchObject({ primary_cause: 'unknown', secondary_cause: null })
   })
@@ -22,7 +27,7 @@ describe('demo scenarios (golden cases)', () => {
 const none = { score: 0, contributions: [] }
 const input = (over: Partial<FuseInput>): FuseInput => ({
   image: { isRiceLeaf: true, usable: true }, biotic: none, abiotic: none, metal: { ...none, severity: 'low' },
-  plumeLevel: 0, disease: null, visionConfidence: 0, ...over,
+  plumeLevel: 0, visionConfidence: 0, ...over,
 })
 
 describe('safety rules', () => {

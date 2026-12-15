@@ -94,7 +94,7 @@ export default function ScanVerdict({ result }: { result: VerdictInput }) {
             <p lang="bn" className="text-[16px] font-medium text-[var(--ink-2)]">{result.final_diagnosis}</p>
           )}
           {cause === 'biotic' && (
-            <p className="text-[13px] font-medium">The disease name from a photo is often wrong. Have it checked before treating. · রোগের নাম ভুল হতে পারে, যাচাই করুন</p>
+            <p className="text-[13px] font-medium">We do not name the disease: photos alone proved unreliable. Get it identified before treating. · রোগটি চিহ্নিত করিয়ে নিন</p>
           )}
           {result.secondary_cause && cause !== 'unknown' && (
             <p className="text-[13px] text-[var(--ink-2)]">Also possible: <b className="font-semibold">{String(result.secondary_cause).replace('_', ' ')}</b></p>

@@ -1,0 +1,41 @@
+{
+  "dataset": "UCI Rice Leaf Diseases (doi:10.24432/C5R013, CC BY 4.0): 40 held-out photos of bacterial leaf blight and brown spot; the prompt was tuned on 40 other photos from the same set",
+  "model": "gemini-3.5-flash-lite",
+  "ranAt": "2026-12-15T01:02:23.774Z",
+  "failed": 1,
+  "total": 39,
+  "answered": 33,
+  "correct": 20,
+  "accuracyWhenAnswered": 0.6060606060606061,
+  "accuracyOverall": 0.5128205128205128,
+  "abstainRate": 0.15384615384615385,
+  "columns": [
+    "bacterial_blight",
+    "bacterial_streak",
+    "blast",
+    "brown_spot",
+    "unsure"
+  ],
+  "matrix": [
+    {
+      "truth": "bacterial_blight",
+      "counts": [
+        8,
+        2,
+        4,
+        0,
+        6
+      ]
+    },
+    {
+      "truth": "brown_spot",
+      "counts": [
+        0,
+        0,
+        7,
+        12,
+        0
+      ]
+    }
+  ]
+}

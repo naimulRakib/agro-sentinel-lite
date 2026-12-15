@@ -25,7 +25,7 @@ export default async function EvaluatePage() {
         <p className="alert alert-warning">No evaluation has been run yet, so there is no accuracy figure to show.</p>
       ) : (
         <section className="grid gap-4">
-          <p className="m-0 text-[14px]">Disease recognition on {report.total} labelled photos from {report.dataset}. Model: {report.model}. Run {report.ranAt.slice(0, 10)}. {report.failed} calls failed and are not counted.</p>
+          <p className="m-0 text-[14px]">Disease recognition on {report.total} labelled photos from {report.dataset}. Model: {report.model}. Because of results like these, the app reports signs of disease but does not name one. Run {report.ranAt.slice(0, 10)}. {report.failed} calls failed and are not counted.</p>
           <div className="grid gap-3 sm:grid-cols-3">
             {[['Correct, all photos', percent(report.accuracyOverall)], ['Correct when it answered', percent(report.accuracyWhenAnswered)], ['Answered "not sure"', percent(report.abstainRate)]].map(([label, value]) => (
               <div key={label} className="card"><p className="m-0 text-[13px] text-[var(--ink-3)]">{label}</p><p className="m-0 text-[2rem] font-bold">{value}</p></div>

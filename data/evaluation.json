@@ -1,39 +1,93 @@
 {
-  "dataset": "UCI Rice Leaf Diseases (doi:10.24432/C5R013, CC BY 4.0): 40 held-out photos of bacterial leaf blight and brown spot; the prompt was tuned on 40 other photos from the same set",
+  "dataset": "Dhan-Shomadhan (Hossain et al., CC BY 4.0), field photos from Bangladesh, 15 of each of 5 diseases; prompt not tuned on this set",
   "model": "gemini-3.5-flash-lite",
-  "ranAt": "2026-12-15T01:02:23.774Z",
-  "failed": 1,
-  "total": 39,
-  "answered": 33,
-  "correct": 20,
-  "accuracyWhenAnswered": 0.6060606060606061,
-  "accuracyOverall": 0.5128205128205128,
-  "abstainRate": 0.15384615384615385,
+  "ranAt": "2026-12-15T02:26:52.401Z",
+  "failed": 5,
+  "total": 70,
+  "answered": 61,
+  "correct": 6,
+  "accuracyWhenAnswered": 0.09836065573770492,
+  "accuracyOverall": 0.08571428571428572,
+  "abstainRate": 0.12857142857142856,
   "columns": [
     "bacterial_blight",
     "bacterial_streak",
     "blast",
     "brown_spot",
+    "leaf_scald",
+    "sheath_blight",
+    "stem_rot",
+    "tungro",
     "unsure"
   ],
   "matrix": [
     {
-      "truth": "bacterial_blight",
+      "truth": "blast",
       "counts": [
-        8,
-        2,
         4,
         0,
-        6
+        3,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0
       ]
     },
     {
       "truth": "brown_spot",
       "counts": [
+        2,
+        0,
+        6,
+        3,
+        0,
+        2,
         0,
         0,
-        7,
+        1
+      ]
+    },
+    {
+      "truth": "leaf_scald",
+      "counts": [
+        5,
+        1,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "truth": "sheath_blight",
+      "counts": [
+        3,
+        2,
+        3,
+        0,
+        1,
+        0,
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "truth": "tungro",
+      "counts": [
         12,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
         0
       ]
     }

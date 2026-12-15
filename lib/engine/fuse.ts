@@ -9,12 +9,13 @@ export interface FuseInput {
   abiotic: { score: number; contributions: Contribution[] }
   metal: { score: number; severity: Severity; contributions: Contribution[] }
   plumeLevel: number
-  disease: { nameBn: string; remedyBn: string } | null
   visionConfidence: number
 }
 
-const NAME_BN = { abiotic: 'ধোঁয়া বা রাসায়নিকের ক্ষতি (সম্ভাব্য)', heavy_metal: 'ভারী ধাতুর চাপ (সম্ভাব্য)' }
+// No disease is ever named: photo naming scored 6 of 70 on field photos (data/evaluation.json).
+const NAME_BN = { biotic: 'রোগের লক্ষণ (নাম নিশ্চিত নয়)', abiotic: 'ধোঁয়া বা রাসায়নিকের ক্ষতি (সম্ভাব্য)', heavy_metal: 'ভারী ধাতুর চাপ (সম্ভাব্য)' }
 const REMEDY_BN = {
+  biotic: 'রোগের মতো লক্ষণ আছে। কোন রোগ তা নিশ্চিত না হয়ে ওষুধ দেবেন না। আক্রান্ত পাতা উপজেলা কৃষি কর্মকর্তাকে দেখান।',
   abiotic: 'ছত্রাকনাশক বা কীটনাশক দেবেন না। পরিষ্কার পানিতে সেচ দিন, ধোঁয়ার তারিখ লিখে রাখুন এবং কৃষি কর্মকর্তাকে জানান।',
   heavy_metal: 'পরের চাষের আগে মাটি ও সেচের পানি পরীক্ষা করান। ততদিন সন্দেহজনক নালার পানি ব্যবহার কমান।',
   unknown: 'দিনের আলোতে একটি পাতার পরিষ্কার ছবি আবার তুলুন। সমস্যা বাড়লে উপজেলা কৃষি কর্মকর্তার কাছে যান।',
@@ -56,13 +57,13 @@ export function fuse(i: FuseInput) {
     primary_cause: primary,
     secondary_cause: secondary,
     abstain_reason: abstainReason,
-    final_diagnosis: primary === 'biotic' ? i.disease?.nameBn : primary === 'unknown' ? 'নিশ্চিত নই' : NAME_BN[primary],
+    final_diagnosis: primary === 'unknown' ? 'নিশ্চিত নই' : NAME_BN[primary],
     // Only the photo model reports a confidence, so it is shown only for disease.
     confidence: primary === 'biotic' ? i.visionConfidence : undefined,
     spray_suppressed: spraySuppressed,
-    remedy_bn: primary === 'biotic' ? i.disease?.remedyBn : REMEDY_BN[primary],
+    remedy_bn: REMEDY_BN[primary],
     detection_scores: {
-      biotic: { percentage: pct(scores.biotic), disease_name_bn: i.disease?.nameBn },
+      biotic: { percentage: pct(scores.biotic) },
       abiotic: { percentage: pct(scores.abiotic) },
       heavy_metal: { percentage: pct(scores.heavy_metal) },
     },

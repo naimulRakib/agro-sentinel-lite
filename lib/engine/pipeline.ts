@@ -69,7 +69,7 @@ export function diagnose(e: Evidence) {
   })
   const verdict = fuse({
     image: e.photo, biotic, abiotic, metal, plumeLevel: exposure.level,
-    disease: e.photo.disease, visionConfidence,
+    visionConfidence,
   })
   return { verdict, exposure }
 }

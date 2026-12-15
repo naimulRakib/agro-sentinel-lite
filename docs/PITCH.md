@@ -34,7 +34,7 @@ Break-even per area = (hosting + support) ÷ (dealer price − that dealer's sca
 - Next: field test with one union; blind comparison against an agriculture officer; soil and water tests for the metal score; surveyed list of real pollution sources.
 
 ## Hard questions
-- **"How accurate is it?"** Disease naming: 20 of 39 on held-out photos of two diseases [4]. Say it plainly. Pollution side: not measured.
+- **"How accurate is it?"** Disease naming: 6 of 70 on field photos [4], 20 of 39 on close-ups. Say it plainly. Pollution side: not measured.
 - **"Plantix already does this."** It diagnoses from a photo. We add the pollution side and tell the farmer when spraying will not help.
 - **"Your data is fake."** The area dashboard data and factory positions are labelled synthetic or illustrative. Real use needs field data.
 - **"Why would a dealer pay to tell farmers not to spray?"** A real tension. The offer is trust and knowing what the area needs; we have to test it. NGO, DAE and insurer buyers do not have this conflict.
@@ -50,4 +50,4 @@ Write down real answers; quote only what was said.
 1. Mahzab, Bakhtiar, Mattsson, Anowar (2025), *Effects of brick kiln industry on agricultural productivity: A natural experiment in Bangladesh*, IFPRI. https://ideas.repec.org/p/fpr/ifprid/180697.html (abstract read)
 2. FAO, *Bangladesh – Agricultural Census 2019 – Main results*. https://www.fao.org/fileadmin/templates/ess/ess_test_folder/World_Census_Agriculture/WCA_2020/WCA2020_TMRs/TMR_Bangladesh_2019_12052023.pdf
 3. Plantix pilot: https://agrilinks.org/post/agriculture-and-climate-change-call-plantix-your-crop-doctor-help · Others from search results, not tested by us.
-4. Our test: UCI Rice Leaf Diseases, doi:10.24432/C5R013 (CC BY 4.0), 40 held-out photos; results in `data/evaluation.json`.
+4. Our tests: Dhan-Shomadhan (Hossain et al., CC BY 4.0), 70 scored field photos, `data/evaluation.json`; UCI Rice Leaf Diseases, doi:10.24432/C5R013 (CC BY 4.0), 39 scored close-ups, `data/evaluation-uci.json`.
