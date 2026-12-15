@@ -60,6 +60,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 
 ## AI tools, APIs and libraries
 
+- **AI-generated images:** the two sample leaf pictures in `public/demo_*_leaf.jpg` were made with AI. They are illustrations, not field photos.
 - **Google Gemini** (optional): reads the leaf photo. The photo is sent to Google for analysis.
 - **Browser speech services:** voice questions use the browser's recogniser, which in Chrome sends audio to Google.
 - **Open-Meteo:** weather and wind. Only a location rounded to about 5 km is sent.

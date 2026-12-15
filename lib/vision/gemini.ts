@@ -21,7 +21,7 @@ ${diseases.map((d) => `- ${d.id}: ${d.nameEn}. ${d.differentiatorBn}`).join('\n'
 export async function analyseWithGemini(image: Buffer, mimeType: string, diseases: DiseaseHint[]): Promise<VisionResult | null> {
   const key = process.env.GEMINI_API_KEY
   if (!key) return null
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {

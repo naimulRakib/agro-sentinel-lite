@@ -54,7 +54,7 @@ async function main() {
   }
   if (!cases.length) throw new Error(`no results (${failed} failed calls); nothing written`)
 
-  const report = { dataset, model: process.env.GEMINI_MODEL || 'gemini-2.5-flash', ranAt: new Date().toISOString(), failed, ...summarise(cases) }
+  const report = { dataset, model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', ranAt: new Date().toISOString(), failed, ...summarise(cases) }
   await writeFile('data/evaluation.json', JSON.stringify(report, null, 2) + '\n')
   console.log(`wrote data/evaluation.json: ${report.correct}/${report.total} correct, ${failed} failed calls`)
 }
