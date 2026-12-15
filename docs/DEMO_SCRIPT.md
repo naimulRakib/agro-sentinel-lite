@@ -7,6 +7,7 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 - The build needs free disk space; keep a few GB free.
 - The plot plan items depend on the plot. Open the dashboard beforehand and know which items your demo plot shows.
 - Open the app at the laptop's Wi-Fi address, not `localhost`, so the phone can follow the QR code.
+- Browsers block the microphone on a plain `http` Wi-Fi address. Type the question there, or, for voice, use a third window on `http://localhost:3000` and try it before going on stage.
 - Two browser windows logged in: farmer and dealer. One earlier scan already open as a backup.
 - No internet: use `/demo`. It needs none except the map background.
 

@@ -35,6 +35,7 @@ async function PlotConditions({ farm }: { farm: Farm }) {
         windSpeedKmh={Math.round(current.speedKmh)} windFromDeg={Math.round(current.fromDeg)}
         maxTemperature={Math.round(Math.max(...weather.hours.filter((h) => dhakaDay(h.time) === today).map((h) => h.temperatureC)))}
         plumesActive={exposure.sources.length}
+        exposureLevel={exposure.level}
         sourcesMonitored={sources.filter((s) => distanceKm(s, farm) <= EXPOSURE.maxDistanceKm).length}
       />
       <section id="spray" className="card grid scroll-mt-20 gap-2">

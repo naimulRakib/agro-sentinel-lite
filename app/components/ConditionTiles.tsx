@@ -1,4 +1,5 @@
 import { Thermometer, Droplets, Wind, Factory } from 'lucide-react'
+import { EXPOSURE, FUSE } from '@/lib/engine/thresholds'
 
 /**
  * Current-conditions panel for the dashboard overview.
@@ -20,6 +21,8 @@ interface Props {
   windFromDeg: number
   maxTemperature?: number | null
   plumesActive: number
+  /** 0..1 relative to the region. */
+  exposureLevel: number
   sourcesMonitored: number
 }
 
@@ -57,23 +60,15 @@ export default function ConditionTiles(p: Props) {
       </Tile>
 
       {/* Plumes */}
-      <Tile icon={<Factory size={16} aria-hidden />} label="Factory plumes">
-        {p.plumesActive === 0 ? (
-          <Big value="Clear" tone="safe" />
-        ) : (
-          <Big value={`${p.plumesActive} in path`} tone="danger" />
-        )}
-        <div className="flex items-center gap-2" aria-hidden>
-          {Array.from({ length: Math.min(p.sourcesMonitored, 12) }).map((_, i) => (
-            <span key={i} className="h-2.5 w-2.5 rounded-full"
-              style={{ background: i < p.plumesActive ? 'var(--danger)' : 'var(--line-strong)' }} />
-          ))}
+      <Tile icon={<Factory size={16} aria-hidden />} label="Smoke exposure, past 7 days">
+        <Big
+          value={p.exposureLevel >= FUSE.plumeSuppressLevel ? 'High' : p.plumesActive ? 'Some' : 'None'}
+          tone={p.exposureLevel >= FUSE.plumeSuppressLevel ? 'danger' : p.plumesActive ? undefined : 'safe'}
+        />
+        <div className="h-2.5 rounded-full bg-[var(--line)]" role="img" aria-label={`Exposure ${Math.round(p.exposureLevel * 100)} percent of the regional scale`}>
+          <div className="h-full rounded-full" style={{ width: `${Math.round(p.exposureLevel * 100)}%`, background: p.exposureLevel >= FUSE.plumeSuppressLevel ? 'var(--danger)' : 'var(--ink-3)' }} />
         </div>
-        <Sub>
-          {p.plumesActive === 0
-            ? `${p.sourcesMonitored} sources monitored, none upwind`
-            : `${p.plumesActive} of ${p.sourcesMonitored} sources upwind of your farm`}
-        </Sub>
+        <Sub>Wind came from {p.plumesActive} of {p.sourcesMonitored} mapped sites within {EXPOSURE.maxDistanceKm} km</Sub>
       </Tile>
     </div>
   )

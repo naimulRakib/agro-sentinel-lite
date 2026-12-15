@@ -97,7 +97,7 @@ export default function ScanVerdict({ result }: { result: VerdictInput }) {
             <p className="text-[13px] font-medium">We do not name the disease: photos alone proved unreliable. Get it identified before treating. · রোগটি চিহ্নিত করিয়ে নিন</p>
           )}
           {result.secondary_cause && cause !== 'unknown' && (
-            <p className="text-[13px] text-[var(--ink-2)]">Also possible: <b className="font-semibold">{String(result.secondary_cause).replace('_', ' ')}</b></p>
+            <p className="text-[13px] text-[var(--ink-2)]">Also possible: <b className="font-semibold">{({ biotic: 'crop disease', abiotic: 'smoke or chemical injury', heavy_metal: 'heavy metal' } as Record<string, string>)[result.secondary_cause] ?? result.secondary_cause}</b></p>
           )}
         </div>
       </div>

@@ -8,7 +8,7 @@ import {
 import { getSession } from '@/lib/auth/session'
 
 /* Copy on this page only states what the code does or what the project has not
-   yet measured. No accuracy figure appears because none has been measured yet. */
+   yet measured. Measured accuracy lives on /evaluate. */
 
 const CLUES = [
   {
@@ -210,7 +210,7 @@ export default async function Home() {
         <div className="container-x grid gap-10">
           <header className="grid max-w-2xl gap-3">
             <p className="eyebrow">What you can do</p>
-            <h2 className="font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.4rem)] leading-tight">Six tools in one dashboard</h2>
+            <h2 className="font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.4rem)] leading-tight">Three things you can do</h2>
           </header>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
@@ -235,8 +235,8 @@ export default async function Home() {
             <p className="eyebrow">Project status</p>
             <h2 className="font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.6vw,2.4rem)] leading-tight">What is built, and what is still to prove</h2>
             <p className="text-[16px] leading-relaxed text-[var(--ink-2)]">
-              We have not yet measured field accuracy. The pilot is collecting cases labelled blind by agronomists and confirmed by lab tests.
-              Until then this site shows no accuracy figure.
+              Naming a disease from a photo tested poorly, so we do not do it: see <a href="/evaluate">the measured results</a>.
+              Smoke and heavy-metal scoring are still unmeasured.
             </p>
           </header>
           <div className="grid gap-4 md:grid-cols-3">
