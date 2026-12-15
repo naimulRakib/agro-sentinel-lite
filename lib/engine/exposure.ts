@@ -66,6 +66,7 @@ export function computeExposure(
   sources: PollutionSource[],
   wind: WindHour[],
   now: Date,
+  saturationDose: number = EXPOSURE.saturationDose,
 ): Exposure {
   const end = now.getTime()
   const start = end - EXPOSURE.windowHours * 3_600_000
@@ -96,7 +97,7 @@ export function computeExposure(
   const totalDose = series.reduce((sum, h) => sum + h.dose, 0)
   return {
     totalDose,
-    level: Math.min(1, totalDose / EXPOSURE.saturationDose),
+    level: Math.min(1, totalDose / saturationDose),
     sources: [...bySource.values()].sort((a, b) => b.dose - a.dose),
     series,
   }

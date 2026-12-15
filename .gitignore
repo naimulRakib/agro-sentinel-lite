@@ -9,3 +9,10 @@ prisma/*.db*
 uploads/
 uploads-smoke/
 .DS_Store
+
+# machine learning: environment, images and checkpoints stay local
+ml/.venv/
+ml/data/
+ml/raw/
+ml/*.pt
+__pycache__/

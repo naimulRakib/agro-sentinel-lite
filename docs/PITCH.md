@@ -36,7 +36,7 @@ Break-even per area = (hosting + support) ÷ (dealer price − that dealer's sca
 ## Hard questions
 - **"How accurate is it?"** Disease naming: 6 of 70 on field photos [4], 20 of 39 on close-ups. Say it plainly. Pollution side: not measured.
 - **"Plantix already does this."** It diagnoses from a photo. We add the pollution side and tell the farmer when spraying will not help.
-- **"Your data is fake."** The area dashboard data and factory positions are labelled synthetic or illustrative. Real use needs field data.
+- **"Your data is fake."** The area dashboard data is labelled synthetic. Source positions come from OpenStreetMap; their emission weights are our estimates. Real use needs field data.
 - **"Why would a dealer pay to tell farmers not to spray?"** A real tension. The offer is trust and knowing what the area needs; we have to test it. NGO, DAE and insurer buyers do not have this conflict.
 
 ## Before the day: 10 short interviews

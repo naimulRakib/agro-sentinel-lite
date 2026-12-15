@@ -20,6 +20,14 @@ export const EXPOSURE = {
   edgeAlignment: 0.5,
   /** Dose treated as "fully exposed" when normalising to 0..1 (about 40 h on the centre line, 1 km away). */
   saturationDose: 20,
+  /**
+   * Same scale for the OpenStreetMap sources, which are far denser. About the 90th percentile of a
+   * winter week's dose over a grid of points across Dhaka, Gazipur, Savar and Narayanganj, so
+   * full exposure means "among the most exposed tenth of the region", not a measured level.
+   */
+  osmSaturationDose: 400,
+  /** The map shows at most this many of the strongest contributing sources. */
+  maxMapSources: 25,
 } as const
 
 /** A named piece of evidence and what it added. These rows drive the "Why?" panel. */

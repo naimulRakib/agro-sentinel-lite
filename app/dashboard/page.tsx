@@ -31,7 +31,7 @@ async function PlotConditions({ farm }: { farm: Farm }) {
   if (!current) return <p className="card">Weather is unavailable right now. · আবহাওয়ার তথ্য পাওয়া যাচ্ছে না</p>
 
   const sources = factories.map((f) => ({ ...f, activeMonths: f.activeMonths as number[] }))
-  const exposure = computeExposure(farm, sources, weather.hours, now)
+  const exposure = computeExposure(farm, sources, weather.hours, now, EXPOSURE.osmSaturationDose)
   const today = dhakaDay(now)
   const suppressed = exposure.level >= FUSE.plumeSuppressLevel || (lastScan?.spraySuppressed ?? false)
   const window = spraySafeWindow(weather.hours, now, lastSpray?.at ?? null, suppressed)
@@ -89,7 +89,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </nav>
           <Link href={`/farm/${farm.id}`} className="justify-self-start text-[14px]">Edit this plot · জমির তথ্য বদলান</Link>
           <PlotConditions farm={farm} />
-          <p className="m-0 text-[12px] text-[var(--ink-3)]">Pollution sources in this build are illustrative, not real sites.</p>
+          <p className="m-0 text-[12px] text-[var(--ink-3)]">Pollution sources: kilns, chimneys and industrial land mapped by © OpenStreetMap contributors. A mapped site may not be operating.</p>
         </>
       )}
       <section className="grid gap-2">

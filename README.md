@@ -59,7 +59,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 
 - **Disease naming from a photo does not work reliably:** 6 of 70 on Bangladeshi field photos (Dhan-Shomadhan, CC BY 4.0; `data/evaluation.json`), 20 of 39 on close-ups (UCI Rice Leaf Diseases, CC BY 4.0; `data/evaluation-uci.json`). So the app reports signs of disease and never names one.
 - Smoke and heavy-metal scoring are unmeasured. Scores are heuristics, not probabilities.
-- Pollution sources and demo plots are illustrative. District arsenic categories and disease notes are drafts not yet checked against DPHE/BRRI sources.
+- Pollution sources are real OpenStreetMap features, but a mapped site may not be operating, mapping is incomplete, and the emission weights are our own guesses. Demo plots are illustrative. District arsenic categories and disease notes are drafts not yet checked against DPHE/BRRI sources.
 - Data is stored in local SQLite and on local disk.
 
 ## AI tools, APIs and libraries
@@ -67,6 +67,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 - **AI-generated images:** the two sample leaf pictures in `public/demo_*_leaf.jpg` were made with AI. They are illustrations, not field photos.
 - **Google Gemini** (optional): reads the leaf photo. The photo is sent to Google for analysis.
 - **Browser speech services:** voice questions use the browser's recogniser, which in Chrome sends audio to Google.
+- **OpenStreetMap:** kilns, chimneys and industrial land, © OpenStreetMap contributors (ODbL 1.0). Refresh with `npx tsx scripts/fetch-osm.ts`.
 - **Open-Meteo:** weather and wind. Only a location rounded to about 5 km is sent.
 - **OpenStreetMap:** map tiles.
 - **Open source:** Leaflet, pdf-lib, qrcode, Next.js, React, Tailwind CSS, Lucide, Prisma, SQLite, jose, bcryptjs, Zod, Vitest, tsx.

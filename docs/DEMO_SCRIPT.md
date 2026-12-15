@@ -23,6 +23,6 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 ## Questions to expect
 - **How accurate is it?** "Naming the disease from a photo is not reliable yet: 6 of 70 on field photos, 20 of 39 on close-ups. So the app does not name diseases at all. The spray block comes from wind, water and survey evidence, not from the disease name." Smoke and metal scoring are unmeasured.
 - **Is this a ChatGPT wrapper?** The model reports what it sees; scoring, wind exposure and safety rules are our code, with tests.
-- **Are those factories real?** No, illustrative. Real use needs a surveyed source list.
+- **Are those factories real?** They are sites mapped in OpenStreetMap. The scripted demo cases use an illustrative kiln. We do not know which sites are operating or what they emit.
 - **Who pays?** Dealers, insurers and NGOs; farmers use it free. Give prices only if we asked buyers.
 - **What if it is wrong?** It never names a chemical, it sends the farmer to an officer, and it records the officer's finding.

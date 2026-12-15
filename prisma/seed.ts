@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
-import { DISEASES, FACTORIES, FARMS, ZONES } from './seed-data'
+import osm from '../data/osm-sources.json'
+import { DISEASES, FARMS, ZONES } from './seed-data'
 
 const db = new PrismaClient()
 
@@ -21,8 +22,14 @@ async function main() {
   for (const d of DISEASES) await db.disease.upsert({ where: { id: d.id }, update: d, create: d })
   for (const z of ZONES) await db.zoneRisk.upsert({ where: { district: z.district }, update: z, create: z })
 
-  await db.factory.deleteMany({ where: { illustrative: true } })
-  await db.factory.createMany({ data: FACTORIES })
+  await db.factory.deleteMany()
+  await db.factory.createMany({
+    data: osm.sources.map((s) => ({
+      name: s.name, type: s.type, lat: s.lat, lng: s.lng, baseLoad: s.baseLoad, coneDeg: 45, illustrative: false,
+      // Brick kilns here fire in the dry season only.
+      activeMonths: s.type === 'brick_kiln' ? [11, 12, 1, 2, 3, 4] : [],
+    })),
+  })
 
   if ((await db.farm.count({ where: { userId: farmer.id } })) === 0) {
     await db.farm.createMany({ data: FARMS.map((f) => ({ ...f, userId: farmer.id })) })
@@ -30,7 +37,7 @@ async function main() {
 
   await seedDemoScans()
 
-  console.log(`Seeded ${DISEASES.length} diseases, ${FACTORIES.length} sources, ${FARMS.length} demo farms.`)
+  console.log(`Seeded ${DISEASES.length} diseases, ${osm.sources.length} OpenStreetMap sources, ${FARMS.length} demo farms.`)
 }
 
 /** Synthetic scans for the area dashboard. Every one is flagged isDemoData and shown as such. */

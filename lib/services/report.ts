@@ -62,6 +62,6 @@ export async function buildReport(scan: Scan & { farm: Farm }, hash: string, ima
   line('Scan the code to check that this record has not changed since the report was made.', 9)
   line(`SHA-256 ${hash}`, 8)
   line('This is a screening record from a prototype, not a laboratory result. It does not prove', 9, bold)
-  line('that any named source caused damage. Pollution sources in this build are illustrative.', 9, bold)
+  line('that any named source caused damage. Source locations: OpenStreetMap contributors.', 9, bold)
   return pdf.save()
 }

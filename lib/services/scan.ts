@@ -6,7 +6,7 @@ import { distanceKm } from '../engine/geo'
 import type { MetalInput } from '../engine/metal'
 import { diagnose, type Photo } from '../engine/pipeline'
 import { buildReplay } from '../engine/replay'
-import { ABIOTIC, SPRAY } from '../engine/thresholds'
+import { ABIOTIC, EXPOSURE, SPRAY } from '../engine/thresholds'
 import { analyseWithGemini } from '../vision/gemini'
 import { getWeather } from '../weather/openMeteo'
 import { saveImage } from './images'
@@ -55,6 +55,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     field: farm,
     sources: plumeSources,
     weather: weather.hours,
+    saturationDose: EXPOSURE.osmSaturationDose,
     now,
     photo,
     canalContaminated: farm.canalContaminated,

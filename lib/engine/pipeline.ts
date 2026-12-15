@@ -24,6 +24,7 @@ export interface Evidence {
   field: LatLng
   sources: (PollutionSource & { type: string })[]
   weather: WeatherHour[] // empty when unavailable
+  saturationDose?: number // depends on how dense the source list is
   now: Date
   photo: Photo
   canalContaminated: boolean
@@ -54,7 +55,7 @@ export function weekWeather(weather: WeatherHour[], now: Date) {
 
 /** Evidence in, verdict out. No I/O, so every result can be reproduced and tested. */
 export function diagnose(e: Evidence) {
-  const exposure = computeExposure(e.field, e.sources, e.weather, e.now)
+  const exposure = computeExposure(e.field, e.sources, e.weather, e.now, e.saturationDose)
   const abiotic = scoreAbiotic({ ...e, plumeLevel: exposure.level, burnPattern: e.photo.burnPattern })
   const metal = scoreMetal({
     ...e,
