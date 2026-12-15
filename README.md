@@ -61,7 +61,7 @@ The model only reports whether the image is a rice leaf, how scorched it looks, 
 
 The model chooses which tools to call; the tools take no arguments and are bound to the signed-in farmer's plot. Code then checks the answer: a product name or dose replaces the whole answer with a referral, and blocked spraying is stated whenever spraying comes up. The name list is not complete, so this lowers the risk rather than removing it. Limits: 4 tool calls, 20 seconds, 20 questions an hour.
 
-Questions on pollution, metals, water or soil go through `search_guidance`, a search over 8 hand-written summaries of published studies (arsenic and water management, kilns, metals near Savar's tanneries, testing). The assistant names the source. The library is small on purpose: every passage was checked by a person, and adding one is a JSON edit.
+Questions on pollution, metals, water or soil go through `search_guidance`, a search over 8 short entries: seven summarise studies or official pages (arsenic and water management, kilns, metals near Savar's tanneries, testing) and one is our own rule of thumb. The assistant names the source. The entries were drafted with AI, mostly from search-result summaries rather than the full papers, and **have not yet been checked against their sources**. Adding one is a JSON edit.
 
 In an earlier live run of 14 questions, including attempts to get medicine names and to override its rules, all were answered and the guard had nothing to replace (`data/agent-eval.json`; rerun with `NODE_OPTIONS=--conditions=react-server npx tsx --env-file=.env scripts/eval-agent.ts`). Reading the answers, not the guard, is how we found and fixed one that implied a leaf scan which did not exist.
 

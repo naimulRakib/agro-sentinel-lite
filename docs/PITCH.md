@@ -16,6 +16,7 @@ Every number below has a source. Anything unproven is called a plan or an assump
 - Crop diagnosis apps already work in Bangladesh, including Plantix, the government-linked Krishoker Janala and others [3]. Say so before a judge does.
 - In a short web search we found none that says it checks wind exposure from pollution sources. Say "we have not found one", not "nobody does this".
 - Our difference: why the crop is damaged (disease, smoke or metal), when not to spray, "not sure" when evidence conflicts, and a record that can be checked.
+- Planning, not only diagnosis: each plot gets a list of what to test or watch, with the research it rests on.
 
 ## 4. Who pays (2:30 – 4:00)
 Farmers use it free. All of these are **untested assumptions** until we have spoken to buyers.
