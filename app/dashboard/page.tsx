@@ -4,16 +4,14 @@ import SprayLog from '../components/SprayLog'
 import VoiceAsk from '../components/VoiceAsk'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
-import { computeExposure } from '@/lib/engine/exposure'
-import type { WeatherHour } from '@/lib/engine/pipeline'
-import { spraySafeWindow } from '@/lib/engine/spraySafe'
-import { FUSE, SPRAY, EXPOSURE } from '@/lib/engine/thresholds'
+import { EXPOSURE } from '@/lib/engine/thresholds'
+import { plotConditions } from '@/lib/services/conditions'
 import { distanceKm } from '@/lib/engine/geo'
 import { dhakaDay } from '@/lib/engine/time'
-import { getWeather } from '@/lib/weather/openMeteo'
 
 export const metadata = { title: 'Dashboard' }
 
+const RISK_NAME = { blast: 'Blast (ব্লাস্ট)', sheath_blight: 'Sheath blight (খোলপোড়া)' }
 const CAUSE: Record<string, string> = { biotic: 'Crop disease', abiotic: 'Smoke or chemical', heavy_metal: 'Heavy metal', unknown: 'Not sure' }
 const when = (iso: string | Date) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', hour: '2-digit', minute: '2-digit' })
 
@@ -21,20 +19,9 @@ type Farm = Awaited<ReturnType<typeof db.farm.findMany>>[number]
 
 async function PlotConditions({ farm }: { farm: Farm }) {
   const now = new Date()
-  const [weather, factories, lastSpray, lastScan] = await Promise.all([
-    getWeather(farm.lat, farm.lng),
-    db.factory.findMany(),
-    db.sprayEvent.findFirst({ where: { farmId: farm.id }, orderBy: { at: 'desc' } }),
-    db.scan.findFirst({ where: { farmId: farm.id, createdAt: { gte: new Date(now.getTime() - SPRAY.reentryHours * 3_600_000) } }, orderBy: { createdAt: 'desc' } }),
-  ])
-  const current: WeatherHour | undefined = weather.hours.filter((h) => Date.parse(h.time) <= now.getTime()).at(-1)
+  const { weather, sources, exposure, current, window, risk } = await plotConditions(farm, now)
   if (!current) return <p className="card">Weather is unavailable right now. · আবহাওয়ার তথ্য পাওয়া যাচ্ছে না</p>
-
-  const sources = factories.map((f) => ({ ...f, activeMonths: f.activeMonths as number[] }))
-  const exposure = computeExposure(farm, sources, weather.hours, now, EXPOSURE.osmSaturationDose)
   const today = dhakaDay(now)
-  const suppressed = exposure.level >= FUSE.plumeSuppressLevel || (lastScan?.spraySuppressed ?? false)
-  const window = spraySafeWindow(weather.hours, now, lastSpray?.at ?? null, suppressed)
   const next = window.find((h) => h.safe)
 
   return (
@@ -56,6 +43,13 @@ async function PlotConditions({ farm }: { farm: Farm }) {
           {window.map((h) => <span key={h.time} title={`${when(h.time)}: ${h.reason ?? 'suitable'}`} className="h-6 flex-1 rounded-sm" style={{ background: h.safe ? 'var(--safe)' : 'var(--line-strong)' }} />)}
         </div>
         <SprayLog farmId={farm.id} />
+      </section>
+      <section className="card grid gap-1">
+        <h2 className="m-0 text-[1.1rem] font-semibold">Disease weather · রোগের অনুকূল আবহাওয়া</h2>
+        <ul className="m-0 list-none p-0 text-[14px]">
+          {risk.map((r) => <li key={r.disease}>{RISK_NAME[r.disease]}: {r.past} of the past 7 days, {r.ahead} of the next 3 · গত ৭ দিনে {r.past}, আগামী ৩ দিনে {r.ahead}</li>)}
+        </ul>
+        <p className="m-0 text-[12px] text-[var(--ink-3)]">Days with at least 8 very humid hours in the usual temperature range. A rule of thumb, not a disease forecast.</p>
       </section>
     </>
   )
@@ -81,7 +75,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           {session.role !== 'farmer' && <Link href="/dealer" className="btn-ghost no-underline">Area dashboard</Link>}
         </div>
       </header>
-      <VoiceAsk />
+      <VoiceAsk farmId={farm?.id} />
       {!farm ? <p className="card">Register a plot to start. · শুরু করতে একটি জমি যোগ করুন</p> : (
         <>
           <nav aria-label="Plots" className="flex flex-wrap gap-2">

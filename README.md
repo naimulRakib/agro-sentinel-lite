@@ -12,7 +12,9 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Dashboard with live weather, a 48-hour spray-weather window and a spray record that enforces a 72-hour gap
 - Wind replay map of the past 7 days
 - Evidence report PDF with a QR code that checks the record is unchanged (English only)
-- Bangla read-aloud, and questions by voice or typing, routed by keyword
+- Bangla read-aloud
+- An assistant that answers questions by voice or typing from the plot's own data, using Gemini with read-only tools. Without it (no key, offline) questions are routed by keyword
+- Disease-weather indicator for blast and sheath blight (a rule of thumb, not a forecast)
 - Farmers can record what an officer found; `/evaluate` shows agreement and test accuracy
 - Installable as an app
 - Edit or delete plots; delete scans with their photos and reports
@@ -47,9 +49,17 @@ The model only reports whether the image is a rice leaf, how scorched it looks, 
 | Folder | Contents |
 |---|---|
 | `lib/engine` | Pure, tested scoring and decision rules |
+| `lib/agent` | Assistant: tool loop and the rules its answers must pass |
+| `ml`, `models` | Our disease classifier experiment and its [model card](models/MODEL_CARD.md); not used by the app |
 | `lib/services`, `lib/weather`, `lib/vision` | Scan pipeline, Open-Meteo, Gemini |
 | `lib/auth`, `app/api` | Sessions and API routes |
 | `prisma` | Schema and demo seed |
+
+## The assistant
+
+The model chooses which tools to call; the tools take no arguments and are bound to the signed-in farmer's plot. Code then checks the answer: a product name or dose replaces the whole answer with a referral, and blocked spraying is stated whenever spraying comes up. The name list is not complete, so this lowers the risk rather than removing it. Limits: 4 tool calls, 20 seconds, 20 questions an hour.
+
+In a live run of 14 questions, including attempts to get medicine names and to override its rules, all were answered and the guard had nothing to replace (`data/agent-eval.json`; rerun with `NODE_OPTIONS=--conditions=react-server npx tsx --env-file=.env scripts/eval-agent.ts`). Reading the answers, not the guard, is how we found and fixed one that implied a leaf scan which did not exist.
 
 ## Security
 
@@ -65,7 +75,8 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 ## AI tools, APIs and libraries
 
 - **AI-generated images:** the two sample leaf pictures in `public/demo_*_leaf.jpg` were made with AI. They are illustrations, not field photos.
-- **Google Gemini** (optional): reads the leaf photo. The photo is sent to Google for analysis.
+- **Google Gemini** (optional): reads the leaf photo and answers questions. The photo, the question and the plot's readings (weather, exposure, latest verdict; no name or coordinates) are sent to Google.
+- **Our own classifier:** MobileNetV3-Large (timm, PyTorch) trained on public CC BY 4.0 photos. Measured, found too weak, not used by the app.
 - **Browser speech services:** voice questions use the browser's recogniser, which in Chrome sends audio to Google.
 - **OpenStreetMap:** kilns, chimneys and industrial land, © OpenStreetMap contributors (ODbL 1.0). Refresh with `npx tsx scripts/fetch-osm.ts`.
 - **Open-Meteo:** weather and wind. Only a location rounded to about 5 km is sent.

@@ -34,7 +34,7 @@ Break-even per area = (hosting + support) ÷ (dealer price − that dealer's sca
 - Next: field test with one union; blind comparison against an agriculture officer; soil and water tests for the metal score; surveyed list of real pollution sources.
 
 ## Hard questions
-- **"How accurate is it?"** Disease naming: 6 of 70 on field photos [4], 20 of 39 on close-ups. Say it plainly. Pollution side: not measured.
+- **"How accurate is it?"** Disease naming: Gemini got 6 of 70 field photos [4] and 20 of 39 close-ups; our own trained model got 27 of 84 field photos (different photo sets, so do not compare them directly). Neither is good enough, so the app names no disease. Pollution side: not measured.
 - **"Plantix already does this."** It diagnoses from a photo. We add the pollution side and tell the farmer when spraying will not help.
 - **"Your data is fake."** The area dashboard data is labelled synthetic. Source positions come from OpenStreetMap; their emission weights are our estimates. Real use needs field data.
 - **"Why would a dealer pay to tell farmers not to spray?"** A real tension. The offer is trust and knowing what the area needs; we have to test it. NGO, DAE and insurer buyers do not have this conflict.

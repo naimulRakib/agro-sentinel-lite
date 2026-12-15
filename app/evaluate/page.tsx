@@ -14,6 +14,8 @@ export default async function EvaluatePage() {
   const report: Report | null = await readFile(path.join(process.cwd(), 'data', 'evaluation.json'), 'utf8')
     .then((text) => JSON.parse(text))
     .catch(() => null)
+  const trained: { trainImages: number; fieldTest?: { n: number; correct: number; accuracy: number; answered: number; correctWhenAnswered: number } } | null =
+    await readFile(path.join(process.cwd(), 'data', 'model-eval.json'), 'utf8').then((text) => JSON.parse(text)).catch(() => null)
   const reported = await db.scan.findMany({ where: { officerCause: { not: null }, isDemoData: false }, select: { primaryCause: true, officerCause: true } })
   const answered = reported.filter((s) => s.primaryCause !== 'unknown')
   const agreed = answered.filter((s) => s.primaryCause === s.officerCause).length
@@ -38,6 +40,12 @@ export default async function EvaluatePage() {
               <tbody>{report.matrix.map((row) => <tr key={row.truth}><th scope="row" className="p-1 text-left">{row.truth.replaceAll('_', ' ')}</th>{row.counts.map((n, i) => <td key={report.columns[i]} className="p-1">{n}</td>)}</tr>)}</tbody>
             </table>
           </div>
+        </section>
+      )}
+      {trained?.fieldTest && (
+        <section className="card grid gap-1">
+          <h2 className="m-0 text-[1.1rem] font-semibold">Our own trained model (not used)</h2>
+          <p className="m-0 text-[14px]">We fine-tuned a small model on {trained.trainImages} public photos. On {trained.fieldTest.n} field photos it had not seen, it was right on {trained.fieldTest.correct} ({percent(trained.fieldTest.accuracy)}). It answered {trained.fieldTest.answered} with enough confidence and {trained.fieldTest.correctWhenAnswered} of those were right. Our bar was 80%, so the app does not use it to name diseases.</p>
         </section>
       )}
       <section className="card grid gap-1">

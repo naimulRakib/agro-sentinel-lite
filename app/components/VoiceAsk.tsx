@@ -11,12 +11,26 @@ interface Recogniser {
   start: () => void
 }
 
-export default function VoiceAsk() {
+export default function VoiceAsk({ farmId }: { farmId?: string }) {
   const [text, setText] = useState('')
   const [message, setMessage] = useState<string>()
   const [listening, setListening] = useState(false)
 
-  function go(question: string) {
+  const [busy, setBusy] = useState(false)
+
+  async function go(question: string) {
+    if (busy || question.trim().length < 2) return
+    if (farmId) {
+      setBusy(true)
+      setMessage('ভাবছি…')
+      const body = await fetch('/api/agent', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ farmId, question }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+      setBusy(false)
+      if (body?.answer) return setMessage(body.answer)
+      setMessage(undefined)
+    }
+    // Without the assistant (offline, no key, over the limit) take the farmer to the right page.
     const intent = routeQuestion(question)
     if (intent) return window.location.assign(intent.href)
     setMessage('Ask about a leaf, spraying, weather or smoke. · পাতা, স্প্রে, আবহাওয়া বা ধোঁয়া নিয়ে বলুন')
@@ -46,9 +60,10 @@ export default function VoiceAsk() {
       <div className="flex gap-2">
         <input id="ask" className="form-input min-w-0 flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="পাতায় দাগ…" />
         <button type="button" className="btn-secondary" onClick={listen} aria-label="Speak your question">{listening ? '…' : '🎤'}</button>
-        <button className="btn-primary">Go</button>
+        <button className="btn-primary" disabled={busy}>Go</button>
       </div>
-      {message && <p role="status" className="m-0 text-[13px]">{message}</p>}
+      {message && <p role="status" className="m-0 whitespace-pre-line text-[14px]">{message}</p>}
+      <p className="m-0 text-[12px] text-[var(--ink-3)]">Questions are answered by Google Gemini from your plot&apos;s data. It never names a medicine or dose.</p>
     </form>
   )
 }

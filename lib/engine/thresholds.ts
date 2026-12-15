@@ -92,3 +92,13 @@ export const SPRAY = {
   driftRadiusKm: 0.5,
   driftHours: 6,
 } as const
+
+/**
+ * Weather that favours two fungal diseases. A rule of thumb (long humid spells in the usual
+ * temperature range for each), not a forecasting model, and not validated in Bangladesh.
+ */
+export const DISEASE_WEATHER = {
+  humidPercent: 90,
+  hoursForFavourableDay: 8,
+  bands: { blast: [17, 28], sheath_blight: [28, 32] },
+} as const
