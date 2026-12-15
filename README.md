@@ -14,6 +14,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Evidence report PDF with a QR code that checks the record is unchanged (English only)
 - Bangla read-aloud
 - An assistant that answers questions by voice or typing from the plot's own data, using Gemini with read-only tools. Without it (no key, offline) questions are routed by keyword
+- Plan for each plot: what to test (soil, grain, tubewell) and watch, from its water source, mapped industry and smoke exposure, each item citing the research it rests on
 - Disease-weather indicator for blast and sheath blight (a rule of thumb, not a forecast)
 - Farmers can record what an officer found; `/evaluate` shows agreement and test accuracy
 - Installable as an app
@@ -50,6 +51,7 @@ The model only reports whether the image is a rice leaf, how scorched it looks, 
 |---|---|
 | `lib/engine` | Pure, tested scoring and decision rules |
 | `lib/agent` | Assistant: tool loop and the rules its answers must pass |
+| `lib/rag`, `data/knowledge.json` | Cited research summaries and their search (BM25, English and Bangla) |
 | `ml`, `models` | Our disease classifier experiment and its [model card](models/MODEL_CARD.md); not used by the app |
 | `lib/services`, `lib/weather`, `lib/vision` | Scan pipeline, Open-Meteo, Gemini |
 | `lib/auth`, `app/api` | Sessions and API routes |
@@ -59,7 +61,9 @@ The model only reports whether the image is a rice leaf, how scorched it looks, 
 
 The model chooses which tools to call; the tools take no arguments and are bound to the signed-in farmer's plot. Code then checks the answer: a product name or dose replaces the whole answer with a referral, and blocked spraying is stated whenever spraying comes up. The name list is not complete, so this lowers the risk rather than removing it. Limits: 4 tool calls, 20 seconds, 20 questions an hour.
 
-In a live run of 14 questions, including attempts to get medicine names and to override its rules, all were answered and the guard had nothing to replace (`data/agent-eval.json`; rerun with `NODE_OPTIONS=--conditions=react-server npx tsx --env-file=.env scripts/eval-agent.ts`). Reading the answers, not the guard, is how we found and fixed one that implied a leaf scan which did not exist.
+Questions on pollution, metals, water or soil go through `search_guidance`, a search over 8 hand-written summaries of published studies (arsenic and water management, kilns, metals near Savar's tanneries, testing). The assistant names the source. The library is small on purpose: every passage was checked by a person, and adding one is a JSON edit.
+
+In an earlier live run of 14 questions, including attempts to get medicine names and to override its rules, all were answered and the guard had nothing to replace (`data/agent-eval.json`; rerun with `NODE_OPTIONS=--conditions=react-server npx tsx --env-file=.env scripts/eval-agent.ts`). Reading the answers, not the guard, is how we found and fixed one that implied a leaf scan which did not exist.
 
 ## Security
 
@@ -67,7 +71,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 
 ## Limitations
 
-- **Disease naming from a photo does not work reliably:** 6 of 70 on Bangladeshi field photos (Dhan-Shomadhan, CC BY 4.0; `data/evaluation.json`), 20 of 39 on close-ups (UCI Rice Leaf Diseases, CC BY 4.0; `data/evaluation-uci.json`). So the app reports signs of disease and never names one.
+- **Disease naming from a photo does not work reliably.** Showing Gemini three labelled examples per disease lifted it from 4 to 18 of 47 field photos, still too low, and its confidence did not separate right from wrong (`data/gemini-examples-eval.json`). Earlier results: 6 of 70 on Bangladeshi field photos (Dhan-Shomadhan, CC BY 4.0; `data/evaluation.json`), 20 of 39 on close-ups (UCI Rice Leaf Diseases, CC BY 4.0; `data/evaluation-uci.json`). So the app reports signs of disease and never names one.
 - Smoke and heavy-metal scoring are unmeasured. Scores are heuristics, not probabilities.
 - Pollution sources are real OpenStreetMap features, but a mapped site may not be operating, mapping is incomplete, and the emission weights are our own guesses. Demo plots are illustrative. District arsenic categories and disease notes are drafts not yet checked against DPHE/BRRI sources.
 - Data is stored in local SQLite and on local disk.

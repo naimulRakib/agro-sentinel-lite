@@ -9,7 +9,7 @@ export const geminiModel = (key: string, model = process.env.GEMINI_MODEL || 'ge
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
         contents,
-        tools: [{ functionDeclarations: Object.entries(tools).map(([name, t]) => ({ name, description: t.description })) }],
+        tools: [{ functionDeclarations: Object.entries(tools).map(([name, t]) => ({ name, description: t.description, ...(t.parameters && { parameters: t.parameters }) })) }],
         generationConfig: { temperature: 0 },
       }),
     })

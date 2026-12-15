@@ -5,7 +5,10 @@ import { ask, type Model } from '../run'
 const say = (text: string) => ({ role: 'model' as const, parts: [{ text }] })
 const call = (name: string) => ({ role: 'model' as const, parts: [{ functionCall: { name } }] })
 const script = (...replies: ReturnType<Model> extends Promise<infer C> ? C[] : never): Model => async () => replies.shift()!
-const tools = { get_weather: { description: 'w', run: async () => ({ temperatureC: 25 }) } }
+const tools = {
+  get_weather: { description: 'w', run: async () => ({ temperatureC: 25 }) },
+  echo: { description: 'e', run: async (args: Record<string, unknown>) => args },
+}
 
 describe('assistant guard', () => {
   it('drops answers naming a product or a dose', () => {
@@ -30,6 +33,16 @@ describe('assistant loop', () => {
   it('runs a tool and records it', async () => {
     const result = await ask('আবহাওয়া?', tools, script(call('get_weather'), say('২৫ ডিগ্রি')), false)
     expect(result).toMatchObject({ text: '২৫ ডিগ্রি', used: ['get_weather'] })
+  })
+  it('passes the model\'s arguments to the tool', async () => {
+    let seen: unknown
+    const model: Model = async (contents) => {
+      const last = contents.at(-1)!.parts[0]
+      if (last.functionResponse) { seen = last.functionResponse.response; return say('done') }
+      return { role: 'model', parts: [{ functionCall: { name: 'echo', args: { query: 'arsenic' } } }] }
+    }
+    await ask('q', tools, model, false)
+    expect(seen).toEqual({ result: { query: 'arsenic' } })
   })
   it('gives up after too many tool calls', async () => {
     expect(await ask('q', tools, async () => call('get_weather'), false)).toBeNull()

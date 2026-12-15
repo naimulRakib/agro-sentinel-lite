@@ -5,7 +5,9 @@ import VoiceAsk from '../components/VoiceAsk'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
 import { EXPOSURE } from '@/lib/engine/thresholds'
-import { plotConditions } from '@/lib/services/conditions'
+import { plotConditions, plotFacts } from '@/lib/services/conditions'
+import { plotPlan } from '@/lib/engine/plotPlan'
+import { passage } from '@/lib/rag/search'
 import { distanceKm } from '@/lib/engine/geo'
 import { dhakaDay } from '@/lib/engine/time'
 
@@ -19,7 +21,9 @@ type Farm = Awaited<ReturnType<typeof db.farm.findMany>>[number]
 
 async function PlotConditions({ farm }: { farm: Farm }) {
   const now = new Date()
-  const { weather, sources, exposure, current, window, risk } = await plotConditions(farm, now)
+  const conditions = await plotConditions(farm, now)
+  const { weather, sources, exposure, current, window, risk } = conditions
+  const plan = plotPlan(await plotFacts(farm, conditions))
   if (!current) return <p className="card">Weather is unavailable right now. · আবহাওয়ার তথ্য পাওয়া যাচ্ছে না</p>
   const today = dhakaDay(now)
   const next = window.find((h) => h.safe)
@@ -43,6 +47,22 @@ async function PlotConditions({ farm }: { farm: Farm }) {
           {window.map((h) => <span key={h.time} title={`${when(h.time)}: ${h.reason ?? 'suitable'}`} className="h-6 flex-1 rounded-sm" style={{ background: h.safe ? 'var(--safe)' : 'var(--line-strong)' }} />)}
         </div>
         <SprayLog farmId={farm.id} />
+      </section>
+      <section className="card grid gap-2">
+        <h2 className="m-0 text-[1.1rem] font-semibold">Plan for this plot · এই জমির জন্য করণীয়</h2>
+        {plan.length === 0 ? <p className="m-0 text-[14px]">Nothing to test from what we know. Keep the plot details up to date.</p> : (
+          <ol className="m-0 grid gap-2 pl-5 text-[14px]">
+            {plan.map((item) => (
+              <li key={item.id}>
+                <p className="m-0">{item.bn}</p>
+                <p className="m-0 text-[13px] text-[var(--ink-3)]">{item.en}</p>
+                <p className="m-0 text-[12px] text-[var(--ink-3)]">Based on: {item.sources.map((id) => passage(id)).map((p, i) => p && (
+                  <span key={p.id}>{i > 0 && '; '}{p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.source}</a> : p.source}</span>
+                ))}</p>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
       <section className="card grid gap-1">
         <h2 className="m-0 text-[1.1rem] font-semibold">Disease weather · রোগের অনুকূল আবহাওয়া</h2>

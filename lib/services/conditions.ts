@@ -1,4 +1,6 @@
 import { db } from '../db'
+import type { PlotFacts } from '../engine/plotPlan'
+import { distanceKm } from '../engine/geo'
 import { diseaseWeather } from '../engine/diseaseRisk'
 import { computeExposure } from '../engine/exposure'
 import type { WeatherHour } from '../engine/pipeline'
@@ -22,5 +24,25 @@ export async function plotConditions(farm: { id: string; lat: number; lng: numbe
     weather, sources, exposure, current, suppressed,
     window: spraySafeWindow(weather.hours, now, lastSpray?.at ?? null, suppressed),
     risk: diseaseWeather(weather.hours, now),
+  }
+}
+
+/** The facts the plot plan needs. */
+export async function plotFacts(
+  farm: { lat: number; lng: number; district: string; irrigationSource: string; canalContaminated: boolean; soilPh: number | null },
+  c: Awaited<ReturnType<typeof plotConditions>>,
+): Promise<PlotFacts> {
+  const zone = await db.zoneRisk.findUnique({ where: { district: farm.district } })
+  const nearestKm: PlotFacts['nearestKm'] = {}
+  for (const s of c.sources) {
+    const type = s.type as keyof PlotFacts['nearestKm']
+    const km = distanceKm(s, farm)
+    if (km < (nearestKm[type] ?? Infinity)) nearestKm[type] = km
+  }
+  return {
+    irrigationSource: farm.irrigationSource, canalContaminated: farm.canalContaminated, soilPh: farm.soilPh,
+    arsenicRisk: (zone?.arsenicRisk ?? null) as PlotFacts['arsenicRisk'],
+    exposureLevel: c.current ? c.exposure.level : null,
+    nearestKm,
   }
 }

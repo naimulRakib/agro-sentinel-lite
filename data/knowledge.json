@@ -1,0 +1,77 @@
+{
+  "note": "Summaries written by the AgroSentinel team from the cited sources. Check the source before relying on a figure. No product names or doses.",
+  "entries": [
+    {
+      "id": "awd-arsenic",
+      "title": "Alternate wetting and drying lowers arsenic in grain but can raise cadmium",
+      "text": "In Bangladesh field trials, alternate wetting and drying (letting the field dry between irrigations instead of keeping it flooded) lowered arsenic in rice grain, but raised cadmium, and the cadmium effect depended on the variety. Where the soil or water is known to carry arsenic and not cadmium, this water management can help; where cadmium is also a concern, a soil test should come first.",
+      "bn": "জমি পালাক্রমে ভেজানো ও শুকানো (AWD) চালে আর্সেনিক কমায়, কিন্তু ক্যাডমিয়াম বাড়াতে পারে। আর্সেনিক পানি সেচ নলকূপ",
+      "tags": ["arsenic", "cadmium", "water", "irrigation", "awd", "tubewell"],
+      "source": "Norton et al. 2017, three field sites in Bangladesh, 22 cultivars",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5599981/"
+    },
+    {
+      "id": "awd-severity",
+      "title": "How much the soil dries decides the arsenic effect",
+      "text": "A review of field studies found that the severity of soil drying was the main factor that reduced grain arsenic compared with continuous flooding. Very mild drying may not lower arsenic at all.",
+      "bn": "মাটি কতটা শুকায় তার উপর আর্সেনিক কমা নির্ভর করে। আর্সেনিক সেচ",
+      "tags": ["arsenic", "cadmium", "water", "irrigation", "awd"],
+      "source": "Carrijo et al. 2022, quantitative review of field studies",
+      "url": "https://pure.psu.edu/en/publications/mitigating-the-accumulation-of-arsenic-and-cadmium-in-rice-grain-/"
+    },
+    {
+      "id": "kiln-vegetation",
+      "title": "Brick kilns and crop health around them",
+      "text": "A satellite study of over nine thousand kilns in Bangladesh from 2002 to 2024 found that vegetation health declines after a kiln is established nearby, and the effect builds up over the years. The authors link it to long-run soil degradation and chronic exposure. Farmers near kilns also report large crop losses where topsoil was removed for bricks.",
+      "bn": "ইটভাটা ধোঁয়া চুল্লি কাছে ফসল খারাপ হয়, বছরে বছরে বাড়ে। মাটি কেটে নেওয়া",
+      "tags": ["kiln", "brick", "smoke", "soil", "yield"],
+      "source": "IFPRI discussion paper 2025, satellite data and a natural experiment",
+      "url": "https://ideas.repec.org/p/fpr/ifprid/180697.html"
+    },
+    {
+      "id": "industrial-rice-metals",
+      "title": "Heavy metals in rice near industrial areas around Dhaka",
+      "text": "Rice grain and soil sampled in Savar, Gazipur and Ashulia contained chromium, lead and cadmium, and the study reports levels of concern in rice from these industrial areas. Rice cannot be judged safe or unsafe by looking at it: only a laboratory test of grain or soil can tell.",
+      "bn": "সাভার গাজীপুর আশুলিয়া কারখানার কাছে চালে ভারী ধাতু ক্রোমিয়াম সীসা ক্যাডমিয়াম। পরীক্ষা ছাড়া বোঝা যায় না",
+      "tags": ["heavy_metal", "cadmium", "chromium", "lead", "industry", "savar", "gazipur", "test"],
+      "source": "Accumulation of heavy metals in rice grains cultivated in three major industrial areas of Bangladesh (2022)",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8923786/"
+    },
+    {
+      "id": "tannery-soil",
+      "title": "Soil and crops around the Savar tannery estate",
+      "text": "Studies around the Savar tannery area found chromium, lead and cadmium in vegetables above safety limits, and cadmium and chromium in soil above international permissible limits, with a strong ecological risk. Fields close to tanneries or dyeing works, or irrigated from canals that carry their waste, should have soil tested.",
+      "bn": "ট্যানারি চামড়া কারখানা রং কারখানার বর্জ্য খাল পানি মাটিতে ক্রোমিয়াম ক্যাডমিয়াম। মাটি পরীক্ষা",
+      "tags": ["heavy_metal", "tannery", "dyeing", "canal", "chromium", "cadmium", "soil", "savar"],
+      "source": "Heliyon 2023 (Savar tannery area); Environ Sci Pollut Res 2024 (BSCIC tannery estate)",
+      "url": "https://doaj.org/article/d7a24f6ff27f4dd0a292b86b44417bf5"
+    },
+    {
+      "id": "water-standards",
+      "title": "Water has legal limits for arsenic and heavy metals",
+      "text": "Bangladesh sets standards for arsenic, cadmium, chromium and lead in water (DPHE). Whether a tubewell or canal exceeds them can only be known from a test. Tubewells can be tested for arsenic through DPHE; wastewater limits for discharge onto land are in the Environment Conservation Rules.",
+      "bn": "নলকূপ খালের পানিতে আর্সেনিক ধাতুর সীমা। পানি পরীক্ষা জনস্বাস্থ্য প্রকৌশল",
+      "tags": ["water", "arsenic", "tubewell", "canal", "test", "law"],
+      "source": "DPHE, water quality parameters: Bangladesh standards and WHO guidelines",
+      "url": "https://dphe.portal.gov.bd/site/page/15fa0d7b-11f1-45c0-a684-10a543376873/lgd.gov.bd"
+    },
+    {
+      "id": "soil-test",
+      "title": "Getting soil tested",
+      "text": "The Soil Resource Development Institute (SRDI) runs soil testing laboratories and mobile labs in Bangladesh. A soil test gives pH and nutrients, which also changes how much metal a crop takes up. Ask the Upazila agriculture office how to send a sample.",
+      "bn": "মাটি পরীক্ষা মৃত্তিকা সম্পদ উন্নয়ন ইনস্টিটিউট পিএইচ উপজেলা কৃষি অফিস",
+      "tags": ["soil", "test", "ph"],
+      "source": "Soil Resource Development Institute, Government of Bangladesh",
+      "url": "https://srdi.gov.bd/"
+    },
+    {
+      "id": "smoke-vs-disease",
+      "title": "Telling smoke injury from disease (AgroSentinel's own rule of thumb)",
+      "text": "Smoke or chemical injury tends to scorch tips and edges on the side facing the source, with no spores or ringed lesions, and appears on weeds and other crops too. Disease usually forms distinct lesions and spreads plant to plant. This is our working rule, not a published test: an officer should confirm.",
+      "bn": "ধোঁয়ার পোড়া আর রোগের দাগ চেনা। পাতার আগা পুড়ে যাওয়া আগাছায়ও দেখা যায়",
+      "tags": ["smoke", "burn", "disease", "symptom", "kiln"],
+      "source": "AgroSentinel team (unvalidated rule of thumb)",
+      "url": null
+    }
+  ]
+}

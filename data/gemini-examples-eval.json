@@ -1,0 +1,12 @@
+{
+  "question": "Does showing Gemini labelled example photos make it name rice diseases reliably?",
+  "photos": "47 Dhan-Shomadhan field validation photos, 5 diseases (the same photos our own model was tuned on, so its figure is optimistic)",
+  "model": "gemini-3.5-flash-lite",
+  "ranAt": "2026-12-15",
+  "results": [
+    { "examplesPerDisease": 0, "correct": 4, "of": 47, "veryConfident": 8, "rightWhenVeryConfident": 1 },
+    { "examplesPerDisease": 3, "correct": 18, "of": 47, "veryConfident": 31, "rightWhenVeryConfident": 11 }
+  ],
+  "ownModelSamePhotos": { "correct": 32, "of": 47 },
+  "conclusion": "Examples help a lot (4 to 18) but 38% is not usable and confidence does not separate right from wrong. Not deployed; the field test set was not used for this."
+}

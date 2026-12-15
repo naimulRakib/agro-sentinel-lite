@@ -1,13 +1,27 @@
 import { db } from '../db'
+import { plotPlan, type PlotFacts } from '../engine/plotPlan'
+import { search } from '../rag/search'
 import type { plotConditions } from '../services/conditions'
 import type { Tool } from './run'
 
 /**
- * Read-only tools, already bound to one plot: the model passes no arguments, so it cannot
- * ask about anyone else. Nothing here carries a name, contact detail or coordinate.
+ * Read-only tools, already bound to one plot: no tool takes a plot or user argument, so the model
+ * cannot ask about anyone else. Nothing here carries a name, contact detail or coordinate.
  */
-export function plotTools(farmId: string, c: Awaited<ReturnType<typeof plotConditions>>): Record<string, Tool> {
+export function plotTools(farmId: string, c: Awaited<ReturnType<typeof plotConditions>>, facts: PlotFacts): Record<string, Tool> {
   return {
+    search_guidance: {
+      description: 'Search a small library of cited research summaries on smoke, brick kilns, heavy metals, arsenic, water and soil testing in Bangladesh.',
+      parameters: { type: 'object', properties: { query: { type: 'string', description: 'What to look up, in English or Bangla' } }, required: ['query'] },
+      run: async ({ query }) => {
+        const passages = search(String(query ?? '').slice(0, 200))
+        return passages.length ? passages.map(({ title, text, source }) => ({ title, text, source })) : { found: 'nothing; say you do not know' }
+      },
+    },
+    get_plot_plan: {
+      description: 'What this plot should have tested or watched, from its water source, mapped industry nearby and smoke exposure.',
+      run: async () => plotPlan(facts).map(({ en, sources }) => ({ advice: en, basedOn: sources })),
+    },
     get_weather: {
       description: 'Current weather at the plot.',
       run: async () => (c.current ? { temperatureC: c.current.temperatureC, humidityPercent: c.current.humidity, windKmh: c.current.speedKmh, rainMm: c.current.precipitationMm } : null),
