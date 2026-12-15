@@ -9,6 +9,8 @@ export interface PlotFacts {
   soilPh: number | null
   exposureLevel: number | null
   /** Distance to the nearest mapped source of each type, km. */
+  /** Latest lab result for irrigation water, if any. */
+  waterTest?: 'ok' | 'watch' | 'over' | null
   nearestKm: Partial<Record<'brick_kiln' | 'tannery' | 'dyeing' | 'textile' | 'other', number>>
 }
 
@@ -27,6 +29,18 @@ export function plotPlan(f: PlotFacts): PlanItem[] {
   const items: PlanItem[] = []
   const wetIndustry = Math.min(f.nearestKm.tannery ?? Infinity, f.nearestKm.dyeing ?? Infinity)
 
+  if (f.waterTest === 'over' || f.waterTest === 'watch') {
+    items.push({
+      id: 'water-over', priority: f.waterTest === 'over' ? 'high' : 'medium',
+      en: f.waterTest === 'over'
+        ? 'Your water test is above the FAO limit for irrigation water. Show the result to the Upazila agriculture officer before the next irrigation, and have soil and grain tested.'
+        : 'Your water test shows arsenic at a level FAO notes can harm rice. Show the result to the Upazila agriculture officer.',
+      bn: f.waterTest === 'over'
+        ? 'আপনার পানির পরীক্ষার ফল সেচের পানির জন্য FAO-র সীমার উপরে। পরের সেচের আগে ফলটি উপজেলা কৃষি কর্মকর্তাকে দেখান এবং মাটি ও চাল পরীক্ষা করান।'
+        : 'আপনার পানিতে আর্সেনিক এমন মাত্রায় আছে যা ধানের ক্ষতি করতে পারে বলে FAO জানিয়েছে। ফলটি উপজেলা কৃষি কর্মকর্তাকে দেখান।',
+      sources: ['fao-irrigation-limits', 'water-standards'],
+    })
+  }
   if (f.canalContaminated || wetIndustry <= WET_INDUSTRY_KM) {
     items.push({
       id: 'metal-test', priority: f.canalContaminated ? 'high' : 'medium',

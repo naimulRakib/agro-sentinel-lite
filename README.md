@@ -14,6 +14,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Evidence report PDF with a QR code that checks the record is unchanged (English only)
 - Bangla read-aloud
 - An assistant that answers questions by voice or typing from the plot's own data, using Gemini with read-only tools. Without it (no key, offline) questions are routed by keyword
+- Water test results: a farmer enters a laboratory result for irrigation water (arsenic, cadmium, chromium, lead in mg/L). It is compared with FAO's published long-term limits, raises the heavy-metal evidence when above them, and heads the plot's plan. Soil and grain are not compared: we have no verified limit for them
 - Plan for each plot: what to test (soil, grain, tubewell) and watch, from its water source, mapped industry and smoke exposure, each item citing the research it rests on
 - Disease-weather indicator for blast and sheath blight (a rule of thumb, not a forecast)
 - Farmers can record what an officer found; `/evaluate` shows agreement and test accuracy
@@ -72,7 +73,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 ## Limitations
 
 - **Disease naming from a photo does not work reliably.** Showing Gemini three labelled examples per disease lifted it from 4 to 18 of 47 field photos, still too low, and its confidence did not separate right from wrong (`data/gemini-examples-eval.json`). Earlier results: 6 of 70 on Bangladeshi field photos (Dhan-Shomadhan, CC BY 4.0; `data/evaluation.json`), 20 of 39 on close-ups (UCI Rice Leaf Diseases, CC BY 4.0; `data/evaluation-uci.json`). So the app reports signs of disease and never names one.
-- Smoke and heavy-metal scoring are unmeasured. Scores are heuristics, not probabilities.
+- Smoke and heavy-metal scoring are unmeasured. The water limits are FAO's long-term irrigation guidelines (stated by FAO to be conservative), not drinking-water or food-safety limits, and a result is typed in by the farmer, not verified. Scores are heuristics, not probabilities.
 - Pollution sources are real OpenStreetMap features, but a mapped site may not be operating, mapping is incomplete, and the emission weights are our own guesses. Demo plots are illustrative. District arsenic categories and disease notes are drafts not yet checked against DPHE/BRRI sources.
 - Data is stored in local SQLite and on local disk.
 

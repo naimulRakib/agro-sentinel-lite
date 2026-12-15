@@ -9,6 +9,7 @@ import { buildReplay } from '../engine/replay'
 import { ABIOTIC, EXPOSURE, SPRAY } from '../engine/thresholds'
 import { analyseWithGemini } from '../vision/gemini'
 import { getWeather } from '../weather/openMeteo'
+import { latestWaterTest } from './conditions'
 import { saveImage } from './images'
 import type { StoredTrace } from './trace'
 import { isoWeek } from './week'
@@ -30,7 +31,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
   // Only real, decided scans from this plot count as history.
   const history = { farmId: farm.id, isDemoData: false, abstained: false }
 
-  const [vision, weather, sources, zone, survey, drift, abioticScans30d, metalScans90d] = await Promise.all([
+  const [vision, weather, sources, zone, survey, drift, abioticScans30d, metalScans90d, waterTest] = await Promise.all([
     analyseWithGemini(image.bytes, image.mime, diseases),
     getWeather(farm.lat, farm.lng),
     db.factory.findMany(),
@@ -39,6 +40,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     neighbourDrift(farm, now),
     db.scan.count({ where: { ...history, abioticScore: { gte: ABIOTIC.leaningScore }, createdAt: { gte: daysAgo(now, 30) } } }),
     db.scan.count({ where: { ...history, metalScore: { gte: ABIOTIC.leaningScore }, createdAt: { gte: daysAgo(now, 90) } } }),
+    latestWaterTest(farm.id, now),
   ])
 
   const best = vision ? consistentCandidate(vision.candidates, vision) : undefined
@@ -67,6 +69,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     neighbourDrift: drift || Boolean(survey?.neighbourSprayed && now.getTime() - survey.createdAt.getTime() <= SPRAY.driftHours * 3_600_000),
     abioticScans30d,
     metalScans90d,
+    waterTest,
   })
 
   return db.scan.create({

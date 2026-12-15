@@ -36,6 +36,7 @@ export interface Evidence {
   neighbourDrift: boolean
   abioticScans30d: number
   metalScans90d: number
+  waterTest?: MetalInput['waterTest']
 }
 
 /** Mean humidity and number of wet days over the past week, or nulls without data. */

@@ -20,6 +20,16 @@ export const farmSchema = z.object({
   soilPh: optionalNumber,
 })
 
+const reading = z.preprocess((v) => (v === '' || v == null ? undefined : v), z.coerce.number().min(0).max(1000).optional())
+
+/** Lab values in mg/L; at least one metal is needed. */
+export const labResultSchema = z.object({
+  farmId: z.string().min(1).max(40),
+  takenOn: z.coerce.date().min(new Date('2000-01-01')).max(new Date(Date.now() + 86_400_000)),
+  lab: z.string().trim().max(80).optional(),
+  arsenic: reading, cadmium: reading, chromium: reading, lead: reading,
+}).refine((r) => [r.arsenic, r.cadmium, r.chromium, r.lead].some((v) => v !== undefined))
+
 export const surveySchema = z.object({
   farmId: z.string().min(1).max(40),
   smokeSeen: checkbox,

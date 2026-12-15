@@ -2,6 +2,15 @@
   "note": "Drafted with AI for AgroSentinel, mostly from search-result summaries of the cited sources. Not yet checked against the full sources: do that before relying on an entry. No product names or doses.",
   "entries": [
     {
+      "id": "fao-irrigation-limits",
+      "title": "FAO recommended maximum trace elements in irrigation water",
+      "text": "FAO's irrigation water quality guidelines give recommended maximums for long-term use of 0.10 mg/L arsenic, 0.01 mg/L cadmium, 0.10 mg/L chromium and 5 mg/L lead. FAO calls them conservative. It notes that arsenic can harm rice below 0.05 mg/L. They are for irrigation water, not drinking water, and do not cover soil or grain.",
+      "bn": "সেচের পানিতে আর্সেনিক ক্যাডমিয়াম ক্রোমিয়াম সীসা সর্বোচ্চ মাত্রা। পানি পরীক্ষা ফল সীমা",
+      "tags": ["water", "arsenic", "cadmium", "chromium", "lead", "irrigation", "limit", "test"],
+      "source": "FAO Irrigation and Drainage Paper 29 (Ayers and Westcot), Table 21",
+      "url": "https://www.fao.org/4/t0234e/T0234E06.htm"
+    },
+    {
       "id": "awd-arsenic",
       "title": "Alternate wetting and drying lowers arsenic in grain but can raise cadmium",
       "text": "In Bangladesh field trials, alternate wetting and drying (letting the field dry between irrigations instead of keeping it flooded) lowered arsenic in rice grain, but raised cadmium, and the cadmium effect depended on the variety. Where the soil or water is known to carry arsenic and not cadmium, this water management can help; where cadmium is also a concern, a soil test should come first.",

@@ -1,4 +1,5 @@
 import { db } from '../db'
+import { assessWater } from '../engine/waterTest'
 import type { PlotFacts } from '../engine/plotPlan'
 import { distanceKm } from '../engine/geo'
 import { diseaseWeather } from '../engine/diseaseRisk'
@@ -29,10 +30,11 @@ export async function plotConditions(farm: { id: string; lat: number; lng: numbe
 
 /** The facts the plot plan needs. */
 export async function plotFacts(
-  farm: { lat: number; lng: number; district: string; irrigationSource: string; canalContaminated: boolean; soilPh: number | null },
+  farm: { id: string; lat: number; lng: number; district: string; irrigationSource: string; canalContaminated: boolean; soilPh: number | null },
   c: Awaited<ReturnType<typeof plotConditions>>,
 ): Promise<PlotFacts> {
   const zone = await db.zoneRisk.findUnique({ where: { district: farm.district } })
+  const waterTest = await latestWaterTest(farm.id)
   const nearestKm: PlotFacts['nearestKm'] = {}
   for (const s of c.sources) {
     const type = s.type as keyof PlotFacts['nearestKm']
@@ -42,7 +44,16 @@ export async function plotFacts(
   return {
     irrigationSource: farm.irrigationSource, canalContaminated: farm.canalContaminated, soilPh: farm.soilPh,
     arsenicRisk: (zone?.arsenicRisk ?? null) as PlotFacts['arsenicRisk'],
+    waterTest,
     exposureLevel: c.current ? c.exposure.level : null,
     nearestKm,
   }
+}
+
+const YEAR_MS = 365 * 86_400_000
+
+/** Overall status of the newest lab result taken in the past year, or null. */
+export async function latestWaterTest(farmId: string, now = new Date()) {
+  const r = await db.labResult.findFirst({ where: { farmId, takenOn: { gte: new Date(now.getTime() - YEAR_MS) } }, orderBy: { takenOn: 'desc' } })
+  return r ? assessWater(r).overall : null
 }

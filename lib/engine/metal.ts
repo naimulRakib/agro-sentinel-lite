@@ -1,4 +1,5 @@
 import { METAL, type Contribution } from './thresholds'
+import type { Status } from './waterTest'
 
 export interface MetalInput {
   arsenicRisk: 'low' | 'medium' | 'high' | null
@@ -7,6 +8,8 @@ export interface MetalInput {
   metalScans90d: number
   waterColorChange: boolean
   nearbySources: { type: string; distanceKm: number }[]
+  /** Latest lab result for the plot's irrigation water, if any. */
+  waterTest?: Status | null
 }
 
 export type Severity = 'low' | 'moderate' | 'high' | 'critical'
@@ -22,6 +25,7 @@ export function scoreMetal(i: MetalInput) {
     { key: 'zone', label: 'District arsenic category', points: i.arsenicRisk ? METAL.arsenic[i.arsenicRisk] : 0 },
     { key: 'canal', label: 'Irrigation canal marked contaminated', points: i.canalContaminated ? METAL.contaminatedCanal : 0 },
     { key: 'ph', label: 'Acidic soil', points: i.soilPh !== null && i.soilPh < METAL.lowPhBelow ? METAL.lowPh : 0 },
+    { key: 'lab', label: i.waterTest === 'over' ? 'Lab test: irrigation water above the FAO limit' : 'Lab test: irrigation water near the arsenic level that can harm rice', points: i.waterTest === 'over' ? METAL.waterOverLimit : i.waterTest === 'watch' ? METAL.waterNearLimit : 0 },
     { key: 'history', label: 'Earlier scans on this plot', points: Math.min(METAL.historyMax, i.metalScans90d * METAL.historyPerScan) },
     { key: 'water', label: 'Water colour changed', points: i.waterColorChange ? METAL.waterColorChange : 0 },
     { key: 'industry', label: 'Metal-using industry nearby', points: industry },

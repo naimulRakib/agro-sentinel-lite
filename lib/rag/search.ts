@@ -21,7 +21,7 @@ const docFreq = new Map<string, number>()
 for (const d of docs) for (const w of new Set(d.words)) docFreq.set(w, (docFreq.get(w) ?? 0) + 1)
 
 /** BM25 over a small, hand-checked knowledge base. Every passage carries its source. */
-export function search(query: string, limit = 3, ids?: string[]): Passage[] {
+export function search(query: string, limit = 4, ids?: string[]): Passage[] {
   const q = [...new Set(tokens(query))]
   const scored = docs
     .filter((d) => !ids || ids.includes(d.entry.id))

@@ -10,6 +10,10 @@ const CHEMICALS = [
 ]
 
 /** An amount followed by a unit of a chemical measure, in Latin or Bangla digits. */
+const METAL_WORDS = /arsenic|cadmium|chromium|lead\b|আর্সেনিক|ক্যাডমিয়াম|ক্রোমিয়াম|সীসা/
+/** A concentration limit for a metal in water ("0.10 mg/L arsenic") is a fact about water, not a dose. */
+const WATER_CONCENTRATION = /[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:mg\/l\b|(?:মিলিগ্রাম|মিগ্রা)\s*(?:\/|প্রতি)?\s*(?:লিটার|লি\b))/gi
+
 const DOSE = /[0-9০-৯]+(?:[.,][0-9০-৯]+)?\s*(?:ml\b|mg\b|g\b|gm\b|gram|litre|liter|l\b|cc\b|মিলি|গ্রাম|লিটার|সিসি|চা\s*চামচ)/i
 
 export const SPRAY_BLOCKED = 'এখন স্প্রে করবেন না: দূষণের প্রমাণ আছে।'
@@ -21,7 +25,8 @@ export function guardAnswer(answer: string, sprayBlocked: boolean, question = ''
   const lower = answer.normalize('NFC').toLowerCase()
   const violations: string[] = []
   if (CHEMICALS.some((c) => new RegExp(`(?<![a-z])${c.normalize('NFC')}(?![a-z])`).test(lower))) violations.push('chemical_name')
-  if (DOSE.test(lower)) violations.push('dose')
+  const checked = METAL_WORDS.test(lower) ? lower.replace(WATER_CONCENTRATION, '') : lower
+  if (DOSE.test(checked)) violations.push('dose')
   // A violating answer is dropped whole rather than edited.
   const body = violations.length ? REFERRAL : answer.trim()
   const relevant = violations.length > 0 || ABOUT_SPRAYING.test(`${question} ${answer}`.normalize('NFC').toLowerCase())

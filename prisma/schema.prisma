@@ -38,6 +38,7 @@ model Farm {
   scans                Scan[]
   surveys              Survey[]
   sprayEvents          SprayEvent[]
+  labResults           LabResult[]
 }
 
 model Factory {
@@ -142,4 +143,20 @@ model Report {
   scan      Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
   sha256    String   @unique
   createdAt DateTime @default(now())
+}
+
+/** A laboratory result for the water used on a plot. Values are mg/L; a blank means not measured. */
+model LabResult {
+  id        String   @id @default(cuid())
+  farmId    String
+  farm      Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  takenOn   DateTime
+  lab       String?
+  arsenic   Float?
+  cadmium   Float?
+  chromium  Float?
+  lead      Float?
+  createdAt DateTime @default(now())
+
+  @@index([farmId, takenOn])
 }

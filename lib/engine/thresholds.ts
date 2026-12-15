@@ -63,6 +63,9 @@ export const METAL = {
   tanneryOrDyeing: 15,
   otherSource: 7,
   severity: { moderate: 25, high: 50, critical: 75 },
+  /** A lab result for the plot's irrigation water above / near the FAO limit (see waterTest.ts). */
+  waterOverLimit: 40,
+  waterNearLimit: 10,
 } as const
 
 export const BIOTIC = {

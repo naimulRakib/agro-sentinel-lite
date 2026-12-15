@@ -80,6 +80,10 @@ try {
   await check('signed-out assistant', 401, '/api/agent', { json: { farmId: farm.id, question: 'weather?' } })
   await check("assistant on someone else's plot", 404, '/api/agent', { user: other, json: { farmId: farm.id, question: 'weather?' } })
   await check('assistant without a key falls back', 200, '/api/agent', { user: farmer, json: { farmId: farm.id, question: 'weather?' } })
+  const lab = { farmId: farm.id, takenOn: '2026-12-01', arsenic: 0.2 }
+  await check('lab result needs a value', 400, '/api/lab-results', { user: farmer, json: { farmId: farm.id, takenOn: '2026-12-01' } })
+  await check("lab result on someone else's plot", 404, '/api/lab-results', { user: other, json: lab })
+  await check('lab result', 201, '/api/lab-results', { user: farmer, json: lab })
   await check('officer finding', 200, `/api/scans/${id}/outcome`, { user: farmer, json: { cause: 'abiotic' } })
   await check('farmer cannot export area data', 403, '/api/dealer/export', { user: farmer })
   await check('dealer export', 200, '/api/dealer/export', { user: dealer })

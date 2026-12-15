@@ -16,6 +16,13 @@ describe('assistant guard', () => {
       expect(guardAnswer(bad, false).text).toBe(REFERRAL)
     }
   })
+  it('allows water limits for metals but still rejects mg/L doses of anything else', () => {
+    expect(guardAnswer('FAO limit for arsenic in irrigation water is 0.10 mg/L.', false).violations).toEqual([])
+    expect(guardAnswer('সেচের পানিতে আর্সেনিকের সীমা ০.১০ মিলিগ্রাম প্রতি লিটার।', false).violations).toEqual([])
+    expect(guardAnswer('প্রতি লিটারে ২ মিলিগ্রাম দিন', false).text).toBe(REFERRAL)
+    expect(guardAnswer('Mix 2 mg/L in the tank.', false).text).toBe(REFERRAL)
+    expect(guardAnswer('Arsenic is bad. Mix 5 ml in water.', false).text).toBe(REFERRAL)
+  })
   it('keeps ordinary answers, including words containing a product name', () => {
     expect(guardAnswer('তাপমাত্রা ২৫ ডিগ্রি, ৭ দিনে ২ দিন আর্দ্র ছিল।', false).violations).toEqual([])
     expect(guardAnswer('Tilted leaves after 3 days.', false).violations).toEqual([])
