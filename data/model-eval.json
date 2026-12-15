@@ -1,0 +1,236 @@
+{
+  "arch": "mobilenetv3_large_100.ra_in1k",
+  "inputSize": 336,
+  "temperature": 1.9,
+  "threshold": 0.66,
+  "seed": 1,
+  "trainImages": 920,
+  "valImages": 47,
+  "selectedOn": "field validation photos",
+  "validation": {
+    "n": 47,
+    "correct": 32,
+    "accuracy": 0.6809,
+    "answered": 14,
+    "coverage": 0.2979,
+    "precisionWhenAnswered": 0.8571,
+    "correctWhenAnswered": 12,
+    "classes": [
+      "bacterial_blight",
+      "blast",
+      "brown_spot",
+      "leaf_scald",
+      "leaf_smut",
+      "sheath_blight",
+      "tungro"
+    ],
+    "matrix": [
+      {
+        "truth": "blast",
+        "counts": [
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "truth": "brown_spot",
+        "counts": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          3,
+          3
+        ]
+      },
+      {
+        "truth": "leaf_scald",
+        "counts": [
+          0,
+          1,
+          0,
+          4,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "truth": "sheath_blight",
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0
+        ]
+      },
+      {
+        "truth": "tungro",
+        "counts": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          12
+        ]
+      }
+    ],
+    "curve": [
+      {
+        "tau": 0.3,
+        "coverage": 0.979,
+        "precision": 0.674
+      },
+      {
+        "tau": 0.5,
+        "coverage": 0.574,
+        "precision": 0.667
+      },
+      {
+        "tau": 0.7,
+        "coverage": 0.213,
+        "precision": 0.9
+      },
+      {
+        "tau": 0.8,
+        "coverage": 0.021,
+        "precision": 0.0
+      },
+      {
+        "tau": 0.9,
+        "coverage": 0.021,
+        "precision": 0.0
+      },
+      {
+        "tau": 0.95,
+        "coverage": 0.0,
+        "precision": null
+      }
+    ]
+  },
+  "fieldTest": {
+    "n": 84,
+    "correct": 27,
+    "accuracy": 0.3214,
+    "answered": 16,
+    "coverage": 0.1905,
+    "precisionWhenAnswered": 0.5625,
+    "correctWhenAnswered": 9,
+    "classes": [
+      "bacterial_blight",
+      "blast",
+      "brown_spot",
+      "leaf_scald",
+      "leaf_smut",
+      "sheath_blight",
+      "tungro"
+    ],
+    "matrix": [
+      {
+        "truth": "blast",
+        "counts": [
+          0,
+          9,
+          0,
+          9,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "truth": "brown_spot",
+        "counts": [
+          0,
+          1,
+          0,
+          13,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "truth": "leaf_scald",
+        "counts": [
+          0,
+          8,
+          0,
+          5,
+          0,
+          1,
+          4
+        ]
+      },
+      {
+        "truth": "sheath_blight",
+        "counts": [
+          0,
+          5,
+          0,
+          4,
+          0,
+          2,
+          5
+        ]
+      },
+      {
+        "truth": "tungro",
+        "counts": [
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          11
+        ]
+      }
+    ],
+    "curve": [
+      {
+        "tau": 0.3,
+        "coverage": 1.0,
+        "precision": 0.321
+      },
+      {
+        "tau": 0.5,
+        "coverage": 0.536,
+        "precision": 0.356
+      },
+      {
+        "tau": 0.7,
+        "coverage": 0.167,
+        "precision": 0.571
+      },
+      {
+        "tau": 0.8,
+        "coverage": 0.083,
+        "precision": 0.429
+      },
+      {
+        "tau": 0.9,
+        "coverage": 0.024,
+        "precision": 0.5
+      },
+      {
+        "tau": 0.95,
+        "coverage": 0.012,
+        "precision": 1.0
+      }
+    ]
+  },
+  "testSetViews": 2,
+  "note": "The field test was scored twice: a first run (model chosen on mixed validation) got 29/84 (34.5%); this run (model chosen on field validation only) got 27/84. Not deployed: it fails the pre-registered bar of 80% precision at 30% coverage."
+}

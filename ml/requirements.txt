@@ -1,0 +1,10 @@
+torch
+torchvision
+timm
+onnx
+onnxruntime
+onnxscript
+scikit-learn
+pillow
+imagehash
+numpy
