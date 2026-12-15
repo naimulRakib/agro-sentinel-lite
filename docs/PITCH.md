@@ -1,0 +1,51 @@
+# Business pitch (5 minutes)
+
+Every number below has a source. Anything unproven is called a plan or an assumption; say it that way on stage.
+
+## 1. Problem (0:00 – 1:00)
+- Damage from smoke or contaminated water can look like disease. A farmer who reads it as disease buys a spray that cannot help.
+- Brick kilns harm nearby vegetation: an IFPRI study of 9,187 kilns and satellite data for 2002–2024 found a persistent decline, roughly 1 percent a year in local vegetation productivity per marginal increase in kiln presence [1]. This is vegetation health, **not** a measured rice yield loss.
+- We have **not** measured how often farmers confuse pollution damage with disease. Do not quote a percentage.
+
+## 2. Who it is for (1:00 – 1:45)
+- Bangladesh has 16.9 million agricultural holdings; 15.5 million (about 92%) are between 0.02 and 1.01 hectares [2].
+- 14.1 million holdings grow Aman rice and 13.5 million grow Boro [2].
+- Start: rice farmers near industry in Savar, Gazipur and Narayanganj. We have not counted the holdings in that belt, so give no local market size yet.
+
+## 3. What exists, and what is different (1:45 – 2:30)
+- Crop diagnosis apps already work in Bangladesh, including Plantix, the government-linked Krishoker Janala and others [3]. Say so before a judge does.
+- In a short web search we found none that says it checks wind exposure from pollution sources. Say "we have not found one", not "nobody does this".
+- Our difference: why the crop is damaged (disease, smoke or metal), when not to spray, "not sure" when evidence conflicts, and a record that can be checked.
+
+## 4. Who pays (2:30 – 4:00)
+Farmers use it free. All of these are **untested assumptions** until we have spoken to buyers.
+
+| Buyer | What they get | How they pay |
+|---|---|---|
+| Agro-input dealers | Area dashboard: what is damaging crops nearby | Monthly subscription |
+| NGOs and DAE | District view from shared, anonymised scans | Licence |
+| Insurers, exporters | Evidence reports, area risk | Per report |
+
+Cost per scan is mainly the vision call, plus hosting. **Not yet measured**: measure it before stating a margin.
+Break-even per area = (hosting + support) ÷ (dealer price − that dealer's scan costs). Fill in only with measured cost and a price dealers accepted.
+
+## 5. Impact and next steps (4:00 – 5:00)
+- SDG 2.4, 3.9, 12.4. Counted in the app: scans where spraying was advised against, evidence reports, officer findings.
+- Next: field test with one union; blind comparison against an agriculture officer; soil and water tests for the metal score; surveyed list of real pollution sources.
+
+## Hard questions
+- **"Plantix already does this."** It diagnoses from a photo. We add the pollution side and tell the farmer when spraying will not help.
+- **"Your data is fake."** The area dashboard data and factory positions are labelled synthetic or illustrative. Real use needs field data.
+- **"Why would a dealer pay to tell farmers not to spray?"** A real tension. The offer is trust and knowing what the area needs; we have to test it. NGO, DAE and insurer buyers do not have this conflict.
+
+## Before the day: 10 short interviews
+Write down real answers; quote only what was said.
+
+**5 farmers** — গত মৌসুমে ফসলের কী ক্ষতি হয়েছিল? · কী ভেবে ওষুধ কিনেছিলেন, কত টাকা লেগেছিল? · কাছে কারখানা বা ইটভাটা আছে? · ক্ষতি হলে কার কাছে যান? · ছবি তুলে জানতে পারলে ব্যবহার করবেন?
+
+**5 input dealers** — মাসে কতজন কৃষক ফসলের সমস্যা নিয়ে আসেন? · এলাকার রোগের খবর আগে জানলে কী লাভ? · মাসে কত টাকা দিতেন, নাকি দিতেন না? · "স্প্রে করবেন না" বলে এমন অ্যাপ রাখবেন?
+
+## Sources
+1. Mahzab, Bakhtiar, Mattsson, Anowar (2025), *Effects of brick kiln industry on agricultural productivity: A natural experiment in Bangladesh*, IFPRI. https://ideas.repec.org/p/fpr/ifprid/180697.html (abstract read)
+2. FAO, *Bangladesh – Agricultural Census 2019 – Main results*. https://www.fao.org/fileadmin/templates/ess/ess_test_folder/World_Census_Agriculture/WCA_2020/WCA2020_TMRs/TMR_Bangladesh_2019_12052023.pdf
+3. Plantix pilot: https://agrilinks.org/post/agriculture-and-climate-change-call-plantix-your-crop-doctor-help · Others from search results, not tested by us.

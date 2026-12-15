@@ -16,12 +16,14 @@ No market figure is filled in until it has a source. **TODO** marks what the tea
 | Key metrics | See below. |
 | Edge | Verified local scan history linked to pollution sources (builds up with use; we do not have it yet). |
 
-## TODO: numbers to source before the pitch
+## Numbers
 
-- Number of rice-farming households in the three districts (BBS Agriculture Census).
-- Typical pesticide spend per season per farm (BRRI / DAE publication or our own farmer interviews).
+Sourced national figures and the pitch are in [PITCH.md](PITCH.md). Still to find:
+
+- Agricultural holdings in the three districts (BBS Agriculture Census 2019 district reports).
+- Pesticide spend per season per farm (farmer interviews or a readable BRRI / DAE source).
 - Price a dealer would pay per month (ask at least 5 dealers).
-- Vision API cost per scan (measure once the pipeline runs).
+- Vision API cost per scan (measure once photo analysis runs).
 
 ## SDG targets and what the product will count
 
