@@ -28,7 +28,7 @@ const server = spawn('node_modules/.bin/next', ['start', '-p', String(PORT)], { 
 
 async function call(path, { user, json, ...init } = {}) {
   const headers = { ...(user && { cookie: user }), ...(json && { 'content-type': 'application/json' }) }
-  const response = await fetch(BASE + path, { redirect: 'manual', ...init, headers, ...(json && { method: 'POST', body: JSON.stringify(json) }) })
+  const response = await fetch(BASE + path, { redirect: 'manual', ...init, headers, ...(json && { method: init.method ?? 'POST', body: JSON.stringify(json) }) })
   return { status: response.status, cookie: response.headers.get('set-cookie')?.split(';')[0], response }
 }
 
@@ -84,6 +84,13 @@ try {
   await check('lab result needs a value', 400, '/api/lab-results', { user: farmer, json: { farmId: farm.id, takenOn: '2026-12-01' } })
   await check("lab result on someone else's plot", 404, '/api/lab-results', { user: other, json: lab })
   await check('lab result', 201, '/api/lab-results', { user: farmer, json: lab })
+  await check('health', 200, '/api/health')
+  await check('signed-out export', 401, '/api/account/export')
+  await check('signed-out account page redirects', 307, '/account')
+  await check('account page', 200, '/account', { user: farmer })
+  const mine = await (await check('export', 200, '/api/account/export', { user: farmer })).response.text()
+  assert.ok(!mine.includes('passwordHash') && !mine.includes('imagePath'), 'export leaks internal fields')
+  assert.ok(mine.includes('"labResults"') && mine.includes('farmer1@gmail.com'))
   await check('officer finding', 200, `/api/scans/${id}/outcome`, { user: farmer, json: { cause: 'abiotic' } })
   await check('farmer cannot export area data', 403, '/api/dealer/export', { user: farmer })
   await check('dealer export', 200, '/api/dealer/export', { user: dealer })
@@ -97,6 +104,13 @@ try {
   passed += 2
   await check("delete someone else's plot", 404, `/api/farms/${farm.id}`, { user: other, method: 'DELETE' })
   await check('delete own plot', 200, `/api/farms/${farm.id}`, { user: farmer, method: 'DELETE' })
+  const gone = (await check('signup for deletion', 201, '/api/auth/signup', { json: { email: 'gone@example.com', password, name: 'Gone' } })).cookie
+  await check('delete account without a password', 400, '/api/account', { user: gone, method: 'DELETE', json: {} })
+  const del = (pw) => call('/api/account', { user: gone, method: 'DELETE', json: { password: pw } })
+  assert.equal((await del('wrong-password')).status, 401)
+  assert.equal((await del(password)).status, 200)
+  await check('deleted account cannot sign in', 401, '/api/auth/login', { json: { email: 'gone@example.com', password } })
+  passed += 2
   for (const path of ['/', '/demo', '/evaluate', '/manifest.webmanifest']) await check(`public ${path}`, 200, path)
   console.log(`smoke: ${passed} checks passed`)
 } finally {

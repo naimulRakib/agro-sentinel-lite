@@ -76,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {user ? (
                 <>
                   <Link href="/dashboard" className="btn-primary no-underline">Dashboard</Link>
+                  <Link href="/account" className="rounded-md px-3 py-2 text-sm font-medium text-[var(--ink-2)] no-underline hover:bg-[var(--surface-2)]">Account</Link>
                   <form action="/api/auth/logout" method="POST">
                     <button type="submit" className="btn-ghost">Sign out</button>
                   </form>
@@ -106,6 +107,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {user ? (
                   <div className="grid gap-2 p-1">
                     <Link href="/dashboard" className="btn-primary no-underline">Dashboard</Link>
+                    <Link href="/account" className="btn-ghost no-underline">Account</Link>
                     <form action="/api/auth/logout" method="POST">
                       <button type="submit" className="btn-ghost w-full">Sign out</button>
                     </form>

@@ -10,12 +10,34 @@ import { plotPlan } from '@/lib/engine/plotPlan'
 import { passage } from '@/lib/rag/search'
 import { distanceKm } from '@/lib/engine/geo'
 import { dhakaDay } from '@/lib/engine/time'
+import { summariseHistory } from '@/lib/engine/history'
 
 export const metadata = { title: 'Dashboard' }
 
 const RISK_NAME = { blast: 'Blast (ব্লাস্ট)', sheath_blight: 'Sheath blight (খোলপোড়া)' }
 const CAUSE: Record<string, string> = { biotic: 'Crop disease', abiotic: 'Smoke or chemical', heavy_metal: 'Heavy metal', unknown: 'Not sure' }
 const when = (iso: string | Date) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', hour: '2-digit', minute: '2-digit' })
+
+const TREND = {
+  rising: 'Smoke, chemical or metal signs are getting stronger in the latest scans. · সাম্প্রতিক স্ক্যানে ধোঁয়া/রাসায়নিক/ধাতুর লক্ষণ বাড়ছে',
+  falling: 'Those signs are getting weaker in the latest scans. · লক্ষণ কমছে',
+  steady: 'No clear change in the latest scans. · স্পষ্ট পরিবর্তন নেই',
+  unknown: 'Four or more scans are needed to show a trend. · প্রবণতা দেখাতে অন্তত চারটি স্ক্যান লাগে',
+} as const
+
+async function PlotHistory({ farmId }: { farmId: string }) {
+  const scans = await db.scan.findMany({ where: { farmId }, select: { createdAt: true, primaryCause: true, abioticScore: true, metalScore: true, abstained: true } })
+  if (scans.length === 0) return null
+  const h = summariseHistory(scans, new Date())
+  return (
+    <section className="card grid gap-1">
+      <h2 className="m-0 text-[1.1rem] font-semibold">Scan history for this plot · এই জমির স্ক্যানের ইতিহাস</h2>
+      <p className="m-0 text-[14px]">{h.total} scan{h.total === 1 ? '' : 's'}: {Object.entries(h.byCause).map(([c, n]) => `${CAUSE[c] ?? c} ${n}`).join(', ')}.</p>
+      <p className="m-0 text-[14px]">{TREND[h.trend]}</p>
+      {h.repeatedPattern && <p className="m-0 text-[14px] font-medium">Smoke or metal signs showed up three or more times in 30 days. Tell your agriculture officer and keep the PDF reports. · ৩০ দিনে তিনবার বা বেশি; কৃষি কর্মকর্তাকে জানান</p>}
+    </section>
+  )
+}
 
 type Farm = Awaited<ReturnType<typeof db.farm.findMany>>[number]
 
@@ -104,6 +126,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </nav>
           <Link href={`/farm/${farm.id}`} className="justify-self-start text-[14px]">Edit this plot · জমির তথ্য বদলান</Link>
           <PlotConditions farm={farm} />
+          <PlotHistory farmId={farm.id} />
           <p className="m-0 text-[12px] text-[var(--ink-3)]">Pollution sources: kilns, chimneys and industrial land mapped by © OpenStreetMap contributors. A mapped site may not be operating.</p>
         </>
       )}

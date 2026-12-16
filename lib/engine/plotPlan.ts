@@ -8,9 +8,11 @@ export interface PlotFacts {
   arsenicRisk: 'low' | 'medium' | 'high' | null
   soilPh: number | null
   exposureLevel: number | null
-  /** Distance to the nearest mapped source of each type, km. */
   /** Latest lab result for irrigation water, if any. */
   waterTest?: 'ok' | 'watch' | 'over' | null
+  /** Three or more smoke or metal scan results on this plot in 30 days. */
+  repeatedPattern?: boolean
+  /** Distance to the nearest mapped source of each type, km. */
   nearestKm: Partial<Record<'brick_kiln' | 'tannery' | 'dyeing' | 'textile' | 'other', number>>
 }
 
@@ -67,6 +69,14 @@ export function plotPlan(f: PlotFacts): PlanItem[] {
       en: 'Smoke from mapped kilns or industry often reaches this plot. Note the dates you see smoke and damage, and check weeds on that side for the same burn before buying any spray.',
       bn: 'ম্যাপে থাকা ইটভাটা বা কারখানার ধোঁয়া প্রায়ই এই জমিতে আসে। ধোঁয়া ও ক্ষতির তারিখ লিখে রাখুন, আর স্প্রে কেনার আগে ওই পাশের আগাছায় একই পোড়া আছে কিনা দেখুন।',
       sources: ['kiln-vegetation', 'smoke-vs-disease'],
+    })
+  }
+  if (f.repeatedPattern) {
+    items.push({
+      id: 'repeat-record', priority: 'medium',
+      en: 'Scans on this plot pointed to smoke, chemical or metal damage three or more times this month. Keep the dated PDF reports and show them to the Upazila agriculture officer.',
+      bn: 'এই মাসে এই জমির স্ক্যানে তিনবার বা বেশি ধোঁয়া, রাসায়নিক বা ধাতুর ক্ষতির ইঙ্গিত এসেছে। তারিখসহ PDF রিপোর্টগুলো রেখে উপজেলা কৃষি কর্মকর্তাকে দেখান।',
+      sources: ['smoke-vs-disease'],
     })
   }
   if (f.soilPh === null) {

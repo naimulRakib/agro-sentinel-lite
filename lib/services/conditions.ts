@@ -1,4 +1,5 @@
 import { db } from '../db'
+import { PATTERN_DAYS, summariseHistory } from '../engine/history'
 import { assessWater } from '../engine/waterTest'
 import type { PlotFacts } from '../engine/plotPlan'
 import { distanceKm } from '../engine/geo'
@@ -35,6 +36,11 @@ export async function plotFacts(
 ): Promise<PlotFacts> {
   const zone = await db.zoneRisk.findUnique({ where: { district: farm.district } })
   const waterTest = await latestWaterTest(farm.id)
+  const now = new Date()
+  const recent = await db.scan.findMany({
+    where: { farmId: farm.id, createdAt: { gte: new Date(now.getTime() - PATTERN_DAYS * 86_400_000) } },
+    select: { createdAt: true, primaryCause: true, abioticScore: true, metalScore: true, abstained: true },
+  })
   const nearestKm: PlotFacts['nearestKm'] = {}
   for (const s of c.sources) {
     const type = s.type as keyof PlotFacts['nearestKm']
@@ -45,6 +51,7 @@ export async function plotFacts(
     irrigationSource: farm.irrigationSource, canalContaminated: farm.canalContaminated, soilPh: farm.soilPh,
     arsenicRisk: (zone?.arsenicRisk ?? null) as PlotFacts['arsenicRisk'],
     waterTest,
+    repeatedPattern: summariseHistory(recent, now).repeatedPattern,
     exposureLevel: c.current ? c.exposure.level : null,
     nearestKm,
   }

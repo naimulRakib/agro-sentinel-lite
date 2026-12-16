@@ -15,6 +15,8 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Bangla read-aloud
 - An assistant that answers questions by voice or typing from the plot's own data, using Gemini with read-only tools. Without it (no key, offline) questions are routed by keyword
 - Water test results: a farmer enters a laboratory result for irrigation water (arsenic, cadmium, chromium, lead in mg/L). It is compared with FAO's published long-term limits, raises the heavy-metal evidence when above them, and heads the plot's plan. Soil and grain are not compared: we have no verified limit for them
+- Scan history: each plot shows how many scans pointed to each cause and whether smoke, chemical or metal signs are rising or falling (needs four scans). Three such results in 30 days add a record-keeping item to the plan
+- Your data: the Account page downloads everything we hold about you as JSON, and deletes the account, plots, scans and photos after a password check. `/api/health` reports whether the app and database answer
 - Plan for each plot: what to test (soil, grain, tubewell) and watch, from its water source, mapped industry and smoke exposure, each item citing the research it rests on
 - Disease-weather indicator for blast and sheath blight (a rule of thumb, not a forecast)
 - Farmers can record what an officer found; `/evaluate` shows agreement and test accuracy
