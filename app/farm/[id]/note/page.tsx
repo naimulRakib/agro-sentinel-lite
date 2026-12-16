@@ -71,7 +71,7 @@ export default async function OfficerNote({ params }: { params: Promise<{ id: st
       <section className="grid gap-1">
         <h2 className="m-0 text-[1.05rem] font-semibold">What the app suggested checking</h2>
         {plan.length === 0 ? <p className="m-0">Nothing.</p> : (
-          <ol className="m-0 grid gap-1 pl-5">{plan.map((p) => <li key={p.id}>{p.en}</li>)}</ol>
+          <ol className="m-0 grid list-decimal gap-1 pl-5">{plan.map((p) => <li key={p.id}>{p.en}</li>)}</ol>
         )}
       </section>
 
@@ -80,7 +80,7 @@ export default async function OfficerNote({ params }: { params: Promise<{ id: st
         <div className="h-28 rounded border border-[var(--line-strong)]" />
       </section>
 
-      <PrintButton label="Print or save as PDF · প্রিন্ট করুন" />
+      <div className="justify-self-start print:hidden"><PrintButton label="Print or save as PDF · প্রিন্ট করুন" /></div>
     </div>
   )
 }

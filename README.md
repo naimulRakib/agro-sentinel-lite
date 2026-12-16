@@ -45,6 +45,8 @@ npm run db:setup
 npm run dev
 ```
 
+Screenshots of the running app (desktop and phone) are in `docs/screenshots/`.
+
 Demo logins: `farmer1@gmail.com` (farmer) and `dealer1@gmail.com` (area dashboard), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push.
 
 ## How a decision is made

@@ -61,7 +61,7 @@ export default function TryPage() {
       </ol>
       <section className="card grid gap-2">
         <h2 className="m-0 text-[1.05rem] font-semibold">Sample leaf photos</h2>
-        <p className="m-0 text-[14px]">Save one, then choose it on the scan page.</p>
+        <p className="m-0 text-[14px]">Save one, then choose it on the scan page. Both are AI-generated illustrations, not field photos.</p>
         <p className="m-0 flex flex-wrap gap-3 text-[14px]">
           <a href="/demo_abiotic_leaf.jpg" download>Burnt leaf tip</a>
           <a href="/demo_biotic_leaf.jpg" download>Leaf with spots</a>

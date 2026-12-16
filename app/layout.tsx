@@ -67,7 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
 
             {/* Desktop nav */}
-            <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+            <nav className="hidden items-center gap-1 whitespace-nowrap xl:flex [&_*]:whitespace-nowrap" aria-label="Main">
               {NAV.map((n) => (
                 <Link key={n.href} href={n.href} className="rounded-md px-3 py-2 text-sm font-medium text-[var(--ink-2)] no-underline hover:bg-[var(--surface-2)] hover:text-[var(--ink)]">
                   {n.label}
@@ -91,7 +91,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
 
             {/* Mobile menu (no JavaScript needed) */}
-            <details className="group relative md:hidden">
+            <details className="group relative xl:hidden">
               <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-md border border-[var(--line-strong)] bg-white [&::-webkit-details-marker]:hidden" aria-label="Menu">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                   <path className="group-open:hidden" d="M4 7h16M4 12h16M4 17h16" />
