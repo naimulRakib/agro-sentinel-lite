@@ -13,6 +13,7 @@ export async function exportAccount(userId: string) {
           surveys: true,
           sprayEvents: true,
           labResults: true,
+          waterReports: true,
           scans: { omit: { imagePath: true, userId: true, farmId: true }, orderBy: { createdAt: 'asc' } },
         },
         orderBy: { name: 'asc' },
@@ -26,6 +27,6 @@ export async function exportAccount(userId: string) {
 export async function deleteAccount(userId: string) {
   const scans = await db.scan.findMany({ where: { userId }, select: { imagePath: true } })
   await db.dataBuyer.deleteMany({ where: { ownerId: userId } }) // keys this user issued stop working
-  await db.user.delete({ where: { id: userId } }) // cascades to farms, scans, surveys, sprays, lab results, reports
+  await db.user.delete({ where: { id: userId } }) // cascades to farms, scans, surveys, sprays, water reports, lab results, reports
   await Promise.all(scans.map((s) => s.imagePath && deleteImage(s.imagePath)))
 }

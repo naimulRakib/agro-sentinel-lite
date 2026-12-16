@@ -3,6 +3,8 @@ import Link from 'next/link'
 import ConditionTiles from '../components/ConditionTiles'
 import SprayLog from '../components/SprayLog'
 import AreaMap, { type MapPlot } from '../components/AreaMap'
+import WaterReportForm from '../components/WaterReportForm'
+import { signalsNearPlot } from '@/lib/services/neighbours'
 import { plumesNow } from '@/lib/engine/plumesNow'
 import type { Point } from '@/lib/engine/polygon'
 import VoiceAsk from '../components/VoiceAsk'
@@ -75,12 +77,20 @@ async function StakeCard({ farm, lang }: { lang: Lang } & { farm: { id: string; 
   )
 }
 
-async function AreaAlerts({ farm, lang }: { farm: { id: string; lat: number; lng: number }; lang: Lang }) {
+const SOURCE_NAME: Record<string, [string, string]> = { canal: ['canal', 'খাল'], river: ['river', 'নদী'], pond: ['pond', 'পুকুর'], other: ['other water', 'অন্য পানি'] }
+
+async function AreaAlerts({ farm, userId, lang }: { farm: { id: string; lat: number; lng: number }; userId: string; lang: Lang }) {
   const t = pick(lang)
-  const { clusters, includesDemo } = await alertsNearPlot(farm)
+  const [{ clusters, includesDemo }, { spray, water }] = await Promise.all([alertsNearPlot(farm), signalsNearPlot(userId, farm)])
   return (
     <section className="card grid gap-1.5">
       <h2 className="m-0 text-[1.1rem] font-semibold">{t('Nearby this week · আশপাশে এই সপ্তাহে', 'আশপাশে এই সপ্তাহে')}</h2>
+      {spray && <p className="alert alert-info m-0">{t(`A neighbouring plot reported spraying ${spray.hoursAgo < 1 ? 'within the last hour' : `about ${spray.hoursAgo} hour${spray.hoursAgo === 1 ? '' : 's'} ago`}. Wind can carry it: look at your crop before blaming disease.`, `পাশের একটি জমিতে ${spray.hoursAgo < 1 ? 'গত এক ঘণ্টার মধ্যে' : `প্রায় ${num(lang, spray.hoursAgo)} ঘণ্টা আগে`} স্প্রে করা হয়েছে। বাতাসে ওষুধ আসতে পারে: রোগ ভাবার আগে ফসল দেখুন।`)}</p>}
+      {water.map((w) => {
+        const [en, bn] = SOURCE_NAME[w.source] ?? SOURCE_NAME.other
+        const seen = [w.colour && t('changed colour', 'রং বদল'), w.odour && t('bad smell', 'দুর্গন্ধ'), w.fishKill && t('dead fish', 'মাছ মরা')].filter(Boolean).join(', ')
+        return <p key={w.source} className="alert alert-info m-0">{t(`Polluted ${en} reported within ${w.withinKm} km (${w.reports} report${w.reports === 1 ? '' : 's'}): ${seen}. Unverified; check the water before using it.`, `${num(lang, w.withinKm)} কিমির মধ্যে ${bn} দূষণের খবর (${num(lang, w.reports)}টি): ${seen}। যাচাই হয়নি; পানি ব্যবহারের আগে দেখে নিন।`)}</p>
+      })}
       {clusters.length === 0
         ? <p className="m-0 text-[14px]">{t('No cluster of matching reports within 5 km. · ৫ কিমির মধ্যে একই ধরনের অনেক রিপোর্ট নেই', '৫ কিমির মধ্যে একই ধরনের অনেক রিপোর্ট নেই।')}</p>
         : clusters.map((c) => (
@@ -90,6 +100,7 @@ async function AreaAlerts({ farm, lang }: { farm: { id: string; lat: number; lng
             {lang === 'en' && AREA_ADVICE[c.cause] && <p className="m-0 text-[13px] text-[var(--ink-3)]">{AREA_ADVICE[c.cause].en}</p>}
           </div>
         ))}
+      <WaterReportForm farmId={farm.id} lang={lang} />
       <p className="m-0 text-[12px] text-[var(--ink-3)]">{t("From other farms' shared scans, without names. A cluster is 5 or more matching scans within 5 km in 7 days.", 'অন্য জমির ভাগ করা স্ক্যান থেকে, নাম ছাড়া। ৭ দিনে ৫ কিমির মধ্যে ৫টি বা বেশি মিল থাকলে গুচ্ছ ধরা হয়।')}{includesDemo ? t(' Includes labelled demo data.', ' এর মধ্যে ডেমো তথ্যও আছে।') : ''}</p>
     </section>
   )
@@ -198,7 +209,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </p>
           <PlotConditions farm={farm} farms={farms} lang={lang} />
           <PlotHistory farmId={farm.id} lang={lang} />
-          <AreaAlerts farm={farm} lang={lang} />
+          <AreaAlerts farm={farm} userId={session.userId} lang={lang} />
           <StakeCard farm={farm} lang={lang} />
           <p className="m-0 text-[12px] text-[var(--ink-3)]">{t('Pollution sources: kilns, chimneys and industrial land mapped by © OpenStreetMap contributors. A mapped site may not be operating.', 'দূষণ উৎস: © OpenStreetMap-এ চিহ্নিত ইটভাটা, চিমনি ও শিল্প এলাকা। চিহ্নিত স্থাপনা চালু নাও থাকতে পারে।')}</p>
         </>

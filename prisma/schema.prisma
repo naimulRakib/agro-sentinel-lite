@@ -44,6 +44,7 @@ model Farm {
   surveys              Survey[]
   sprayEvents          SprayEvent[]
   labResults           LabResult[]
+  waterReports         WaterReport[]
 }
 
 model Factory {
@@ -155,6 +156,22 @@ model SprayEvent {
   farm    Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
   at      DateTime
   product String
+  shared  Boolean  @default(false) // the farmer chose to warn neighbouring plots
+}
+
+/// Polluted water a farmer saw. Shown to plots nearby without name or place.
+model WaterReport {
+  id       String   @id @default(cuid())
+  farmId   String
+  farm     Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  source   String // canal | river | pond | other
+  colour   Boolean  @default(false)
+  odour    Boolean  @default(false)
+  fishKill Boolean  @default(false)
+  day      String // Dhaka date: one report per plot, source and day
+  at       DateTime
+
+  @@unique([farmId, source, day])
 }
 
 model Survey {

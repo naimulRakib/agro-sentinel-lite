@@ -122,6 +122,21 @@ try {
   assert.ok((await (await check('dashboard shows crop value', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('24,000'))
   await check("spray on someone else's plot", 404, '/api/sprays', { user: other, json: { farmId: farm.id } })
   await check('spray record', 201, '/api/sprays', { user: farmer, json: { farmId: farm.id } })
+
+  // Neighbour signals: opt-in only, and nothing that says who or where.
+  const beside = { name: 'Beside', district: farm.district, lat: String(farm.lat + 0.001), lng: String(farm.lng), areaDecimal: '10', irrigationSource: 'canal' }
+  const { id: besideId } = await (await check('neighbour registers a plot alongside', 201, '/api/farms', { user: other, json: beside })).response.json()
+  const nearby = async () => (await (await check('dashboard of the first farmer', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text())
+  await check('unshared spray by the neighbour', 201, '/api/sprays', { user: other, json: { farmId: besideId } })
+  assert.ok(!(await nearby()).includes('A neighbouring plot reported spraying'), 'an unshared spray is not announced')
+  await check('shared spray by the neighbour', 201, '/api/sprays', { user: other, json: { farmId: besideId, shared: true } })
+  await check('water report needs a sign', 400, '/api/water-reports', { user: other, json: { farmId: besideId, source: 'canal' } })
+  await check("water report on someone else's plot", 404, '/api/water-reports', { user: farmer, json: { farmId: besideId, source: 'canal', fishKill: true } })
+  for (let i = 0; i < 2; i++) await check('water report', 201, '/api/water-reports', { user: other, json: { farmId: besideId, source: 'canal', fishKill: true } })
+  const page = await nearby()
+  assert.ok(page.includes('A neighbouring plot reported spraying'), 'shared spray is announced')
+  assert.ok(page.includes('within 1 km (1 report)'), 'a repeated report counts once')
+  assert.ok(!page.includes('Beside'), 'the neighbouring plot is not named')
   await check('signed-out assistant', 401, '/api/agent', { json: { farmId: farm.id, question: 'weather?' } })
   await check("assistant on someone else's plot", 404, '/api/agent', { user: other, json: { farmId: farm.id, question: 'weather?' } })
   await check('assistant without a key falls back', 200, '/api/agent', { user: farmer, json: { farmId: farm.id, question: 'weather?' } })

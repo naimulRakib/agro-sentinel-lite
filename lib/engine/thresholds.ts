@@ -122,3 +122,6 @@ export const DISEASE_WEATHER = {
   hoursForFavourableDay: 8,
   bands: { blast: [17, 28], sheath_blight: [28, 32] },
 } as const
+
+/** How far and how long a shared water report is shown to other farmers. Channels carry water a few km. */
+export const NEIGHBOURS = { waterKm: 3, waterDays: 7 } as const
