@@ -1,3 +1,4 @@
+import { secondOpinion, type PhotoFeatures } from './secondOpinion'
 import { computeExposure, type PollutionSource, type WindHour } from './exposure'
 import { scoreBiotic } from './biotic'
 import { fuse } from './fuse'
@@ -17,6 +18,7 @@ export interface Photo {
   isRiceLeaf: boolean | null
   usable: boolean
   burnPattern: number
+  features?: PhotoFeatures | null
   disease: { nameBn: string; remedyBn: string; canMimicPollution: boolean; confidence: number } | null
 }
 
@@ -63,8 +65,9 @@ export function diagnose(e: Evidence) {
     nearbySources: e.sources.map((s) => ({ type: s.type, distanceKm: distanceKm(s, e.field) })),
   })
   const visionConfidence = e.photo.disease?.confidence ?? 0
+  const week = weekWeather(e.weather, e.now)
   const biotic = scoreBiotic({
-    ...weekWeather(e.weather, e.now),
+    ...week,
     visionConfidence,
     canMimicPollution: e.photo.disease?.canMimicPollution ?? false,
     abioticScore: abiotic.score,
@@ -73,5 +76,15 @@ export function diagnose(e: Evidence) {
     image: e.photo, biotic, abiotic, metal, plumeLevel: exposure.level,
     visionConfidence,
   })
-  return { verdict, exposure }
+  // Shown beside the verdict, never used to make it.
+  const second = secondOpinion({
+    features: e.photo.features ?? null,
+    exposure: exposure.level,
+    meanHumidity: week.meanHumidity,
+    wetDays: week.wetDays,
+    waterTest: e.waterTest ?? null,
+    arsenicRisk: e.arsenicRisk,
+    canalContaminated: e.canalContaminated,
+  })
+  return { verdict, exposure, second }
 }

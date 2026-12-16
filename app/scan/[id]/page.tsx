@@ -7,6 +7,7 @@ import OutcomeForm from '../../components/OutcomeForm'
 import PlumeMap from '../../components/PlumeMap'
 import ReadAloud from '../../components/ReadAloud'
 import WhyPanel from '../../components/WhyPanel'
+import SecondOpinionCard from '../../components/SecondOpinionCard'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
 import { compareScans, FOLLOW_UP } from '@/lib/engine/progress'
@@ -18,7 +19,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   const session = await requireSession()
   const scan = await db.scan.findFirst({ where: { id: (await params).id, userId: session.userId }, include: { farm: true } })
   if (!scan?.trace) notFound()
-  const { verdict, sources, weatherAt, surveyed, photoAnalysed, photoCached, stages, replay } = scan.trace as unknown as StoredTrace
+  const { verdict, sources, weatherAt, surveyed, photoAnalysed, photoCached, stages, second, replay } = scan.trace as unknown as StoredTrace
 
   const previous = await db.scan.findFirst({
     where: { farmId: scan.farmId, id: { not: scan.id }, createdAt: { lt: scan.createdAt, gte: new Date(scan.createdAt.getTime() - FOLLOW_UP.windowDays * 86_400_000) } },
@@ -54,6 +55,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </section>
       )}
       <WhyPanel verdict={verdict} sources={sources} />
+      {second && <SecondOpinionCard opinion={second} />}
       {stages && stages.length > 0 && (
         <section className="card grid gap-1">
           <h2 className="m-0 text-[1.1rem] font-semibold">How this result was made</h2>

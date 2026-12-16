@@ -11,9 +11,13 @@ interface DiseaseHint {
 
 const prompt = (diseases: DiseaseHint[]) => `You examine one photo of a crop leaf from Bangladesh.
 Reply with JSON only:
-{"is_rice_leaf": boolean, "usable": boolean, "lesion_shape": "pointed_spindle"|"round_oval"|"long_band"|"fine_streaks"|"other"|"none", "lesions_start": "tip_or_edge"|"inside_blade"|"both"|"none", "burn_pattern": number, "candidates": [{"disease_id": string, "confidence": number}]}
+{"is_rice_leaf": boolean, "usable": boolean, "lesion_shape": "pointed_spindle"|"round_oval"|"long_band"|"fine_streaks"|"other"|"none", "lesions_start": "tip_or_edge"|"inside_blade"|"both"|"none", "burn_pattern": number, "signs_present": boolean, "lesion_margin": "defined_with_halo"|"defined_no_halo"|"sharp_bleached"|"diffuse", "tip_or_margin_burn": boolean, "interveinal_chlorosis": boolean, "multi_species_damage_visible": boolean, "candidates": [{"disease_id": string, "confidence": number}]}
 - lesion_shape and lesions_start: describe what you see BEFORE choosing a disease. pointed_spindle only if both ends
   are clearly sharp; long_band is a lesion many times longer than wide.
+- signs_present: true only if you can see spores, mould, bacterial ooze or insects.
+- lesion_margin: the edge of the damaged area. sharp_bleached = a clean pale edge with no darker border, as in scorching.
+- interveinal_chlorosis: yellowing between the veins while the veins stay green.
+- multi_species_damage_visible: true only if plants other than rice in the photo are damaged too.
 - usable: false if blurred, too dark, or the leaf is too small to judge.
 - burn_pattern: 0..1, how much the damage looks like scorching from smoke or chemicals (bleached tips and edges, no lesions, no spores).
 - candidates: at most 3, only from the list below, confidence 0..1. Use [] if no disease fits.

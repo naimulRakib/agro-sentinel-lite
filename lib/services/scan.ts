@@ -71,12 +71,16 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     isRiceLeaf: vision?.is_rice_leaf ?? null,
     usable: vision?.usable ?? false,
     burnPattern: vision?.burn_pattern ?? 0,
+    features: vision && vision.usable && vision.is_rice_leaf ? {
+      signs_present: vision.signs_present, lesion_margin: vision.lesion_margin, tip_or_margin_burn: vision.tip_or_margin_burn,
+      interveinal_chlorosis: vision.interveinal_chlorosis, multi_species_damage_visible: vision.multi_species_damage_visible,
+    } : null,
     disease: disease ? { ...disease, confidence: best!.confidence } : null,
   }
 
   const plumeSources = sources.map((s) => ({ ...s, activeMonths: s.activeMonths as number[] }))
   const engineStart = Date.now()
-  const { verdict, exposure } = diagnose({
+  const { verdict, exposure, second } = diagnose({
     field: farm,
     sources: plumeSources,
     weather: weather.hours,
@@ -125,6 +129,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
           surveyed: Boolean(survey),
           photoAnalysed: vision !== null,
           photoCached: cached,
+          second,
           stages,
           replay: weather.fetchedAt ? buildReplay(farm, plumeSources, weather.hours, now) : undefined,
         } satisfies Omit<StoredTrace, 'weatherAt'> & { weatherAt: Date | null })),
