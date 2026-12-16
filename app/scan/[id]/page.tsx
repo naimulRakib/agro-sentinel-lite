@@ -10,6 +10,7 @@ import WhyPanel from '../../components/WhyPanel'
 import SecondOpinionCard from '../../components/SecondOpinionCard'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
+import { canComplain } from '@/lib/engine/complaint'
 import { compareScans, FOLLOW_UP } from '@/lib/engine/progress'
 import type { StoredTrace } from '@/lib/services/trace'
 
@@ -71,6 +72,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       <div className="flex flex-wrap gap-3">
         <Link href="/scan" className="btn-primary no-underline">New scan</Link>
         <a href={`/api/scans/${scan.id}/report`} className="btn-secondary no-underline">Evidence report (PDF)</a>
+        {canComplain(scan) && <Link href={`/scan/${scan.id}/complaint`} className="btn-secondary no-underline">Complaint letter · অভিযোগপত্র</Link>}
         <Link href="/dashboard" className="btn-ghost no-underline">Dashboard</Link>
       </div>
     </div>

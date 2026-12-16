@@ -27,6 +27,13 @@ Rubric: working product 35%, business model 30%, AI integration 15%, problem/SDG
 
 Done and pushed, CI green: **D** blind labelling, **I** 95% ranges, **A** partner feeds, **B** Gaussian plume, **C** second opinion. E, F and H done too (survey v2, money at stake, `/research`). Deck (12 slides, checked by rendering in Keynote), demo script and screenshots refreshed. **G** done on `/research` with 7 rows from Mizan 2023 and Ahmed 2022, read from their tables; the third paper (Rahman et al. 2012, doi:10.3390/app2030584) is left out because the publisher refused automated access, so a teammate can open it in a browser and add its rows. Live demo walked through end to end over the network address.
 
+## Round 2 (added Dec 16, after A–I)
+
+| Item | Score it lifts | Done when |
+|---|---|---|
+| J Bangla complaint letter from a scan | Problem 10%, product 35% | Prints on one page; only for pollution results; accuses no one (done) |
+| K Bangla / English switch for the farmer's screens | Product 35% | Dashboard, scan, result, Why panel and second opinion read fully in either language |
+
 ## Build order
 
 | Day | Item | Score it lifts | Done when |

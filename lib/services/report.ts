@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import type { Farm, Scan } from '@prisma/client'
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import QRCode from 'qrcode'
+import { db } from '../db'
 import { readImage, sniffImage } from './images'
 import type { StoredTrace } from './trace'
 
@@ -20,6 +21,15 @@ export async function reportHash(scan: Scan & { farm: Farm }) {
 }
 
 const CAUSE: Record<string, string> = { biotic: 'Crop disease', abiotic: 'Smoke or chemical injury', heavy_metal: 'Heavy-metal stress', unknown: 'Not determined' }
+
+/** Stores the record's hash and returns the public address that checks it. */
+export async function publishReport(scan: Scan & { farm: Farm }, requestHeaders: Headers) {
+  const { hash, image } = await reportHash(scan)
+  await db.report.upsert({ where: { sha256: hash }, update: {}, create: { scanId: scan.id, sha256: hash } })
+  // APP_URL for deployments; otherwise the address the visitor used, so a phone on the same network works.
+  const base = process.env.APP_URL || `${requestHeaders.get('x-forwarded-proto') ?? 'http'}://${requestHeaders.get('host')}`
+  return { hash, image, verifyUrl: `${base}/verify/${hash}` }
+}
 
 /** English only: the PDF library cannot shape Bangla script correctly. */
 export async function buildReport(scan: Scan & { farm: Farm }, hash: string, image: Buffer | null, verifyUrl: string) {

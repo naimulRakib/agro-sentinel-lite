@@ -67,7 +67,7 @@ try {
   const { id } = await (await check('scan', 201, '/api/scans', { user: farmer, ...form('public/demo_abiotic_leaf.jpg') })).response.json()
 
   await check('own result', 200, `/scan/${id}`, { user: farmer })
-  for (const path of [`/scan/${id}`, `/api/scans/${id}/image`, `/api/scans/${id}/report`]) {
+  for (const path of [`/scan/${id}`, `/scan/${id}/complaint`, `/api/scans/${id}/image`, `/api/scans/${id}/report`]) {
     await check(`other user blocked from ${path}`, 404, path, { user: other })
   }
   assert.ok((await (await check('area alerts card', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Nearby this week'))

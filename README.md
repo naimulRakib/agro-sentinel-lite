@@ -13,6 +13,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Wind replay map of the past 7 days
 - Evidence report PDF with a QR code that checks the record is unchanged (English only)
 - Bangla read-aloud
+- A printable Bangla complaint letter to the Department of Environment for a smoke, chemical or heavy-metal result: fixed wording filled from the scan record (no AI), upwind mapped sites listed as not proven to be the cause, with the record's check link. Nothing is sent from the app
 - An assistant that answers questions by voice or typing from the plot's own data, using Gemini with read-only tools. Without it (no key, offline) questions are routed by keyword
 - Water test results: a farmer enters a laboratory result for irrigation water (arsenic, cadmium, chromium, lead in mg/L). It is compared with FAO's published long-term limits, raises the heavy-metal evidence when above them, and heads the plot's plan. Soil and grain are not compared: we have no verified limit for them
 - Scan history: each plot shows how many scans pointed to each cause and whether smoke, chemical or metal signs are rising or falling (needs four scans). Three such results in 30 days add a record-keeping item to the plan

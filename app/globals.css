@@ -414,8 +414,9 @@ img, svg, video { max-width: 100%; }
   }
 }
 
-/* Printed pages (the officer note) carry only their content. */
+/* Printed pages (the officer note, the complaint letter) carry only their content. */
 @media print {
   body > header, body > footer, body > a[href="#main"] { display: none !important; }
   .card { box-shadow: none; }
+  .print-plain { border: 0 !important; padding: 0 !important; line-height: 1.45 !important; gap: 0.45rem !important; }
 }
