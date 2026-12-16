@@ -109,6 +109,7 @@ model Scan {
   officerCause      String? // what an officer or lab found, as reported by the farmer
   verifiedById      String? // set when a signed-in officer confirmed or corrected the cause
   verifiedAt        DateTime?
+  officerMethod     String? // field_visual | officer_visit | lab_test, set with a blind officer label
   tokensIn          Int? // measured by the photo model, summed over attempts
   tokensOut         Int?
   visionMs          Int?

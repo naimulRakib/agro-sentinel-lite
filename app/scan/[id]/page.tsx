@@ -63,7 +63,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       )}
       {replay && <PlumeMap replay={replay} />}
       {scan.verifiedAt && scan.officerCause
-        ? <p className="card m-0 text-[14px]">An agriculture officer confirmed this on {scan.verifiedAt.toISOString().slice(0, 10)}: {scan.officerCause === 'biotic' ? 'crop disease' : scan.officerCause === 'abiotic' ? 'smoke or chemical damage' : 'heavy metal'}. · কৃষি কর্মকর্তা নিশ্চিত করেছেন</p>
+        ? <p className="card m-0 text-[14px]">An agriculture officer confirmed this on {scan.verifiedAt.toISOString().slice(0, 10)}: {({ biotic: 'crop disease', abiotic: 'smoke or chemical damage', heavy_metal: 'heavy metal', healthy: 'the crop looked healthy', unclear: 'the officer could not tell' } as Record<string, string>)[scan.officerCause] ?? scan.officerCause}. · কৃষি কর্মকর্তা নিশ্চিত করেছেন</p>
         : <OutcomeForm scanId={scan.id} current={scan.officerCause} />}
       <DeleteButton url={`/api/scans/${scan.id}`} label="Delete this scan" question="Delete this scan, its photo and its reports? · স্ক্যানটি মুছবেন?" />
       <div className="flex flex-wrap gap-3">

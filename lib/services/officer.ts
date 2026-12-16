@@ -2,8 +2,11 @@ import 'server-only'
 import { db } from '../db'
 import type { Session } from '../auth/token'
 
-export const CAUSES = ['biotic', 'abiotic', 'heavy_metal'] as const
+/** An officer may also find the crop healthy, or be unable to tell. */
+export const CAUSES = ['biotic', 'abiotic', 'heavy_metal', 'healthy', 'unclear'] as const
 export type Cause = (typeof CAUSES)[number]
+export const METHODS = ['field_visual', 'officer_visit', 'lab_test'] as const
+export type Method = (typeof METHODS)[number]
 
 export const isOfficer = (role: string) => role === 'officer' || role === 'admin'
 
@@ -24,19 +27,24 @@ export async function reviewQueue(session: Session) {
       where: { ...scope, verifiedAt: null },
       orderBy: { createdAt: 'desc' },
       take: 50,
-      select: { id: true, createdAt: true, primaryCause: true, spraySuppressed: true, verdictBn: true, farm: { select: { district: true } } },
+      // Blind: nothing the app concluded is sent before the officer's own finding is stored.
+      select: { id: true, createdAt: true, farm: { select: { district: true } } },
     }),
     db.scan.count({ where: { ...scope, verifiedById: session.userId } }),
   ])
   return { waiting, done }
 }
 
-/** Returns false when the scan is outside the officer's scope. */
-export async function verifyScan(session: Session, scanId: string, cause: Cause) {
+/**
+ * Stores the officer's finding, then reveals what the app said. Returns null when the scan is outside the
+ * officer's scope. A finding already stored by another officer is not overwritten.
+ */
+export async function verifyScan(session: Session, scanId: string, cause: Cause, method: Method) {
   const scope = await officerScope(session)
   const { count } = await db.scan.updateMany({
-    where: { id: scanId, ...scope },
-    data: { officerCause: cause, verifiedById: session.userId, verifiedAt: new Date() },
+    where: { id: scanId, ...scope, verifiedAt: null },
+    data: { officerCause: cause, officerMethod: method, verifiedById: session.userId, verifiedAt: new Date() },
   })
-  return count > 0
+  if (!count) return null
+  return db.scan.findUnique({ where: { id: scanId }, select: { primaryCause: true, spraySuppressed: true } })
 }
