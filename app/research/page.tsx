@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import literature from '@/data/literature/heavy_metals_bd.json'
 import { PLUME } from '@/lib/engine/plume'
 import { LRS, PRIORS, UNCERTAIN } from '@/lib/engine/secondOpinion'
 import { ABIOTIC, BIOTIC, FUSE, METAL, SPRAY } from '@/lib/engine/thresholds'
@@ -36,6 +37,9 @@ const MEASURED: [string, string, string][] = [
   ['Cost of one AI scan', 'Measured from API token counts', 'See the accuracy page'],
 ]
 
+const METALS = ['Cr', 'Pb', 'Cu', 'Zn', 'Ni', 'Cd'] as const
+const cell = 'mono border-b border-[var(--line)] py-1 pr-2 text-right align-top'
+
 export default function ResearchPage() {
   return (
     <div className="container-x grid max-w-3xl gap-6 py-8">
@@ -70,6 +74,22 @@ export default function ResearchPage() {
           <caption className="pb-1 text-left font-semibold">Measured and not measured</caption>
           <thead><tr>{['Input or result', 'Status', 'Limit'].map((h) => <th key={h} scope="col" className="border-b border-[var(--line)] py-1 pr-2 text-left">{h}</th>)}</tr></thead>
           <tbody>{MEASURED.map((row) => <tr key={row[0]}>{row.map((c, i) => <td key={i} className="border-b border-[var(--line)] py-1 pr-2 align-top">{c}</td>)}</tr>)}</tbody>
+        </table>
+      </section>
+      <section className="card overflow-x-auto" tabIndex={0} aria-label="Published soil measurements">
+        <table className="w-full border-collapse text-[13px]">
+          <caption className="pb-1 text-left">
+            <span className="font-semibold">Metals others measured in soil near tanneries ({literature.unit})</span>
+            <span className="block text-[12px]">Published averages, not our measurements, and no score uses them. An average can hide a very wide range between samples. They show why the app asks for a soil or water test there.</span>
+          </caption>
+          <thead><tr><th scope="col" className="border-b border-[var(--line)] py-1 pr-2 text-left">Site</th>{METALS.map((m) => <th key={m} scope="col" className="border-b border-[var(--line)] py-1 pr-2 text-right">{m}</th>)}</tr></thead>
+          {literature.studies.map((study) => (
+            <tbody key={study.id}>
+              <tr><th scope="rowgroup" colSpan={METALS.length + 1} className="pt-2 text-left font-semibold"><a href={`https://doi.org/${study.doi}`} rel="noreferrer">{study.cite}</a></th></tr>
+              {study.rows.map((row) => <tr key={row.site}><th scope="row" className="border-b border-[var(--line)] py-1 pr-2 text-left font-normal">{row.site}</th>{METALS.map((m) => <td key={m} className={cell}>{row[m] ?? '–'}</td>)}</tr>)}
+            </tbody>
+          ))}
+          <tfoot><tr><th scope="row" className="py-1 pr-2 text-left font-semibold">{literature.limit.label}</th>{METALS.map((m) => <td key={m} className={cell}>{literature.limit[m]}</td>)}</tr></tfoot>
         </table>
       </section>
       <p className="m-0 text-[14px]"><Link href="/evaluate">See the accuracy we measured →</Link></p>

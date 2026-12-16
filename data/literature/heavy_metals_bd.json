@@ -1,0 +1,28 @@
+{
+  "note": "Soil metal means copied from the tables of two open-access papers, read on 2026-12-16. Context only: no score uses these numbers.",
+  "unit": "mg/kg dry soil",
+  "limit": { "label": "WHO/FAO limit for soil, as quoted in Mizan et al. 2023", "Cr": 100, "Pb": 100, "Cu": 100, "Zn": 300, "Ni": 50, "Cd": 3 },
+  "studies": [
+    {
+      "id": "mizan2023",
+      "cite": "Mizan, Mamun & Islam (2023), Heliyon, Table 1",
+      "doi": "10.1016/j.heliyon.2023.e13856",
+      "rows": [
+        { "site": "Savar tannery, zone 1: residential area beside the treatment plant (14 samples)", "Cr": 2620, "Pb": 7.25, "Cu": 26.2, "Zn": 205, "Ni": 18.9, "Cd": 3.35 },
+        { "site": "Savar tannery, zone 2: across the river, downstream (6 samples)", "Cr": 54.2, "Pb": 4.22, "Cu": 25.5, "Zn": 243, "Ni": 26.0, "Cd": 2.23 },
+        { "site": "Savar tannery, zone 3: tannery area and treatment plant (16 samples)", "Cr": 10200, "Pb": 6.11, "Cu": 18.5, "Zn": 247, "Ni": 9.21, "Cd": 5.11 },
+        { "site": "Savar tannery, zone 4: across the river, upstream (9 samples)", "Cr": 50.1, "Pb": 41.5, "Cu": 58.7, "Zn": 286, "Ni": 16.1, "Cd": 0.87 },
+        { "site": "Savar study control soil", "Cr": 15.4, "Pb": 40.1, "Cu": 65.0, "Zn": 45.2, "Ni": 9.31, "Cd": 0.45 }
+      ]
+    },
+    {
+      "id": "ahmed2022",
+      "cite": "Ahmed et al. (2022), Toxicology Reports, Table 3",
+      "doi": "10.1016/j.toxrep.2022.03.009",
+      "rows": [
+        { "site": "Downstream of Hazaribagh tanneries: effluent-contaminated soil", "Cr": 738.62, "Pb": null, "Cu": 22.28, "Zn": 99.13, "Ni": 17.62, "Cd": 7.21 },
+        { "site": "Keraniganj agricultural soil", "Cr": 48.96, "Pb": null, "Cu": 17.2, "Zn": 64.21, "Ni": 10.35, "Cd": 3.86 }
+      ]
+    }
+  ]
+}

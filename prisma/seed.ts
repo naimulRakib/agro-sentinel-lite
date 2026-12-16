@@ -42,6 +42,14 @@ async function main() {
     await db.farm.createMany({ data: FARMS.map((f) => ({ ...f, userId: farmer.id })) })
   }
 
+  // Example figures so the demo plots can show money at stake. Only fills plots with none entered.
+  for (const [i, f] of FARMS.entries()) {
+    await db.farm.updateMany({
+      where: { userId: farmer.id, name: f.name, pricePerMaund: null, expectedMaund: null, sprayCostBdt: null },
+      data: { pricePerMaund: 1200, expectedMaund: [16, 24, 20][i], sprayCostBdt: 350 },
+    })
+  }
+
   await seedDemoScans()
 
   console.log(`Seeded ${DISEASES.length} diseases, ${osm.sources.length} OpenStreetMap sources, ${FARMS.length} demo farms.`)

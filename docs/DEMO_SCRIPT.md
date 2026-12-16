@@ -15,6 +15,8 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 ## The morning of the demo: check the live scan
 Smoke exposure comes from the real wind of the past 7 days, so the live result changes from week to week. Before going on, scan the sample burnt-leaf photo on the **Narayanganj** plot (the most exposed demo plot on Dec 16; its result was "chemical injury, do not spray"). On the Savar plot the same photo said "not sure" that day, because the smoke index was 0.33, under the 0.35 block level. If Narayanganj is also "not sure" that morning, say so on stage: the app is reading this week's wind, and the scripted case on `/demo` shows the blocked-spray result.
 
+A photo that has been scanned before is not sent to Gemini again: "How this result was made" then says the analysis was reused. That keeps the scan working if the venue internet is slow. To show a real model call on stage, scan a different photo there from the one you checked with.
+
 ## Demo (8 min)
 | Time | Screen | Say |
 |---|---|---|
@@ -22,7 +24,7 @@ Smoke exposure comes from the real wind of the past 7 days, so the live result c
 | 0:30 | `/demo`, kiln case | Verdict, "do not spray", the Why panel, then the second opinion: a separate check by odds that never changes the verdict. |
 | 1:45 | Wind map, press Play | A published plume model: wind, sunshine and cloud decide whether kiln smoke reached the field. Not the AI. |
 | 2:30 | `/scan`, Narayanganj plot, live photo | Real scan. Point at "How this result was made". If it says "not sure", that is deliberate. |
-| 3:30 | Dashboard | Money at stake, spray weather, the plan with its sources. Ask the assistant in Bangla about brick-kiln smoke; then ask for a dose and show it refusing. |
+| 3:30 | Dashboard | Money at stake (example figures on the demo plots, say so), spray weather, the plan with its sources. Ask the assistant in Bangla about brick-kiln smoke; then ask for a dose and show it refusing. |
 | 4:45 | `officer1@gmail.com` | The officer labels a shared scan **before** seeing the app's answer. That is how we will measure it. |
 | 5:30 | Dealer window, then `/data` | Clusters (synthetic data, say so). Pull the insurer feed; show plot codes, no names or places, and the log entry. |
 | 6:45 | `/evaluate`, `/research` | Measured: 6 of 70. Not measured: smoke and metal. Every number links to its code. |
