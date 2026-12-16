@@ -85,6 +85,11 @@ export const FUSE = {
   compoundSecond: 0.45,
 } as const
 
+/**
+ * Weather rules of thumb for choosing a spraying hour, in line with common label advice (avoid wind
+ * and rain), but our own numbers, not taken from a standard. A product label always overrides them,
+ * and `reentryHours` is a minimum gap between sprays on one plot that we chose, not a legal interval.
+ */
 export const SPRAY = {
   maxWindKmh: 15,
   maxRain24hMm: 5,
@@ -99,6 +104,9 @@ export const SPRAY = {
 /**
  * Weather that favours two fungal diseases. A rule of thumb (long humid spells in the usual
  * temperature range for each), not a forecasting model, and not validated in Bangladesh.
+ * Sheath blight: IRRI Rice Knowledge Bank gives 28-32 C and 85-100% canopy humidity, so 28-32 C is
+ * from there. Blast: IRRI says only "cool temperature in the daytime" and gives no range, so
+ * 17-28 C is our own estimate.
  */
 export const DISEASE_WEATHER = {
   humidPercent: 90,

@@ -24,7 +24,7 @@ export function spraySafeWindow(hours: ForecastHour[], now: Date, lastSprayAt: D
       .filter((o) => Date.parse(o.time) >= t && Date.parse(o.time) < t + 24 * 3_600_000)
       .reduce((s, o) => s + o.precipitationMm, 0)
     const reason = suppressed ? 'Pollution evidence: do not spray'
-      : lastSprayAt && t - lastSprayAt.getTime() < SPRAY.reentryHours * 3_600_000 ? 'Sprayed less than 72 hours ago'
+      : lastSprayAt && t - lastSprayAt.getTime() < SPRAY.reentryHours * 3_600_000 ? `Sprayed less than ${SPRAY.reentryHours} hours ago`
       : h.speedKmh >= SPRAY.maxWindKmh ? 'Too windy'
       : rain > SPRAY.maxRain24hMm ? 'Rain within 24 hours'
       : null
