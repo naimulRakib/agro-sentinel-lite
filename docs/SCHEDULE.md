@@ -21,7 +21,7 @@ Rule: commits carry their real date. Work planned for a later day may be done ea
 | 5 | Open the deck in PowerPoint; report any text that spills | Team | — |
 | 6 | ~~Screenshots for the deck~~ done Dec 16 (`docs/screenshots/`, deck slide 6). Browser end-to-end test in CI: not added | Claude | — |
 | 7 | 5 farmer and 5 dealer interviews (questions in `PITCH.md`) | Team | — |
-| 8 | Put interview answers into `PITCH.md` and deck slides 4 and 7 | Claude | Item 7 |
+| 8 | Put interview answers into `PITCH.md` and deck slides 4 and 8 | Claude | Item 7 |
 | 9 | Real district arsenic categories | Claude | BGS survey CSV downloaded by the team |
 | 10 | Rehearse the 8-minute demo three times (`DEMO_SCRIPT.md`) | Team | Items 1–2 |
 
