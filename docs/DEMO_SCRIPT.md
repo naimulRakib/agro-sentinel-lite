@@ -12,24 +12,31 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 - Judges who want to try it themselves: point them to `/try`.
 - No internet: use `/demo`. It needs none except the map background.
 
+## The morning of the demo: check the live scan
+Smoke exposure comes from the real wind of the past 7 days, so the live result changes from week to week. Before going on, scan the sample burnt-leaf photo on the **Narayanganj** plot (the most exposed demo plot on Dec 16; its result was "chemical injury, do not spray"). On the Savar plot the same photo said "not sure" that day, because the smoke index was 0.33, under the 0.35 block level. If Narayanganj is also "not sure" that morning, say so on stage: the app is reading this week's wind, and the scripted case on `/demo` shows the blocked-spray result.
+
 ## Demo (8 min)
 | Time | Screen | Say |
 |---|---|---|
 | 0:00 | Home | Smoke damage looks like disease, so farmers spray and it cannot help. |
-| 0:45 | `/demo`, kiln case | Verdict, "do not spray", then the Why panel line by line. |
-| 2:00 | Wind map, press Play | The wind, not the AI, shows whether the kiln reached the field. |
-| 3:00 | `/scan`, live photo | Real scan. If it answers "not sure", explain that this is deliberate. |
-| 4:00 | Dashboard, "Plan for this plot" | What to test or watch here, each item with the study behind it. Open one source link. |
-| 4:30 | Dashboard | Spray weather. Ask the assistant in Bangla whether brick-kiln smoke harms rice and show it naming the source. Then ask for a medicine dose and show it refusing. |
-| 5:30 | Evidence report | Download, scan the QR with a phone. |
-| 6:30 | Dealer window | Clusters from shared results. Say the data shown is synthetic. |
-| 7:30 | `/evaluate` | The measured number, and what is not measured. |
+| 0:30 | `/demo`, kiln case | Verdict, "do not spray", the Why panel, then the second opinion: a separate check by odds that never changes the verdict. |
+| 1:45 | Wind map, press Play | A published plume model: wind, sunshine and cloud decide whether kiln smoke reached the field. Not the AI. |
+| 2:30 | `/scan`, Narayanganj plot, live photo | Real scan. Point at "How this result was made". If it says "not sure", that is deliberate. |
+| 3:30 | Dashboard | Money at stake, spray weather, the plan with its sources. Ask the assistant in Bangla about brick-kiln smoke; then ask for a dose and show it refusing. |
+| 4:45 | `officer1@gmail.com` | The officer labels a shared scan **before** seeing the app's answer. That is how we will measure it. |
+| 5:30 | Dealer window, then `/data` | Clusters (synthetic data, say so). Pull the insurer feed; show plot codes, no names or places, and the log entry. |
+| 6:45 | `/evaluate`, `/research` | Measured: 6 of 70. Not measured: smoke and metal. Every number links to its code. |
+| 7:30 | Evidence report | Download, scan the QR with a phone. |
+
+Before the demo: share one Gazipur scan (tick "Share this result") so the officer has something to label, and issue one insurer key on `/data`.
 
 ## Questions to expect
 - **How accurate is it?** "Naming the disease from a photo is not reliable yet: 6 of 70 on field photos, 20 of 39 on close-ups. So the app does not name diseases at all. The spray block comes from wind, water and survey evidence, not from the disease name." Smoke and metal scoring are unmeasured.
 - **Is this a ChatGPT wrapper?** The model reports what it sees; scoring, wind exposure and safety rules are our code, with tests. The assistant can only read this plot through our tools, and code checks its answers. We also trained our own classifier, measured it, and left it out because it was not good enough.
 - **Where does the advice come from?** A small library of summaries we wrote from published studies and official pages, one entry being our own unvalidated rule of thumb. The assistant searches it and names the source. It is a prototype library, not expert-reviewed.
 - **Can it detect heavy metals?** No. A photo cannot show them. The app flags where testing is worth it, from water source and mapped industry, and tells the farmer what to test. If the farmer has a laboratory result for their irrigation water, they enter it on the plot page and the app compares it with FAO's limits (try arsenic 0.2 mg/L to show the effect).
+- **What is the second opinion?** "Each visible clue multiplies the odds of disease, smoke or metal. We set those odds by hand from what is known, so it is shown beside the verdict and does not change it until officers' blind labels show it can be trusted."
+- **Why did the same photo give a different answer on another plot?** The wind and nearby sources differ. That is the point: the photo alone cannot tell.
 - **Are those factories real?** They are sites mapped in OpenStreetMap. The scripted demo cases use an illustrative kiln. We do not know which sites are operating or what they emit.
 - **Who pays?** Dealers, insurers and NGOs; farmers use it free. Give prices only if we asked buyers.
-- **What if it is wrong?** It never names a chemical, it sends the farmer to an officer, and it records the officer's finding. Show it: sign in as `officer1@gmail.com` (Gazipur), open a shared scan, confirm it, then show `/evaluate` counting it and the measured cost per scan.
+- **What if it is wrong?** It never names a chemical, it sends the farmer to an officer, and it records the officer's finding. Officers label scans blind, and `/evaluate` counts how often the app agrees.

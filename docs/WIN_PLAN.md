@@ -25,7 +25,7 @@ Rubric: working product 35%, business model 30%, AI integration 15%, problem/SDG
 
 ## Progress (Dec 16)
 
-Done and pushed, CI green: **D** blind labelling, **I** 95% ranges, **A** partner feeds, **B** Gaussian plume, **C** second opinion. E, F and H done too (survey v2, money at stake, `/research`). Next: G if sources check out, then the deck/demo refresh and full regression.
+Done and pushed, CI green: **D** blind labelling, **I** 95% ranges, **A** partner feeds, **B** Gaussian plume, **C** second opinion. E, F and H done too (survey v2, money at stake, `/research`). Deck (12 slides, checked by rendering in Keynote), demo script and screenshots refreshed. Next: G only if sources check out.
 
 ## Build order
 
