@@ -10,6 +10,8 @@ const responseSchema = z.object({
   hourly: z.object({
     time: z.array(z.string()), temperature_2m: num, relative_humidity_2m: num,
     precipitation: num, wind_speed_10m: num, wind_direction_10m: num,
+    // Added later: older cached rows lack them, and the plume then assumes neutral air.
+    cloud_cover: num.optional(), shortwave_radiation: num.optional(),
   }),
 })
 
@@ -24,7 +26,7 @@ function parse(json: unknown): WeatherHour[] {
     const speed = h.wind_speed_10m[i], from = h.wind_direction_10m[i]
     const temp = h.temperature_2m[i], humidity = h.relative_humidity_2m[i], rain = h.precipitation[i]
     if (speed == null || from == null || temp == null || humidity == null || rain == null) return [] // never fill gaps with zeros
-    return [{ time: `${time}Z`, speedKmh: speed, fromDeg: from, temperatureC: temp, humidity, precipitationMm: rain }]
+    return [{ time: `${time}Z`, speedKmh: speed, fromDeg: from, temperatureC: temp, humidity, precipitationMm: rain, cloudPct: h.cloud_cover?.[i] ?? null, shortwaveWm2: h.shortwave_radiation?.[i] ?? null }]
   })
 }
 
@@ -39,7 +41,7 @@ export async function getWeather(lat: number, lng: number): Promise<Weather> {
 
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${cellLat}&longitude=${cellLng}&past_days=7&forecast_days=4&timezone=GMT`
-      + '&hourly=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m'
+      + '&hourly=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover,shortwave_radiation'
     const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(6000) })
     if (!response.ok) throw new Error(`Open-Meteo ${response.status}`)
     const json = await response.json()

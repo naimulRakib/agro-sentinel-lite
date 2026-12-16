@@ -7,7 +7,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 ## What works
 
 - Sign-up and login, plot registration, weekly field survey
-- Leaf scan: photo analysis, 7-day wind exposure, abiotic and heavy-metal scoring, rule-based final decision
+- Leaf scan: photo analysis, 7-day smoke exposure from a Gaussian plume model (hourly Pasquill–Turner stability from Open-Meteo wind, cloud and sunshine; Briggs open-country spread; only the hours before the scan; the earlier cone heuristic is kept for comparison), abiotic and heavy-metal scoring, rule-based final decision
 - "Why?" panel listing every piece of evidence and safety rule
 - Dashboard with live weather, a 48-hour spray-weather window and a spray record that enforces a 72-hour gap
 - Wind replay map of the past 7 days

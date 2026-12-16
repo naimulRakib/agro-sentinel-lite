@@ -57,12 +57,31 @@ describe('computeExposure', () => {
     expect(result.sources[0]).toMatchObject({ id: 's', hoursDownwind: 1 })
   })
 
-  it('ranks sources and caps the level at 1', () => {
+  it('ranks sources and saturates below 1', () => {
     const weak = { ...south, id: 'w', baseLoad: 0.2 }
-    const wind = Array.from({ length: 168 }, (_, i) => hour(i, 180))
+    const wind = Array.from({ length: 168 }, (_, i) => hour(i + 1, 180))
     const result = computeExposure(field, [weak, south], wind, NOW)
     expect(result.sources.map((s) => s.id)).toEqual(['s', 'w'])
-    expect(result.level).toBe(1)
+    expect(result.model).toBe('gaussian')
+    expect(result.level).toBeGreaterThan(0.9)
+    expect(result.level).toBeLessThan(1)
+    expect(result.assumedNeutralHours).toBe(168) // no sunshine data in these hours
+  })
+
+  it('keeps the old cone heuristic for comparison, capped at 1', () => {
+    const wind = Array.from({ length: 168 }, (_, i) => hour(i + 1, 180))
+    expect(computeExposure(field, [south], wind, NOW, EXPOSURE.saturationDose, 'cone').level).toBe(1)
+  })
+
+  it('reaches further in stable night air than in a sunny afternoon', () => {
+    const far = { ...south, lat: 23.83 } // about 2.2 km south
+    const night = { ...hour(1, 180, 5), shortwaveWm2: 0, cloudPct: 0 }
+    const sunny = { ...hour(1, 180, 5), shortwaveWm2: 700, cloudPct: 0 }
+    expect(hourlyDose(far, field, night)).toBeGreaterThan(hourlyDose(far, field, sunny))
+  })
+
+  it('ignores the hour of the scan itself', () => {
+    expect(computeExposure(field, [south], [hour(0, 180)], NOW).series).toHaveLength(0)
   })
 
   it('is zero with no sources', () => {

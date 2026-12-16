@@ -37,6 +37,7 @@ export default function WhyPanel({ verdict, sources, label = 'Why this result' }
           <ul className="m-0 mt-1 list-disc pl-5 text-[13px]">
             {sources.map((s) => <li key={s.id}>{s.name}: {s.distanceKm.toFixed(1)} km, {s.hoursDownwind} hours downwind</li>)}
           </ul>
+          <p className="m-0 mt-1 text-[12px] text-[var(--ink-3)]">Gaussian plume model with hourly air stability from sunshine, cloud and wind (Pasquill–Turner classes, Briggs spread). The result is a relative exposure, not a measured concentration.</p>
         </div>
       )}
       <p className="m-0 text-[12px] text-[var(--ink-3)]">Scores come from fixed rules that are not yet validated against laboratory results.</p>

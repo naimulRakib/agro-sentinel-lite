@@ -1,5 +1,9 @@
 import { angleBetweenDeg, bearingDeg, distanceKm, normaliseDeg, type LatLng } from './geo'
+import { exposureIndex, gaussianConcentration, PLUME, REFERENCE_HOURLY, stabilityClass } from './plume'
 import { EXPOSURE } from './thresholds'
+
+/** 'gaussian' is the model in use; 'cone' is the earlier heuristic, kept only for comparison. */
+export type PlumeModel = 'gaussian' | 'cone'
 
 export interface PollutionSource extends LatLng {
   id: string
@@ -18,6 +22,9 @@ export interface WindHour {
   speedKmh: number
   /** Meteorological convention: the direction the wind blows FROM. */
   fromDeg: number
+  /** Total cloud cover, %, and shortwave radiation, W/m², for the stability class. Optional. */
+  cloudPct?: number | null
+  shortwaveWm2?: number | null
 }
 
 export interface SourceDose {
@@ -36,10 +43,16 @@ export interface Exposure {
   sources: SourceDose[]
   /** Dose per hour across all sources, oldest first. Drives the map replay. */
   series: { time: string; dose: number; sourceIds: string[] }[]
+  model: PlumeModel
+  /** Hours where sunshine data was missing, so neutral air (class D) was assumed. */
+  assumedNeutralHours: number
 }
 
-/** Dose one source delivers to the field during one hour of wind. 0 if the field is not downwind. */
-export function hourlyDose(source: PollutionSource, field: LatLng, wind: WindHour): number {
+/**
+ * Dose one source delivers to the field during one hour of wind. 0 if the field is not downwind.
+ * Gaussian doses are in reference hours (1 = one hour at 1 km straight downwind, 2 m/s, neutral air).
+ */
+export function hourlyDose(source: PollutionSource, field: LatLng, wind: WindHour, model: PlumeModel = 'gaussian'): number {
   const distance = distanceKm(source, field)
   if (distance > EXPOSURE.maxDistanceKm) return 0
 
@@ -47,9 +60,20 @@ export function hourlyDose(source: PollutionSource, field: LatLng, wind: WindHou
   const month = new Date(Date.parse(wind.time) + 6 * 3_600_000).getUTCMonth() + 1
   if (source.activeMonths?.length && !source.activeMonths.includes(month)) return 0
 
-  const halfCone = (source.coneDeg ?? EXPOSURE.defaultConeDeg) / 2
   const plumeDirection = normaliseDeg(wind.fromDeg + 180)
   const offset = angleBetweenDeg(plumeDirection, bearingDeg(source, field))
+
+  if (model === 'gaussian') {
+    const metres = distance * 1000
+    const x = metres * Math.cos((offset * Math.PI) / 180) // downwind
+    const y = metres * Math.sin((offset * Math.PI) / 180) // crosswind
+    const windMs = wind.speedKmh / 3.6
+    if (x <= 0 || x / Math.max(PLUME.minWindMs, windMs) > PLUME.maxTravelSeconds) return 0
+    const { classes } = stabilityClass({ windMs, shortwaveWm2: wind.shortwaveWm2, cloudPct: wind.cloudPct })
+    return (source.baseLoad * gaussianConcentration(x, y, windMs, classes)) / REFERENCE_HOURLY
+  }
+
+  const halfCone = (source.coneDeg ?? EXPOSURE.defaultConeDeg) / 2
   if (offset > halfCone) return 0
 
   const alignment = 1 - (offset / halfCone) * (1 - EXPOSURE.edgeAlignment)
@@ -67,13 +91,14 @@ export function computeExposure(
   wind: WindHour[],
   now: Date,
   saturationDose: number = EXPOSURE.saturationDose,
+  model: PlumeModel = 'gaussian',
 ): Exposure {
   const end = now.getTime()
   const start = end - EXPOSURE.windowHours * 3_600_000
   const past = wind
     .filter((w) => {
       const t = Date.parse(w.time)
-      return t > start && t <= end
+      return t >= start && t < end // the 168 hours strictly before the scan: no forecast or same-hour data
     })
     .sort((a, b) => Date.parse(a.time) - Date.parse(b.time))
 
@@ -82,13 +107,13 @@ export function computeExposure(
     let dose = 0
     const sourceIds: string[] = []
     for (const s of sources) {
-      const d = hourlyDose(s, field, w)
+      const d = hourlyDose(s, field, w, model)
       if (d <= 0) continue
       dose += d
       sourceIds.push(s.id)
       const total = bySource.get(s.id) ?? { id: s.id, name: s.name, dose: 0, hoursDownwind: 0, distanceKm: distanceKm(s, field) }
       total.dose += d
-      total.hoursDownwind += 1
+      if (model === 'cone' || d >= PLUME.exposedShare) total.hoursDownwind += 1
       bySource.set(s.id, total)
     }
     return { time: w.time, dose, sourceIds }
@@ -97,8 +122,10 @@ export function computeExposure(
   const totalDose = series.reduce((sum, h) => sum + h.dose, 0)
   return {
     totalDose,
-    level: Math.min(1, totalDose / saturationDose),
+    level: model === 'gaussian' ? exposureIndex(totalDose) : Math.min(1, totalDose / saturationDose),
     sources: [...bySource.values()].sort((a, b) => b.dose - a.dose),
     series,
+    model,
+    assumedNeutralHours: model === 'gaussian' ? past.filter((w) => w.shortwaveWm2 == null).length : 0,
   }
 }

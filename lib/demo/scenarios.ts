@@ -10,7 +10,7 @@ const kiln = { id: 'demo-kiln', name: 'Illustrative brick kiln, south', type: 'b
 
 const week = (fromDeg: number, speedKmh: number, humidity: number, rainMm: number): WeatherHour[] =>
   Array.from({ length: 168 }, (_, i) => ({
-    time: new Date(NOW.getTime() - i * 3_600_000).toISOString(),
+    time: new Date(NOW.getTime() - (i + 1) * 3_600_000).toISOString(), // the 168 hours before the scan
     fromDeg, speedKmh, humidity, temperatureC: 24, precipitationMm: i % 24 === 0 ? rainMm : 0,
   }))
 

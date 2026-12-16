@@ -65,7 +65,7 @@ export default function ConditionTiles(p: Props) {
           value={p.exposureLevel >= FUSE.plumeSuppressLevel ? 'High' : p.plumesActive ? 'Some' : 'None'}
           tone={p.exposureLevel >= FUSE.plumeSuppressLevel ? 'danger' : p.plumesActive ? undefined : 'safe'}
         />
-        <div className="h-2.5 rounded-full bg-[var(--line)]" role="img" aria-label={`Exposure ${Math.round(p.exposureLevel * 100)} percent of the regional scale`}>
+        <div className="h-2.5 rounded-full bg-[var(--line)]" role="img" aria-label={`Smoke exposure index ${Math.round(p.exposureLevel * 100)} of 100, from a Gaussian plume model`}>
           <div className="h-full rounded-full" style={{ width: `${Math.round(p.exposureLevel * 100)}%`, background: p.exposureLevel >= FUSE.plumeSuppressLevel ? 'var(--danger)' : 'var(--ink-3)' }} />
         </div>
         <Sub>Wind came from {p.plumesActive} of {p.sourcesMonitored} mapped sites within {EXPOSURE.maxDistanceKm} km</Sub>
