@@ -42,7 +42,7 @@ export default async function EvaluatePage() {
               <div key={label} className="card"><p className="m-0 text-[13px] text-[var(--ink-3)]">{label}</p><p className="m-0 text-[2rem] font-bold">{value}</p><p className="m-0 text-[12px] text-[var(--ink-3)]">{interval}</p></div>
             ))}
           </div>
-          <div className="card overflow-x-auto">
+          <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Confusion matrix">
             <table className="w-full text-center text-[13px]">
               <caption className="pb-2 text-left">Rows: true disease. Columns: answer given.</caption>
               <thead><tr><th scope="col"><span className="visually-hidden">Actual cause</span></th>{report.columns.map((c) => <th key={c} scope="col" className="p-1">{c.replaceAll('_', ' ')}</th>)}</tr></thead>

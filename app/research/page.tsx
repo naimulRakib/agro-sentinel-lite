@@ -65,7 +65,7 @@ export default function ResearchPage() {
         <Table caption="Disease" rows={[['Photo model, at most ×', BIOTIC.visionWeight], ['Humid, wet week', BIOTIC.strongWeather.bonus], ['Milder week', BIOTIC.mildWeather.bonus], ['Cap when smoke could mimic it', BIOTIC.mimicCap]]} />
         <Table caption="Second opinion priors (disease / chemical / metal)" rows={[['Priors', PRIORS.join(' / ')], ['Spores visible', LRS.signs.yes.join(' / ')], ['Sharp bleached edge', LRS.margin.sharp_bleached.join(' / ')], ['Full smoke exposure', LRS.plume.join(' / ')]]} />
       </section>
-      <section className="card overflow-x-auto">
+      <section className="card overflow-x-auto" tabIndex={0} aria-label="Measured and not measured">
         <table className="w-full border-collapse text-[13px]">
           <caption className="pb-1 text-left font-semibold">Measured and not measured</caption>
           <thead><tr>{['Input or result', 'Status', 'Limit'].map((h) => <th key={h} scope="col" className="border-b border-[var(--line)] py-1 pr-2 text-left">{h}</th>)}</tr></thead>

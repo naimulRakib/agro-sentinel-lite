@@ -84,6 +84,14 @@ describe('computeExposure', () => {
     expect(computeExposure(field, [south], [hour(0, 180)], NOW).series).toHaveLength(0)
   })
 
+  it('does not call a faint off-centre tail "downwind"', () => {
+    const wind = [hour(1, 215)] // plume passes well to one side
+    const result = computeExposure(field, [{ ...south, baseLoad: 0.001 }], wind, NOW)
+    expect(result.series[0].sourceIds).toEqual([])
+    expect(result.sources).toEqual([])
+    expect(result.totalDose).toBeGreaterThanOrEqual(0)
+  })
+
   it('is zero with no sources', () => {
     expect(computeExposure(field, [], [hour(1, 180)], NOW)).toMatchObject({ totalDose: 0, level: 0, sources: [] })
   })

@@ -87,9 +87,9 @@ export default function ScanVerdict({ result, label = 'Scan result' }: { result:
           <p className="mono text-[11px] font-medium uppercase tracking-[.08em]" style={{ color: c.color }}>
             {cause === 'unknown' ? 'Result' : cause === 'biotic' ? 'Possible, not confirmed' : 'Most likely'}
           </p>
-          <h3 className="font-[family-name:var(--font-display)] text-[1.7rem] font-bold leading-tight sm:text-[2rem]" style={{ color: 'var(--ink)' }}>
+          <h2 className="font-[family-name:var(--font-display)] text-[1.7rem] font-bold leading-tight sm:text-[2rem]" style={{ color: 'var(--ink)' }}>
             {c.name}
-          </h3>
+          </h2>
           {result.final_diagnosis && (
             <p lang="bn" className="text-[16px] font-medium text-[var(--ink-2)]">{result.final_diagnosis}</p>
           )}
@@ -117,7 +117,7 @@ export default function ScanVerdict({ result, label = 'Scan result' }: { result:
       {/* Evidence comparison */}
       <div className="grid gap-3 px-5 py-5 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <h4 className="font-[family-name:var(--font-body)] text-[13px] font-semibold text-[var(--ink-2)]">Evidence for each cause</h4>
+          <h3 className="font-[family-name:var(--font-body)] text-[13px] font-semibold text-[var(--ink-2)]">Evidence for each cause</h3>
           <p className="m-0 text-[12px] text-[var(--ink-3)]">Evidence scores, not probabilities. They do not add up to 100%.</p>
         </div>
         <ul className="grid gap-3">
@@ -160,9 +160,9 @@ export default function ScanVerdict({ result, label = 'Scan result' }: { result:
 function Block({ title, titleBn, english, children }: { title: string; titleBn: string; english?: boolean; children: React.ReactNode }) {
   return (
     <div className="grid content-start gap-2 bg-white p-5">
-      <h4 className="font-[family-name:var(--font-body)] text-[13px] font-semibold text-[var(--ink-2)]">
+      <h3 className="font-[family-name:var(--font-body)] text-[13px] font-semibold text-[var(--ink-2)]">
         {title} <span lang="bn" className="font-normal text-[var(--ink-3)]">· {titleBn}</span>
-      </h4>
+      </h3>
       <p lang={english ? 'en' : 'bn'} className="m-0 text-[15px] leading-relaxed text-[var(--ink)]">{children}</p>
     </div>
   )

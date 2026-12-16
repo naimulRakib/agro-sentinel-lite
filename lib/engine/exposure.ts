@@ -110,10 +110,12 @@ export function computeExposure(
       const d = hourlyDose(s, field, w, model)
       if (d <= 0) continue
       dose += d
-      sourceIds.push(s.id)
+      // A Gaussian plume has a faint tail everywhere downwind; only a meaningful share counts as "exposed".
+      const exposed = model === 'cone' || d >= PLUME.exposedShare
+      if (exposed) sourceIds.push(s.id)
       const total = bySource.get(s.id) ?? { id: s.id, name: s.name, dose: 0, hoursDownwind: 0, distanceKm: distanceKm(s, field) }
       total.dose += d
-      if (model === 'cone' || d >= PLUME.exposedShare) total.hoursDownwind += 1
+      if (exposed) total.hoursDownwind += 1
       bySource.set(s.id, total)
     }
     return { time: w.time, dose, sourceIds }
@@ -123,7 +125,7 @@ export function computeExposure(
   return {
     totalDose,
     level: model === 'gaussian' ? exposureIndex(totalDose) : Math.min(1, totalDose / saturationDose),
-    sources: [...bySource.values()].sort((a, b) => b.dose - a.dose),
+    sources: [...bySource.values()].filter((s) => s.hoursDownwind > 0).sort((a, b) => b.dose - a.dose),
     series,
     model,
     assumedNeutralHours: model === 'gaussian' ? past.filter((w) => w.shortwaveWm2 == null).length : 0,

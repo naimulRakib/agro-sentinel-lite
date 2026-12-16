@@ -37,7 +37,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       <h1 className="section-title">{scan.farm.name}</h1>
       <p className="m-0 text-[13px] text-[var(--ink-3)]">{scan.createdAt.toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })}</p>
       {missing.length > 0 && (
-        <ul role="status" className="card m-0 list-none text-[14px]" style={{ background: 'var(--warn-soft)' }}>{missing.map((m) => <li key={String(m)}>{m}</li>)}</ul>
+        <div role="status" className="card text-[14px]" style={{ background: 'var(--warn-soft)' }}><ul className="m-0 list-none p-0">{missing.map((m) => <li key={String(m)}>{m}</li>)}</ul></div>
       )}
       {scan.imagePath && <img src={`/api/scans/${scan.id}/image`} alt="Scanned leaf" className="max-h-72 rounded-lg object-contain" />}
       <ScanVerdict result={verdict} />

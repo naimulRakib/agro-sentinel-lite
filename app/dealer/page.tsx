@@ -29,7 +29,7 @@ export default async function DealerPage() {
       <section className="grid gap-2">
         <h2 className="m-0 text-[1.1rem] font-semibold">By district</h2>
         {districts.length === 0 ? <p className="m-0 text-[14px]">No shared scans yet.</p> : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scans by district">
             <table className="w-full border-collapse text-[14px]">
               <thead>
                 <tr className="text-left text-[13px] text-[var(--ink-3)]">
