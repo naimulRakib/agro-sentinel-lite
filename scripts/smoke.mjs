@@ -70,6 +70,7 @@ try {
   for (const path of [`/scan/${id}`, `/api/scans/${id}/image`, `/api/scans/${id}/report`]) {
     await check(`other user blocked from ${path}`, 404, path, { user: other })
   }
+  assert.ok((await (await check('history card', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Scan history for this plot'))
   await check('own photo', 200, `/api/scans/${id}/image`, { user: farmer })
   const pdf = await (await check('report', 200, `/api/scans/${id}/report`, { user: farmer })).response.arrayBuffer()
   assert.equal(Buffer.from(pdf).subarray(0, 5).toString(), '%PDF-')
@@ -109,6 +110,7 @@ try {
   const del = (pw) => call('/api/account', { user: gone, method: 'DELETE', json: { password: pw } })
   assert.equal((await del('wrong-password')).status, 401)
   assert.equal((await del(password)).status, 200)
+  await check('old cookie of a deleted account', 401, '/api/account/export', { user: gone })
   await check('deleted account cannot sign in', 401, '/api/auth/login', { json: { email: 'gone@example.com', password } })
   passed += 2
   for (const path of ['/', '/demo', '/evaluate', '/manifest.webmanifest']) await check(`public ${path}`, 200, path)
