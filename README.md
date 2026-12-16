@@ -26,6 +26,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Photos taken without a connection are kept and sent from the scan page later (the page must already be open)
 - Area dashboard for dealers: map, clusters, a per-district table (causes, sprays advised against, this week against last) and CSV, from shared results without names (includes labelled synthetic data)
 - Nearby this week: the farmer's dashboard shows clusters of matching scans from other farms within 5 km (only cause, count and rounded distance), with what to check first
+- Note for the officer: a printable page per plot with recent scans, water tests, estimated smoke exposure and the plan, and space for the officer's notes
 - `/try`: a seven-step tour for judges, each step saying what should happen
 - `/demo`: three scripted scenarios through the real engine; only the map background needs a network
 

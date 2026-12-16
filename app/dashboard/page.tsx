@@ -150,7 +150,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <nav aria-label="Plots" className="flex flex-wrap gap-2">
             {farms.map((f) => <Link key={f.id} href={`/dashboard?farm=${f.id}`} aria-current={f.id === farm.id ? 'page' : undefined} className={`${f.id === farm.id ? 'btn-secondary' : 'btn-ghost'} no-underline`}>{f.name}</Link>)}
           </nav>
-          <Link href={`/farm/${farm.id}`} className="justify-self-start text-[14px]">Edit this plot · জমির তথ্য বদলান</Link>
+          <p className="m-0 flex flex-wrap gap-4 text-[14px]">
+            <Link href={`/farm/${farm.id}`}>Edit this plot · জমির তথ্য বদলান</Link>
+            <Link href={`/farm/${farm.id}/note`}>Note for the officer · কর্মকর্তার জন্য নোট</Link>
+          </p>
           <PlotConditions farm={farm} />
           <PlotHistory farmId={farm.id} />
           <AreaAlerts farm={farm} />

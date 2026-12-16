@@ -413,3 +413,9 @@ img, svg, video { max-width: 100%; }
     max-width: 240px;
   }
 }
+
+/* Printed pages (the officer note) carry only their content. */
+@media print {
+  body > header, body > footer, body > a[href="#main"] { display: none !important; }
+  .card { box-shadow: none; }
+}
