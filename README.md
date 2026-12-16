@@ -47,7 +47,7 @@ npm run dev
 
 Screenshots of the running app (desktop and phone) are in `docs/screenshots/`.
 
-Demo logins: `farmer1@gmail.com` (farmer) and `dealer1@gmail.com` (area dashboard), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push.
+Demo logins: `farmer1@gmail.com` (farmer) and `dealer1@gmail.com` (area dashboard), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push. `scripts/e2e-browser.mjs` clicks through the real forms in a headless browser (18 flows; not in CI because it needs a browser download, see the file's header).
 
 ## How a decision is made
 

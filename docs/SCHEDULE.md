@@ -19,7 +19,7 @@ Rule: commits carry their real date. Work planned for a later day may be done ea
 | 3 | Ask the organisers about the 8-of-10 commit days | Team lead | — |
 | 4 | Each coding teammate commits from their own account | Each member | — |
 | 5 | Open the deck in PowerPoint; report any text that spills | Team | — |
-| 6 | ~~Screenshots for the deck~~ done Dec 16 (`docs/screenshots/`, deck slide 6). Browser end-to-end test in CI: not added | Claude | — |
+| 6 | ~~Screenshots for the deck~~ done Dec 16 (`docs/screenshots/`, deck slide 6). Browser end-to-end script `scripts/e2e-browser.mjs` (18 form flows, all passing, run by hand, not in CI) | Claude | — |
 | 7 | 5 farmer and 5 dealer interviews (questions in `PITCH.md`) | Team | — |
 | 8 | Put interview answers into `PITCH.md` and deck slides 4 and 8 | Claude | Item 7 |
 | 9 | Real district arsenic categories | Claude | BGS survey CSV downloaded by the team |
