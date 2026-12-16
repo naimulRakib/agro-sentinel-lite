@@ -18,12 +18,16 @@ No market figure is filled in until it has a source. **TODO** marks what the tea
 
 ## Numbers
 
-Sourced national figures and the pitch are in [PITCH.md](PITCH.md). Still to find:
+Sourced national figures and the pitch are in [PITCH.md](PITCH.md). Added today:
 
-- Agricultural holdings in the three districts (BBS Agriculture Census 2019 district reports).
+- Rural farm households: 1.59 crore in the 2019 BBS Agriculture Census, up from 1.43 crore in 2008 ([Daily Star](https://www.thedailystar.net/node/1819603)). Farm households were 53.82% of all households in 2019 ([Dhaka Tribune](https://www.dhakatribune.com/amp/business/191597/one-fourth-of-country-s-farmer-families-landless)). These two figures measure different things; do not divide one by the other.
+- Vision cost per scan: the Gemini API price page lists Flash-Lite at $0.30 per 1M input tokens and $2.50 per 1M output tokens ([ai.google.dev](https://ai.google.dev/gemini-api/docs/pricing)). One scan sends one photo plus a prompt and gets back a short JSON. Assuming at most 2,000 input and 500 output tokens, that is about $0.002 (under BDT 0.3). **This is an estimate from list prices. We have not measured real token use**, and search results disagreed on the exact Flash-Lite rate, so confirm on the page before quoting it.
+
+Still to find:
+
+- Agricultural holdings in Dhaka, Gazipur and Narayanganj (BBS Agriculture Census 2019 district reports; not found in search).
 - Pesticide spend per season per farm (farmer interviews or a readable BRRI / DAE source).
 - Price a dealer would pay per month (ask at least 5 dealers).
-- Vision API cost per scan (measure once photo analysis runs).
 
 ## SDG targets and what the product will count
 
