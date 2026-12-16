@@ -70,14 +70,15 @@ export function buildFeed(type: BuyerType, scans: FeedScan[]): FeedRow[] {
   })
 }
 
+/** Neutralises spreadsheet formulas in text and quotes anything with separators. */
+export function csvCell(v: unknown) {
+  const text = v === null || v === undefined ? '' : String(v)
+  const safe = typeof v !== 'number' && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text
+  return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
+}
+
 /** CSV with every field quoted when needed; the column order is FEED_FIELDS. */
 export function toCsv(type: BuyerType, rows: FeedRow[]): string {
   const cols = FEED_FIELDS[type].fields
-  const cell = (v: unknown) => {
-    const text = v === null || v === undefined ? '' : String(v)
-    // Neutralise spreadsheet formulas and quote anything with separators.
-    const safe = /^[=+\-@]/.test(text) ? `'${text}` : text
-    return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
-  }
-  return [cols.join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n') + '\n'
+  return [cols.join(','), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(','))].join('\n') + '\n'
 }

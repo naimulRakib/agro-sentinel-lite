@@ -30,7 +30,7 @@ export default function AuthForm({ mode, lang = 'en' }: { mode: 'login' | 'signu
       })
       if (response.ok) {
         const { role } = await response.json()
-        return window.location.assign(role === 'farmer' ? '/dashboard' : role === 'officer' ? '/officer' : '/dealer') // full load, so the header updates
+        return window.location.assign(role === 'farmer' ? '/dashboard' : role === 'officer' ? '/officer' : role === 'field' ? '/field' : '/dealer') // full load, so the header updates
       }
       const body = await response.json().catch(() => ({}))
       setError(message(body.error in ERRORS ? body.error : 'network'))

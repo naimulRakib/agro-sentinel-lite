@@ -9,6 +9,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Sign-up and login, plot registration, weekly field survey
 - The scan form asks whether the damage appeared suddenly and whether it is spreading (both optional, used by the second opinion only), and says plainly when the upload is slow, timed out, failed or offline, with a retry
 - Neighbour signals, opt-in: a farmer can warn plots within 500 m of a spray, and report polluted water that plots within 3 km see for a week. No names, plots or coordinates are shown, and water reports are labelled unverified
+- Field reports: a field worker files an observation with GPS and an optional photo, a supervisor approves or rejects it (never their own), only approved ones reach farmers within 5 km, without names; CSV download for the district
 - Place a plot by tapping a map and draw its boundary to measure the area; the dashboard maps your plots, the mapped sites around them and where this hour's wind carries smoke, with a satellite view
 - Leaf scan: photo analysis, 7-day smoke exposure from a Gaussian plume model (hourly Pasquill–Turner stability from Open-Meteo wind, cloud and sunshine; Briggs open-country spread; only the hours before the scan; the earlier cone heuristic is kept for comparison), abiotic and heavy-metal scoring, rule-based final decision
 - "Why?" panel listing every piece of evidence and safety rule
@@ -62,7 +63,7 @@ For a demo, `npm run demo` sets up the database, builds and starts the productio
 
 Screenshots of the running app (desktop and phone) are in `docs/screenshots/`.
 
-Demo logins: `farmer1@gmail.com` (farmer) `dealer1@gmail.com` (area dashboard) and `officer1@gmail.com` (confirm scans, Gazipur), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push. `scripts/e2e-browser.mjs` clicks through the real forms in a headless browser (18 flows; not in CI because it needs a browser download, see the file's header).
+Demo logins: `farmer1@gmail.com` (farmer) `dealer1@gmail.com` (area dashboard) `officer1@gmail.com` (confirm scans and approve field reports, Gazipur) and `field1@gmail.com` (field worker), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push. `scripts/e2e-browser.mjs` clicks through the real forms in a headless browser (18 flows; not in CI because it needs a browser download, see the file's header).
 
 ## How a decision is made
 

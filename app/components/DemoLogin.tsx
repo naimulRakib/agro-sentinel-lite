@@ -11,6 +11,7 @@ export default function DemoLogin({ lang = 'en' }: { lang?: Lang }) {
         <dt>{t('Email', 'ইমেইল')}</dt><dd className="m-0 mono select-all font-semibold">farmer1@gmail.com</dd>
         <dt>{t('Dealer view', 'ডিলার')}</dt><dd className="m-0 mono select-all font-semibold">dealer1@gmail.com</dd>
         <dt>{t('Officer view', 'কৃষি কর্মকর্তা')}</dt><dd className="m-0 mono select-all font-semibold">officer1@gmail.com</dd>
+        <dt>{t('Field worker', 'মাঠকর্মী')}</dt><dd className="m-0 mono select-all font-semibold">field1@gmail.com</dd>
         <dt>{t('Password', 'পাসওয়ার্ড')}</dt><dd className="m-0 mono select-all font-semibold">12345678</dd>
       </dl>
     </div>

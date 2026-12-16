@@ -13,13 +13,14 @@ model User {
   id           String   @id @default(cuid())
   email        String   @unique
   passwordHash String
-  role         String   @default("farmer") // farmer | dealer | officer | admin
+  role         String   @default("farmer") // farmer | field | dealer | officer | admin
   name         String
   phone        String?
   district     String?
   createdAt    DateTime @default(now())
   farms        Farm[]
   scans        Scan[]
+  fieldReports FieldReport[]
 }
 
 model Farm {
@@ -193,6 +194,28 @@ model Survey {
   createdAt        DateTime @default(now())
 
   @@unique([farmId, weekIso])
+}
+
+/// A field worker's observation. Farmers see it only once a supervisor approves it.
+model FieldReport {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId     String    @unique // made by the form, so a resend is not a second report
+  category     String
+  severity     Int // 1 low, 2 medium, 3 high
+  note         String    @default("")
+  lat          Float
+  lng          Float
+  accuracyM    Float?
+  district     String
+  imagePath    String?
+  status       String    @default("submitted") // submitted | verified | rejected
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([status, createdAt])
 }
 
 model Alert {

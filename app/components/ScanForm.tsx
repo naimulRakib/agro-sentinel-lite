@@ -1,19 +1,9 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { queueScan, queuedScans, scanForm, sendQueued } from '@/lib/client/scanQueue'
+import { shrink } from '@/lib/client/shrink'
 import { FormError } from './AuthShell'
 import { pick, type Lang } from '@/lib/i18n/text'
-
-/** Shrinks the photo before upload. Re-encoding also drops camera metadata such as GPS. */
-async function shrink(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(bitmap.width * scale)
-  canvas.height = Math.round(bitmap.height * scale)
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), 'image/jpeg', 0.85))
-}
 
 const SLOW_AFTER_MS = 15_000
 const GIVE_UP_AFTER_MS = 65_000

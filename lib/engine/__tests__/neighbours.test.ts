@@ -18,6 +18,11 @@ describe('what neighbours shared', () => {
     expect(water).toHaveLength(1)
     expect(water[0]).toMatchObject({ source: 'canal', reports: 2, colour: true, fishKill: true, withinKm: 3 })
   })
+  it('shows only nearby, recent field reports, worst first', () => {
+    const report = (km: number, days: number, severity: number) => ({ ...north(km), at: ago(days * 24 + 1), category: 'water', severity })
+    const { field } = neighbourSignals(plot, [], [], now, [report(0.9, 1, 1), report(3.9, 3, 3), report(9, 1, 3), report(1, 20, 3)])
+    expect(field.map((f) => [f.severity, f.withinKm, f.daysAgo])).toEqual([[3, 4, 3], [1, 1, 1]])
+  })
   it('gives nothing that identifies anyone', () => {
     const signals = neighbourSignals(plot, [{ ...north(0.2), at: ago(1) }], [sighting(1, 1)], now)
     const text = JSON.stringify(signals)

@@ -137,6 +137,31 @@ try {
   assert.ok(page.includes('A neighbouring plot reported spraying'), 'shared spray is announced')
   assert.ok(page.includes('within 1 km (1 report)'), 'a repeated report counts once')
   assert.ok(!page.includes('Beside'), 'the neighbouring plot is not named')
+  // Field reports: role gates, no self-approval, only approved ones reach farmers.
+  const officerLogin = (await check('officer login again', 200, '/api/auth/login', { json: { email: 'officer1@gmail.com', password } })).cookie
+  const worker = (await check('field worker login', 200, '/api/auth/login', { json: { email: 'field1@gmail.com', password } })).cookie
+  const observation = (over = {}) => {
+    const body = new FormData()
+    for (const [k, v] of Object.entries({ clientId: 'smoke-report-1', category: 'smoke_air', severity: '3', note: '=SECRET note', lat: String(farm.lat), lng: String(farm.lng), ...over })) body.set(k, v)
+    return { method: 'POST', body }
+  }
+  await check('a farmer cannot file a field report', 403, '/api/field-reports', { user: farmer, ...observation() })
+  await check('field report outside Bangladesh', 400, '/api/field-reports', { user: worker, ...observation({ lat: '51' }) })
+  const { id: reportId } = await (await check('field report', 201, '/api/field-reports', { user: worker, ...observation() })).response.json()
+  await check('the same report sent again is not doubled', 200, '/api/field-reports', { user: worker, ...observation() })
+  const reaches = async () => (await (await check('dashboard near the report', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Approved field report')
+  assert.ok(!(await reaches()), 'an unapproved report does not reach farmers')
+  await check('a worker cannot approve', 403, `/api/field-reports/${reportId}`, { user: worker, method: 'PATCH', json: { status: 'verified' } })
+  await check('a worker cannot download the CSV', 403, '/api/field-reports', { user: worker })
+  const { id: ownId } = await (await check('officer files a report', 201, '/api/field-reports', { user: officerLogin, ...observation({ clientId: 'smoke-report-2' }) })).response.json()
+  await check('nobody approves their own report', 404, `/api/field-reports/${ownId}`, { user: officerLogin, method: 'PATCH', json: { status: 'verified' } })
+  await check('officer approves', 200, `/api/field-reports/${reportId}`, { user: officerLogin, method: 'PATCH', json: { status: 'verified' } })
+  await check('a decision is not overwritten', 404, `/api/field-reports/${reportId}`, { user: officerLogin, method: 'PATCH', json: { status: 'rejected' } })
+  assert.ok(await reaches(), 'an approved report reaches a nearby farmer')
+  const reportCsv = await (await check('officer downloads the CSV', 200, '/api/field-reports', { user: officerLogin })).response.text()
+  assert.ok(reportCsv.includes("'=SECRET note"), 'CSV formula is neutralised')
+  await check('field page', 200, '/field', { user: worker })
+
   await check('signed-out assistant', 401, '/api/agent', { json: { farmId: farm.id, question: 'weather?' } })
   await check("assistant on someone else's plot", 404, '/api/agent', { user: other, json: { farmId: farm.id, question: 'weather?' } })
   await check('assistant without a key falls back', 200, '/api/agent', { user: farmer, json: { farmId: farm.id, question: 'weather?' } })

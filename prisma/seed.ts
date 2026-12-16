@@ -24,6 +24,11 @@ async function main() {
     update: {},
     create: { email: 'officer1@gmail.com', passwordHash, role: 'officer', name: 'Demo Officer', district: 'Gazipur' },
   })
+  await db.user.upsert({
+    where: { email: 'field1@gmail.com' },
+    update: {},
+    create: { email: 'field1@gmail.com', passwordHash, role: 'field', name: 'Demo Field Worker', district: 'Gazipur' },
+  })
 
   for (const d of DISEASES) await db.disease.upsert({ where: { id: d.id }, update: d, create: d })
   await db.zoneRisk.deleteMany() // drops the unsourced placeholder rows an older seed may have left

@@ -124,4 +124,4 @@ export const DISEASE_WEATHER = {
 } as const
 
 /** How far and how long a shared water report is shown to other farmers. Channels carry water a few km. */
-export const NEIGHBOURS = { waterKm: 3, waterDays: 7 } as const
+export const NEIGHBOURS = { waterKm: 3, waterDays: 7, fieldKm: 5, fieldDays: 14, fieldShown: 3 } as const

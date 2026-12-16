@@ -5,6 +5,7 @@ import SprayLog from '../components/SprayLog'
 import AreaMap, { type MapPlot } from '../components/AreaMap'
 import WaterReportForm from '../components/WaterReportForm'
 import { signalsNearPlot } from '@/lib/services/neighbours'
+import { canReport, CATEGORY_NAME, SEVERITY_NAME, type Category } from '@/lib/services/fieldSchema'
 import { plumesNow } from '@/lib/engine/plumesNow'
 import type { Point } from '@/lib/engine/polygon'
 import VoiceAsk from '../components/VoiceAsk'
@@ -81,7 +82,7 @@ const SOURCE_NAME: Record<string, [string, string]> = { canal: ['canal', 'খা
 
 async function AreaAlerts({ farm, userId, lang }: { farm: { id: string; lat: number; lng: number }; userId: string; lang: Lang }) {
   const t = pick(lang)
-  const [{ clusters, includesDemo }, { spray, water }] = await Promise.all([alertsNearPlot(farm), signalsNearPlot(userId, farm)])
+  const [{ clusters, includesDemo }, { spray, water, field }] = await Promise.all([alertsNearPlot(farm), signalsNearPlot(userId, farm)])
   return (
     <section className="card grid gap-1.5">
       <h2 className="m-0 text-[1.1rem] font-semibold">{t('Nearby this week · আশপাশে এই সপ্তাহে', 'আশপাশে এই সপ্তাহে')}</h2>
@@ -90,6 +91,11 @@ async function AreaAlerts({ farm, userId, lang }: { farm: { id: string; lat: num
         const [en, bn] = SOURCE_NAME[w.source] ?? SOURCE_NAME.other
         const seen = [w.colour && t('changed colour', 'রং বদল'), w.odour && t('bad smell', 'দুর্গন্ধ'), w.fishKill && t('dead fish', 'মাছ মরা')].filter(Boolean).join(', ')
         return <p key={w.source} className="alert alert-info m-0">{t(`Polluted ${en} reported within ${w.withinKm} km (${w.reports} report${w.reports === 1 ? '' : 's'}): ${seen}. Unverified; check the water before using it.`, `${num(lang, w.withinKm)} কিমির মধ্যে ${bn} দূষণের খবর (${num(lang, w.reports)}টি): ${seen}। যাচাই হয়নি; পানি ব্যবহারের আগে দেখে নিন।`)}</p>
+      })}
+      {field.map((f) => {
+        const at = lang === 'bn' ? 1 : 0
+        const what = `${CATEGORY_NAME[f.category as Category]?.[at] ?? f.category}, ${SEVERITY_NAME[f.severity - 1]?.[at]}`
+        return <p key={`${f.category}${f.at.getTime()}`} className="alert alert-info m-0">{t(`Approved field report within ${f.withinKm} km: ${what} (${f.daysAgo === 0 ? 'today' : `${f.daysAgo} day${f.daysAgo === 1 ? '' : 's'} ago`}).`, `${num(lang, f.withinKm)} কিমির মধ্যে অনুমোদিত মাঠ প্রতিবেদন: ${what} (${f.daysAgo === 0 ? 'আজ' : `${num(lang, f.daysAgo)} দিন আগে`})।`)}</p>
       })}
       {clusters.length === 0
         ? <p className="m-0 text-[14px]">{t('No cluster of matching reports within 5 km. · ৫ কিমির মধ্যে একই ধরনের অনেক রিপোর্ট নেই', '৫ কিমির মধ্যে একই ধরনের অনেক রিপোর্ট নেই।')}</p>
@@ -193,6 +199,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Link href="/scan" className="btn-primary no-underline">{t('New scan', 'নতুন পরীক্ষা')}</Link>
           <Link href="/survey" className="btn-ghost no-underline">{t('Weekly survey', 'সাপ্তাহিক জরিপ')}</Link>
           <Link href="/farm/setup" className="btn-ghost no-underline">{t('Add plot', 'জমি যোগ করুন')}</Link>
+          {canReport(session.role) && <Link href="/field" className="btn-ghost no-underline">{t('Field reports', 'মাঠ প্রতিবেদন')}</Link>}
           {session.role === 'officer' && <Link href="/officer" className="btn-ghost no-underline">{t('Scans to confirm', 'যাচাইয়ের স্ক্যান')}</Link>}
           {(session.role === 'dealer' || session.role === 'admin') && <Link href="/dealer" className="btn-ghost no-underline">{t('Area dashboard', 'এলাকার ড্যাশবোর্ড')}</Link>}
         </div>

@@ -7,9 +7,10 @@ import { NEIGHBOURS, SPRAY } from './thresholds'
 
 export interface SharedSpray extends LatLng { at: Date }
 export interface WaterSighting extends LatLng { at: Date; source: string; colour: boolean; odour: boolean; fishKill: boolean }
+export interface ApprovedReport extends LatLng { at: Date; category: string; severity: number }
 export interface WaterSignal { source: string; reports: number; colour: boolean; odour: boolean; fishKill: boolean; withinKm: number; latest: Date }
 
-export function neighbourSignals(plot: LatLng, sprays: SharedSpray[], sightings: WaterSighting[], now: Date) {
+export function neighbourSignals(plot: LatLng, sprays: SharedSpray[], sightings: WaterSighting[], now: Date, approved: ApprovedReport[] = []) {
   const ageHours = (at: Date) => (now.getTime() - at.getTime()) / 3_600_000
 
   const near = sprays
@@ -33,5 +34,13 @@ export function neighbourSignals(plot: LatLng, sprays: SharedSpray[], sightings:
   }
   const water = [...bySource.values()].sort((a, b) => Number(b.fishKill) - Number(a.fishKill) || b.reports - a.reports)
 
-  return { spray, water }
+  // The most serious first, then the newest. The worker's note stays with staff.
+  const field = approved
+    .map((r) => ({ r, km: distanceKm(plot, r), days: Math.floor(ageHours(r.at) / 24) }))
+    .filter((x) => x.km <= NEIGHBOURS.fieldKm && x.days >= 0 && x.days <= NEIGHBOURS.fieldDays)
+    .sort((a, b) => b.r.severity - a.r.severity || a.days - b.days)
+    .slice(0, NEIGHBOURS.fieldShown)
+    .map(({ r, km, days }) => ({ category: r.category, severity: r.severity, at: r.at, daysAgo: days, withinKm: Math.max(1, Math.ceil(km)) }))
+
+  return { spray, water, field }
 }
