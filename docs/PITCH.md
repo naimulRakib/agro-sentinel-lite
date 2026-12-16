@@ -1,6 +1,6 @@
 # Business pitch (5 minutes)
 
-Every number below has a source. Anything unproven is called a plan or an assumption; say it that way on stage.
+Slides for this pitch: `AgroSentinel-pitch.pptx` (9 slides with speaker notes, same numbers and sources as below; no live-demo screenshots yet). Every number below has a source. Anything unproven is called a plan or an assumption; say it that way on stage.
 
 ## 1. Problem (0:00 – 1:00)
 - Damage from smoke or contaminated water can look like disease. A farmer who reads it as disease buys a spray that cannot help.
