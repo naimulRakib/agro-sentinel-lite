@@ -26,7 +26,7 @@ export const SCENARIOS: { id: string; title: string; story: string; evidence: Ev
     evidence: { ...base, sources: [kiln], weather: week(180, 6, 70, 0), smokeSeen: true, neighbourSameProblem: true, photo: photo({ burnPattern: 0.9 }) } },
   { id: 'blast', title: 'Eye-shaped spots in a humid week', story: 'Humid, rainy week. The wind blew the smoke away from the field.',
     evidence: { ...base, sources: [kiln], weather: week(0, 8, 90, 4),
-      photo: photo({ disease: { nameBn: 'ব্লাস্ট রোগ', remedyBn: 'ইউরিয়া সার বন্ধ রাখুন, জমিতে পানি ধরে রাখুন। ওষুধ দেওয়ার আগে উপজেলা কৃষি কর্মকর্তার পরামর্শ নিন।', canMimicPollution: false, confidence: 0.86 } }) } },
+      photo: photo({ disease: { nameBn: 'ব্লাস্ট রোগ', remedyBn: 'ইউরিয়া একবারে বেশি না দিয়ে কয়েক ভাগে দিন, জমিতে পানি ধরে রাখুন। ওষুধ দেওয়ার আগে উপজেলা কৃষি কর্মকর্তার পরামর্শ নিন।', canMimicPollution: false, confidence: 0.86 } }) } },
   { id: 'unclear', title: 'Yellowing with mixed evidence', story: 'A weak disease match and weak pollution signs. The honest answer is "not sure".',
     evidence: { ...base, sources: [], weather: week(0, 8, 70, 0), canalContaminated: true, smokeSeen: true,
       photo: photo({ burnPattern: 0.6, disease: { nameBn: 'বাদামি দাগ রোগ', remedyBn: '', canMimicPollution: true, confidence: 0.55 } }) } },
