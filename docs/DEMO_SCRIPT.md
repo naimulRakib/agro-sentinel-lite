@@ -24,7 +24,7 @@ A photo that has been scanned before is not sent to Gemini again: "How this resu
 | 0:30 | `/demo`, kiln case | Verdict, "do not spray", the Why panel, then the second opinion: a separate check by odds that never changes the verdict. |
 | 1:45 | Wind map, press Play | A published plume model: wind, sunshine and cloud decide whether kiln smoke reached the field. Not the AI. |
 | 2:30 | `/scan`, Narayanganj plot, live photo | Real scan. Point at "How this result was made". If it says "not sure", that is deliberate. Then tap **বাংলা**: the whole result, with the reasons, is in the farmer's language. |
-| 3:30 | Dashboard | Money at stake (example figures on the demo plots, say so), spray weather, the plan with its sources. Ask the assistant in Bangla about brick-kiln smoke; then ask for a dose and show it refusing. |
+| 3:30 | Dashboard | The risk indicator and what it could not check; the map with this hour's wind over the mapped kilns (tap Satellite). Money at stake (example figures on the demo plots, say so), spray weather, the plan with its sources. Ask the assistant in Bangla about brick-kiln smoke; then ask for a dose and show it refusing. |
 | 4:45 | `officer1@gmail.com` | The officer labels a shared scan **before** seeing the app's answer. That is how we will measure it. |
 | 5:30 | Dealer window, then `/data` | Clusters (synthetic data, say so). Pull the insurer feed; show plot codes, no names or places, and the log entry. |
 | 6:45 | `/evaluate`, `/research` | Measured: 6 of 70. Not measured: smoke and metal. Every number links to its code. |
@@ -32,7 +32,14 @@ A photo that has been scanned before is not sent to Gemini again: "How this resu
 
 Before the demo: share one Gazipur scan (tick "Share this result") so the officer has something to label, and issue one insurer key on `/data`.
 
+## If there is time, or a judge asks
+- **Draw a plot:** Add plot → tap the map to zoom in → "Draw the boundary" → the area is measured.
+- **Neighbours:** tick "Warn neighbouring plots" when logging a spray, or report polluted water; a second farmer account within range sees it without a name.
+- **Field reports:** `field1@gmail.com` files one with location and photo; `officer1@gmail.com` approves it on `/field`; only then do nearby farmers see it.
+- **For partners' AI tools:** `/api/mcp` with the insurer key from `/data` (read-only, same licence and anonymisation).
+
 ## Questions to expect
+- **Is the risk number accurate?** It is not a measurement. It adds up what we know with weights we chose, shows each part, and says what it could not check.
 - **Is the complaint letter AI-written?** No. It is fixed Bangla text filled from the scan record. It says the screening is not a laboratory result and that being upwind does not prove a site caused the damage.
 - **How accurate is it?** "Naming the disease from a photo is not reliable yet: 6 of 70 on field photos, 20 of 39 on close-ups. So the app does not name diseases at all. The spray block comes from wind, water and survey evidence, not from the disease name." Smoke and metal scoring are unmeasured.
 - **Is this a ChatGPT wrapper?** The model reports what it sees; scoring, wind exposure and safety rules are our code, with tests. The assistant can only read this plot through our tools, and code checks its answers. We also trained our own classifier, measured it, and left it out because it was not good enough.

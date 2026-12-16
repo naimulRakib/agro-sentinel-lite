@@ -54,6 +54,13 @@ Each item ships only when types, tests, build, smoke and browser flows pass. `ma
 
 Not taking: Supabase/PostGIS and pgvector (a rewrite with no visible gain), satellite water (no data source), SoilGrids (too slow), the 45-question survey (too long).
 
+**Done Dec 16: P to V are all built, pushed and checked** (153 unit tests, 117 smoke checks, 21 browser flows). Limits to state if asked:
+- The risk indicator's weights are hand-set and unvalidated.
+- Neighbour and water alerts have only been tried with test accounts; nobody has used them in a real area.
+- Field reports have one demo field worker; there is no screen for creating more.
+- The MCP endpoint is checked by our own requests, not yet with an outside MCP client.
+- The new Bangla wording has not had a second reader.
+
 ## Build order
 
 | Day | Item | Score it lifts | Done when |
