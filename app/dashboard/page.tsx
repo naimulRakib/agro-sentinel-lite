@@ -1,3 +1,4 @@
+import { stake } from '@/lib/engine/stake'
 import Link from 'next/link'
 import ConditionTiles from '../components/ConditionTiles'
 import SprayLog from '../components/SprayLog'
@@ -44,6 +45,23 @@ const AREA_ADVICE: Record<string, { en: string; bn: string }> = {
   abiotic: { en: 'Before buying any spray, check whether your weeds and the side facing the source show the same burn.', bn: 'স্প্রে কেনার আগে দেখুন আগাছা ও উৎসের দিকের পাশে একই পোড়া আছে কিনা।' },
   biotic: { en: 'Walk your plot and look for spots that spread from plant to plant. Ask the agriculture officer before treating.', bn: 'জমি ঘুরে দেখুন দাগ গাছ থেকে গাছে ছড়াচ্ছে কিনা। চিকিৎসার আগে কৃষি কর্মকর্তাকে জিজ্ঞেস করুন।' },
   heavy_metal: { en: 'Consider a water or soil test, and enter the result on your plot page.', bn: 'পানি বা মাটি পরীক্ষার কথা ভাবুন, ফল জমির পাতায় লিখুন।' },
+}
+
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000)
+
+async function StakeCard({ farm }: { farm: { id: string; pricePerMaund: number | null; expectedMaund: number | null; sprayCostBdt: number | null } }) {
+  const blockedScans = await db.scan.count({ where: { farmId: farm.id, spraySuppressed: true, isDemoData: false, createdAt: { gte: daysAgo(90) } } })
+  const s = stake({ ...farm, blockedScans })
+  const taka = (n: number) => `BDT ${n.toLocaleString('en-IN')}`
+  return (
+    <section className="card grid gap-1">
+      <h2 className="m-0 text-[1.1rem] font-semibold">Money at stake · টাকার হিসাব</h2>
+      {s.cropValue === null
+        ? <p className="m-0 text-[14px]">Add your price and expected yield under &ldquo;Edit this plot&rdquo; to see what this crop is worth. · দাম ও ফলন যোগ করুন</p>
+        : <p className="m-0 text-[14px]">This crop is worth about <strong>{taka(s.cropValue)}</strong>, from your price and yield.</p>}
+      {s.sprayNotBought !== null && <p className="m-0 text-[14px]">The app advised against spraying {s.blockedScans} time{s.blockedScans === 1 ? '' : 's'} in 90 days: up to <strong>{taka(s.sprayNotBought)}</strong> of spray not bought, if you would have sprayed each time.</p>}
+    </section>
+  )
 }
 
 async function AreaAlerts({ farm }: { farm: { id: string; lat: number; lng: number } }) {
@@ -158,6 +176,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <PlotConditions farm={farm} />
           <PlotHistory farmId={farm.id} />
           <AreaAlerts farm={farm} />
+          <StakeCard farm={farm} />
           <p className="m-0 text-[12px] text-[var(--ink-3)]">Pollution sources: kilns, chimneys and industrial land mapped by © OpenStreetMap contributors. A mapped site may not be operating.</p>
         </>
       )}

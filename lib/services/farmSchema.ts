@@ -6,6 +6,8 @@ export const WATER = ['tubewell', 'canal', 'river', 'rain'] as const
 /** Empty form fields arrive as '' and must not turn into 0. */
 const optionalNumber = z.preprocess((v) => (v === '' || v == null ? undefined : v), z.coerce.number().min(3).max(10).optional())
 const checkbox = z.preprocess((v) => v === true || v === 'on', z.boolean())
+/** A select left on its blank option sends ''. */
+const choice = <const T extends readonly [string, ...string[]]>(values: T) => z.preprocess((v) => (v === '' || v == null ? null : v), z.enum(values).nullable()).default(null)
 const required = (min: number, max: number) => z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().min(min).max(max))
 
 export const farmSchema = z.object({
@@ -37,9 +39,19 @@ export const surveySchema = z.object({
   smokeSeen: checkbox,
   waterColorChange: checkbox,
   neighbourSprayed: checkbox,
+  smokeFrequency: choice(['once', 'several', 'daily']),
+  smokeNear: checkbox,
+  waterOdour: checkbox,
+  fishKill: checkbox,
+  arsenicTest: choice(['not_tested', 'safe', 'unsafe']),
+  neighbourSame: checkbox,
+  yellowing: choice(['none', 'tips', 'between_veins']),
 })
+
+/** Optional money figure: blank means not given. */
+const money = (max: number) => z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().positive().max(max).nullable()).default(null)
 
 /** Location and district are fixed once registered: saved scans and reports depend on them. */
 export const farmUpdateSchema = farmSchema.pick({
   name: true, irrigationSource: true, canalContaminated: true, neighbourSameProblem: true, soilPh: true,
-})
+}).extend({ pricePerMaund: money(100_000), expectedMaund: money(1_000_000), sprayCostBdt: money(1_000_000) })

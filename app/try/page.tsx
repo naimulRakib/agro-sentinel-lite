@@ -45,6 +45,11 @@ const STEPS = [
     expect: 'The officer sees shared Gazipur scans without the app\'s answer, chooses a finding, and only then sees what the app said. The accuracy page counts these blind labels.',
   },
   {
+    title: 'See how it decides',
+    where: '/research', link: 'Open how it decides', login: null,
+    expect: 'Each step of a scan with a link to its code, the weights read from that code, and a table of what is measured and what is not.',
+  },
+  {
     title: 'Check the measured accuracy',
     where: '/evaluate', link: 'Open accuracy', login: null,
     expect: 'What we measured on public photo sets and what we did not. The app names no disease, because no method we tried was accurate enough.',
@@ -57,7 +62,7 @@ export default function TryPage() {
       <header className="grid gap-1">
         <p className="eyebrow">For judges and examiners</p>
         <h1 className="section-title">Try it in 5 minutes</h1>
-        <p className="m-0 text-[var(--ink-2)]">Nine steps in order. Each says what you should see. Demo password for every account: 12345678.</p>
+        <p className="m-0 text-[var(--ink-2)]">Ten steps in order. Each says what you should see. Demo password for every account: 12345678.</p>
       </header>
       <ol className="m-0 grid list-none gap-3 p-0">
         {STEPS.map((s, i) => (

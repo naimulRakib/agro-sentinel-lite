@@ -35,6 +35,10 @@ model Farm {
   canalContaminated    Boolean      @default(false)
   soilPh               Float?
   neighbourSameProblem Boolean      @default(false)
+  // Typed by the farmer; used only to show money at stake.
+  pricePerMaund        Float?
+  expectedMaund        Float?
+  sprayCostBdt         Float?
   scans                Scan[]
   surveys              Survey[]
   sprayEvents          SprayEvent[]
@@ -160,6 +164,14 @@ model Survey {
   smokeSeen        Boolean
   waterColorChange Boolean
   neighbourSprayed Boolean
+  // Week 2 questions. All optional so older rows stay valid.
+  smokeFrequency   String? // once | several | daily
+  smokeNear        Boolean  @default(false) // source within 500 m
+  waterOdour       Boolean  @default(false)
+  fishKill         Boolean  @default(false)
+  arsenicTest      String? // not_tested | safe | unsafe
+  neighbourSame    Boolean  @default(false)
+  yellowing        String? // none | tips | between_veins
   createdAt        DateTime @default(now())
 
   @@unique([farmId, weekIso])

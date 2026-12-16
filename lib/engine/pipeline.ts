@@ -39,6 +39,12 @@ export interface Evidence {
   abioticScans30d: number
   metalScans90d: number
   waterTest?: MetalInput['waterTest']
+  smokeFrequency?: 'once' | 'several' | 'daily' | null
+  smokeNear?: boolean
+  waterOdour?: boolean
+  fishKill?: boolean
+  arsenicReportedUnsafe?: boolean
+  yellowing?: 'none' | 'tips' | 'between_veins' | null
 }
 
 /** Mean humidity and number of wet days over the past week, or nulls without data. */
@@ -59,9 +65,10 @@ export function weekWeather(weather: WeatherHour[], now: Date) {
 /** Evidence in, verdict out. No I/O, so every result can be reproduced and tested. */
 export function diagnose(e: Evidence) {
   const exposure = computeExposure(e.field, e.sources, e.weather, e.now, e.saturationDose)
-  const abiotic = scoreAbiotic({ ...e, plumeLevel: exposure.level, burnPattern: e.photo.burnPattern })
+  const abiotic = scoreAbiotic({ ...e, plumeLevel: exposure.level, burnPattern: e.photo.burnPattern, tipYellowing: e.yellowing === 'tips' })
   const metal = scoreMetal({
     ...e,
+    interveinalYellowing: e.yellowing === 'between_veins',
     nearbySources: e.sources.map((s) => ({ type: s.type, distanceKm: distanceKm(s, e.field) })),
   })
   const visionConfidence = e.photo.disease?.confidence ?? 0

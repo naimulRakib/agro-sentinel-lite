@@ -116,6 +116,10 @@ try {
   assert.equal(Buffer.from(pdf).subarray(0, 5).toString(), '%PDF-')
 
   await check('survey', 200, '/api/surveys', { user: farmer, json: { farmId: farm.id, smokeSeen: true } })
+  await check('full survey', 200, '/api/surveys', { user: farmer, json: { farmId: farm.id, smokeSeen: true, smokeFrequency: 'daily', fishKill: true, arsenicTest: 'unsafe', yellowing: 'tips' } })
+  await check('survey rejects an unknown choice', 400, '/api/surveys', { user: farmer, json: { farmId: farm.id, arsenicTest: 'maybe' } })
+  await check('plot money figures saved', 200, `/api/farms/${farm.id}`, { user: farmer, method: 'PATCH', json: { name: farm.name, irrigationSource: farm.irrigationSource, pricePerMaund: '1200', expectedMaund: '20', sprayCostBdt: '800' } })
+  assert.ok((await (await check('dashboard shows crop value', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('24,000'))
   await check("spray on someone else's plot", 404, '/api/sprays', { user: other, json: { farmId: farm.id } })
   await check('spray record', 201, '/api/sprays', { user: farmer, json: { farmId: farm.id } })
   await check('signed-out assistant', 401, '/api/agent', { json: { farmId: farm.id, question: 'weather?' } })
@@ -154,7 +158,7 @@ try {
   await check('old cookie of a deleted account', 401, '/api/account/export', { user: gone })
   await check('deleted account cannot sign in', 401, '/api/auth/login', { json: { email: 'gone@example.com', password } })
   passed += 2
-  for (const path of ['/', '/demo', '/try', '/evaluate', '/manifest.webmanifest']) await check(`public ${path}`, 200, path)
+  for (const path of ['/', '/demo', '/try', '/research', '/data', '/evaluate', '/manifest.webmanifest']) await check(`public ${path}`, 200, path)
   console.log(`smoke: ${passed} checks passed`)
 } finally {
   server.kill()

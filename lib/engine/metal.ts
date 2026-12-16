@@ -10,6 +10,10 @@ export interface MetalInput {
   nearbySources: { type: string; distanceKm: number }[]
   /** Latest lab result for the plot's irrigation water, if any. */
   waterTest?: Status | null
+  fishKill?: boolean
+  /** The farmer says a test of the water showed arsenic. Ignored when a lab result is on file. */
+  arsenicReportedUnsafe?: boolean
+  interveinalYellowing?: boolean
 }
 
 export type Severity = 'low' | 'moderate' | 'high' | 'critical'
@@ -28,6 +32,9 @@ export function scoreMetal(i: MetalInput) {
     { key: 'lab', label: i.waterTest === 'over' ? 'Lab test: irrigation water above the FAO limit' : 'Lab test: irrigation water near the arsenic level that can harm rice', points: i.waterTest === 'over' ? METAL.waterOverLimit : i.waterTest === 'watch' ? METAL.waterNearLimit : 0 },
     { key: 'history', label: 'Earlier scans on this plot', points: Math.min(METAL.historyMax, i.metalScans90d * METAL.historyPerScan) },
     { key: 'water', label: 'Water colour changed', points: i.waterColorChange ? METAL.waterColorChange : 0 },
+    { key: 'fish', label: 'Fish died nearby', points: i.fishKill ? METAL.fishKill : 0 },
+    { key: 'told', label: 'You reported a water test with arsenic', points: i.arsenicReportedUnsafe && !i.waterTest ? METAL.arsenicReportedUnsafe : 0 },
+    { key: 'veins', label: 'Yellowing between the veins', points: i.interveinalYellowing ? METAL.interveinalYellowing : 0 },
     { key: 'industry', label: 'Metal-using industry nearby', points: industry },
   ]
   const contributions = rows

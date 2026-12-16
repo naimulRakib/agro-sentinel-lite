@@ -9,6 +9,9 @@ interface Plot {
   canalContaminated: boolean
   neighbourSameProblem: boolean
   soilPh: number | null
+  pricePerMaund: number | null
+  expectedMaund: number | null
+  sprayCostBdt: number | null
 }
 
 export default function FarmEditForm({ farm }: { farm: Plot }) {
@@ -34,6 +37,12 @@ export default function FarmEditForm({ farm }: { farm: Plot }) {
       <label className={label}>Soil pH, if tested · মাটির pH <input className="form-input" name="soilPh" type="number" min={3} max={10} step="0.1" defaultValue={farm.soilPh ?? ''} /></label>
       <label className="flex gap-2 text-[14px]"><input type="checkbox" name="canalContaminated" defaultChecked={farm.canalContaminated} /> Factory waste reaches our water · পানিতে কারখানার বর্জ্য আসে</label>
       <label className="flex gap-2 text-[14px]"><input type="checkbox" name="neighbourSameProblem" defaultChecked={farm.neighbourSameProblem} /> Neighbours have the same damage · পাশের জমিতেও একই সমস্যা</label>
+      <fieldset className="grid gap-3 border-0 p-0">
+        <legend className="text-[14px] font-semibold">Money at stake, optional · টাকার হিসাব (ইচ্ছামতো)</legend>
+        <label className={label}>Price per maund, BDT · প্রতি মণের দাম <input className="form-input" name="pricePerMaund" type="number" min={1} step="1" defaultValue={farm.pricePerMaund ?? ''} /></label>
+        <label className={label}>Expected yield from this plot, maunds · আনুমানিক ফলন (মণ) <input className="form-input" name="expectedMaund" type="number" min={1} step="1" defaultValue={farm.expectedMaund ?? ''} /></label>
+        <label className={label}>Cost of one spray on this plot, BDT · একবার স্প্রের খরচ <input className="form-input" name="sprayCostBdt" type="number" min={1} step="1" defaultValue={farm.sprayCostBdt ?? ''} /></label>
+      </fieldset>
       <button className="btn-primary" style={{ minHeight: 48 }}>Save changes</button>
       <p role="status" className="m-0 text-[14px]">{message}</p>
     </form>

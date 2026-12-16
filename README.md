@@ -21,6 +21,9 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Disease-weather indicator for blast and sheath blight (a rule of thumb, not a forecast)
 - Officers sign in (`officer1@gmail.com`), see only shared scans from their own district without names, and label each one **blind**: the app's answer is shown only after their finding is stored. `/evaluate` reports agreement with 95% ranges and how often the app said "disease" when the officer found something else
 - Partner feeds (`/data`): a dealer or admin issues an API key for a government office, insurer, exporter or NGO. Each type gets its own fields (JSON or CSV) from consented scans only, with no names, phones, photos or locations; plots appear as salted hash codes; every pull is logged
+- Weekly survey: smoke (how often, how near), water colour and smell, fish deaths, arsenic test, neighbours, spraying nearby and where leaves yellow; answers move the smoke and metal scores
+- Money at stake per plot, only from the price, yield and spray cost the farmer types
+- `/research`: each step with a link to its code, weights read from that code, and what is measured or not
 - Second opinion by evidence odds: the photo model also reports what it sees (spores, lesion edge, burnt tips, yellowing between veins, other plants damaged); hand-set likelihood ratios combine these with smoke exposure, a humid week, water tests and canal use into disease / chemical / metal odds, with the clues that drove them and one way to check. It is shown beside the verdict and never changes it, until blind officer labels show whether it can be trusted
 - The same photo is never analysed twice: the photo model's answer is cached by a hash of the photo, model and prompt, so a repeat costs nothing and answers in milliseconds. Each result page shows how long each step took
 - Every photo scan stores the model's token counts, so `/evaluate` shows what a scan really costs

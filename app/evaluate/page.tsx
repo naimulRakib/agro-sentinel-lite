@@ -27,6 +27,7 @@ export default async function EvaluatePage() {
   return (
     <div className="container-x grid max-w-3xl gap-6 py-8">
       <h1 className="section-title">How accurate is it?</h1>
+      <p className="m-0 text-[14px]"><a href="/research">How it decides, step by step</a></p>
       {!report ? (
         <p className="alert alert-warning">No evaluation has been run yet, so there is no accuracy figure to show.</p>
       ) : (

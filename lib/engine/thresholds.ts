@@ -42,6 +42,12 @@ export const ABIOTIC = {
   burnPattern: 0.25, // scaled by what the photo shows
   contaminatedCanal: 0.15,
   smokeSeen: 0.08,
+  /** Smoke seen several days or daily counts a little more than once. Our own judgement. */
+  smokeFrequency: { once: 0.08, several: 0.1, daily: 0.12 },
+  smokeNear: 0.03, // source within 500 m
+  waterOdour: 0.05,
+  fishKill: 0.07,
+  tipYellowing: 0.05,
   neighbourDrift: 0.1,
   waterColorChange: 0.07,
   neighbourSameProblem: 0.05,
@@ -59,6 +65,9 @@ export const METAL = {
   historyPerScan: 10,
   historyMax: 30,
   waterColorChange: 10,
+  fishKill: 7,
+  arsenicReportedUnsafe: 15, // a farmer's report of a failed tubewell test; a lab result on file counts instead
+  interveinalYellowing: 8,
   sourceRadiusKm: 10,
   tanneryOrDyeing: 15,
   otherSource: 7,
