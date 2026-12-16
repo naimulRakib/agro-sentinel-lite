@@ -12,7 +12,7 @@ const STEPS = [
   {
     title: 'Sign in as the demo farmer',
     where: '/login', link: 'Open login', login: 'farmer1@gmail.com · 12345678',
-    expect: 'The dashboard shows weather, smoke exposure for the past 7 days, the hours when weather allows spraying, a plan for the plot with its sources, and disease weather.',
+    expect: 'The dashboard shows weather, smoke exposure for the past 7 days, the hours when weather allows spraying, a plan for the plot with its sources, disease weather, and clusters of reports from farms nearby.',
   },
   {
     title: 'Scan a leaf',

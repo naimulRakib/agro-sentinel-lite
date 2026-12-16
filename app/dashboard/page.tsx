@@ -11,6 +11,7 @@ import { passage } from '@/lib/rag/search'
 import { distanceKm } from '@/lib/engine/geo'
 import { dhakaDay } from '@/lib/engine/time'
 import { summariseHistory } from '@/lib/engine/history'
+import { alertsNearPlot } from '@/lib/services/dealer'
 
 export const metadata = { title: 'Dashboard' }
 
@@ -35,6 +36,31 @@ async function PlotHistory({ farmId }: { farmId: string }) {
       <p className="m-0 text-[14px]">{h.total} scan{h.total === 1 ? '' : 's'}: {Object.entries(h.byCause).map(([c, n]) => `${CAUSE[c] ?? c} ${n}`).join(', ')}.</p>
       <p className="m-0 text-[14px]">{TREND[h.trend]}</p>
       {h.repeatedPattern && <p className="m-0 text-[14px] font-medium">Smoke or metal signs showed up three or more times in 30 days. Tell your agriculture officer and keep the PDF reports. · ৩০ দিনে তিনবার বা বেশি; কৃষি কর্মকর্তাকে জানান</p>}
+    </section>
+  )
+}
+
+const AREA_ADVICE: Record<string, { en: string; bn: string }> = {
+  abiotic: { en: 'Before buying any spray, check whether your weeds and the side facing the source show the same burn.', bn: 'স্প্রে কেনার আগে দেখুন আগাছা ও উৎসের দিকের পাশে একই পোড়া আছে কিনা।' },
+  biotic: { en: 'Walk your plot and look for spots that spread from plant to plant. Ask the agriculture officer before treating.', bn: 'জমি ঘুরে দেখুন দাগ গাছ থেকে গাছে ছড়াচ্ছে কিনা। চিকিৎসার আগে কৃষি কর্মকর্তাকে জিজ্ঞেস করুন।' },
+  heavy_metal: { en: 'Consider a water or soil test, and enter the result on your plot page.', bn: 'পানি বা মাটি পরীক্ষার কথা ভাবুন, ফল জমির পাতায় লিখুন।' },
+}
+
+async function AreaAlerts({ farm }: { farm: { id: string; lat: number; lng: number } }) {
+  const { clusters, includesDemo } = await alertsNearPlot(farm)
+  return (
+    <section className="card grid gap-1.5">
+      <h2 className="m-0 text-[1.1rem] font-semibold">Nearby this week · আশপাশে এই সপ্তাহে</h2>
+      {clusters.length === 0
+        ? <p className="m-0 text-[14px]">No cluster of matching reports within 5 km. · ৫ কিমির মধ্যে একই ধরনের অনেক রিপোর্ট নেই</p>
+        : clusters.map((c) => (
+          <div key={`${c.cause}${c.lat}${c.lng}`} className="grid gap-0.5 text-[14px]">
+            <p className="m-0 font-medium">{c.count} scans pointing to {CAUSE[c.cause]?.toLowerCase() ?? c.cause}, about {c.km} km away</p>
+            {AREA_ADVICE[c.cause] && <p className="m-0">{AREA_ADVICE[c.cause].bn}</p>}
+            {AREA_ADVICE[c.cause] && <p className="m-0 text-[13px] text-[var(--ink-3)]">{AREA_ADVICE[c.cause].en}</p>}
+          </div>
+        ))}
+      <p className="m-0 text-[12px] text-[var(--ink-3)]">From other farms&apos; shared scans, without names. A cluster is 5 or more matching scans within 5 km in 7 days.{includesDemo ? ' Includes labelled demo data.' : ''}</p>
     </section>
   )
 }
@@ -127,6 +153,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Link href={`/farm/${farm.id}`} className="justify-self-start text-[14px]">Edit this plot · জমির তথ্য বদলান</Link>
           <PlotConditions farm={farm} />
           <PlotHistory farmId={farm.id} />
+          <AreaAlerts farm={farm} />
           <p className="m-0 text-[12px] text-[var(--ink-3)]">Pollution sources: kilns, chimneys and industrial land mapped by © OpenStreetMap contributors. A mapped site may not be operating.</p>
         </>
       )}

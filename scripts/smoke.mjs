@@ -70,6 +70,7 @@ try {
   for (const path of [`/scan/${id}`, `/api/scans/${id}/image`, `/api/scans/${id}/report`]) {
     await check(`other user blocked from ${path}`, 404, path, { user: other })
   }
+  assert.ok((await (await check('area alerts card', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Nearby this week'))
   assert.ok((await (await check('history card', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Scan history for this plot'))
   await check('own photo', 200, `/api/scans/${id}/image`, { user: farmer })
   const pdf = await (await check('report', 200, `/api/scans/${id}/report`, { user: farmer })).response.arrayBuffer()

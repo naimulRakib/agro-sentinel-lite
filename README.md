@@ -25,6 +25,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Comparison with the previous scan of a plot
 - Photos taken without a connection are kept and sent from the scan page later (the page must already be open)
 - Area dashboard for dealers: map, clusters, a per-district table (causes, sprays advised against, this week against last) and CSV, from shared results without names (includes labelled synthetic data)
+- Nearby this week: the farmer's dashboard shows clusters of matching scans from other farms within 5 km (only cause, count and rounded distance), with what to check first
 - `/try`: a seven-step tour for judges, each step saying what should happen
 - `/demo`: three scripted scenarios through the real engine; only the map background needs a network
 

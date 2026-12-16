@@ -27,3 +27,13 @@ export function findClusters(sightings: Sighting[], now: Date) {
     pool = pool.filter((s) => !best.includes(s))
   }
 }
+
+export type Cluster = ReturnType<typeof findClusters>[number]
+
+/** Clusters whose centre lies within `radiusKm` of a plot, nearest first, with the distance rounded to 0.1 km. */
+export function clustersNear(clusters: Cluster[], plot: LatLng, radiusKm: number = OUTBREAK.radiusKm) {
+  return clusters
+    .map((c) => ({ ...c, km: Math.round(distanceKm(plot, c) * 10) / 10 }))
+    .filter((c) => c.km <= radiusKm)
+    .sort((a, b) => a.km - b.km)
+}

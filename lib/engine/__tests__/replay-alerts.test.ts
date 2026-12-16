@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SCENARIOS } from '../../demo/scenarios'
-import { findClusters, type Sighting } from '../alerts'
+import { clustersNear, findClusters, type Sighting } from '../alerts'
 import { buildReplay } from '../replay'
 
 describe('replay', () => {
@@ -24,5 +24,20 @@ describe('outbreak alerts', () => {
     for (const odd of [{ at: new Date('2026-12-01') }, { lat: 24.2 }, { cause: 'abiotic' }, { cause: 'unknown' }]) {
       expect(findClusters([...four, sighting(odd)], now)).toEqual([])
     }
+  })
+})
+
+describe('clusters near a plot', () => {
+  const cluster = (lat: number, lng: number, cause = 'abiotic') => ({ cause, district: 'Dhaka', lat, lng, count: 6 })
+  const plot = { lat: 23.8, lng: 90.3 }
+  it('keeps clusters within the radius, nearest first, with a rounded distance', () => {
+    const near = clustersNear([cluster(23.83, 90.3), cluster(23.8, 90.31, 'biotic'), cluster(24.2, 90.3)], plot)
+    expect(near.map((c) => c.cause)).toEqual(['biotic', 'abiotic'])
+    expect(near[0].km).toBe(1)
+    expect(near[1].km).toBeCloseTo(3.3, 1)
+  })
+  it('returns nothing when no cluster is close', () => {
+    expect(clustersNear([cluster(24.2, 90.3)], plot)).toEqual([])
+    expect(clustersNear([], plot)).toEqual([])
   })
 })
