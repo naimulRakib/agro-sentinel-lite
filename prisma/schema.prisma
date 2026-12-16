@@ -13,7 +13,7 @@ model User {
   id           String   @id @default(cuid())
   email        String   @unique
   passwordHash String
-  role         String   @default("farmer") // farmer | dealer | admin
+  role         String   @default("farmer") // farmer | dealer | officer | admin
   name         String
   phone        String?
   district     String?
@@ -99,6 +99,11 @@ model Scan {
   remedyBn          String?
   consentShare      Boolean  @default(false)
   officerCause      String? // what an officer or lab found, as reported by the farmer
+  verifiedById      String? // set when a signed-in officer confirmed or corrected the cause
+  verifiedAt        DateTime?
+  tokensIn          Int? // measured by the photo model, summed over attempts
+  tokensOut         Int?
+  visionMs          Int?
   isDemoData        Boolean  @default(false)
   reports           Report[]
 

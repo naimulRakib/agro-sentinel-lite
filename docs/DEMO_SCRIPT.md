@@ -32,4 +32,4 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 - **Can it detect heavy metals?** No. A photo cannot show them. The app flags where testing is worth it, from water source and mapped industry, and tells the farmer what to test. If the farmer has a laboratory result for their irrigation water, they enter it on the plot page and the app compares it with FAO's limits (try arsenic 0.2 mg/L to show the effect).
 - **Are those factories real?** They are sites mapped in OpenStreetMap. The scripted demo cases use an illustrative kiln. We do not know which sites are operating or what they emit.
 - **Who pays?** Dealers, insurers and NGOs; farmers use it free. Give prices only if we asked buyers.
-- **What if it is wrong?** It never names a chemical, it sends the farmer to an officer, and it records the officer's finding.
+- **What if it is wrong?** It never names a chemical, it sends the farmer to an officer, and it records the officer's finding. Show it: sign in as `officer1@gmail.com` (Gazipur), open a shared scan, confirm it, then show `/evaluate` counting it and the measured cost per scan.

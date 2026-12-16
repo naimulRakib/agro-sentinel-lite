@@ -19,6 +19,8 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Your data: the Account page downloads everything we hold about you as JSON, and deletes the account, plots, scans and photos after a password check. `/api/health` reports whether the app and database answer
 - Plan for each plot: what to test (soil, grain, tubewell) and watch, from its water source, mapped industry and smoke exposure, each item citing the research it rests on
 - Disease-weather indicator for blast and sheath blight (a rule of thumb, not a forecast)
+- Officers sign in (`officer1@gmail.com`), see only shared scans from their own district without names, and confirm or correct the cause; the confirmations are counted separately on `/evaluate`
+- Every photo scan stores the model's token counts, so `/evaluate` shows what a scan really costs
 - Farmers can record what an officer found; `/evaluate` shows agreement and test accuracy
 - Installable as an app
 - Edit or delete plots; delete scans with their photos and reports
@@ -49,7 +51,7 @@ For a demo, `npm run demo` sets up the database, builds and starts the productio
 
 Screenshots of the running app (desktop and phone) are in `docs/screenshots/`.
 
-Demo logins: `farmer1@gmail.com` (farmer) and `dealer1@gmail.com` (area dashboard), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push. `scripts/e2e-browser.mjs` clicks through the real forms in a headless browser (18 flows; not in CI because it needs a browser download, see the file's header).
+Demo logins: `farmer1@gmail.com` (farmer) `dealer1@gmail.com` (area dashboard) and `officer1@gmail.com` (confirm scans, Gazipur), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push. `scripts/e2e-browser.mjs` clicks through the real forms in a headless browser (18 flows; not in CI because it needs a browser download, see the file's header).
 
 ## How a decision is made
 

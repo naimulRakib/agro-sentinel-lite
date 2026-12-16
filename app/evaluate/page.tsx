@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { db } from '@/lib/db'
+import { summariseCost } from '@/lib/engine/cost'
 import type { summarise } from '@/lib/engine/evaluate'
 
 export const metadata = { title: 'How accurate is it?' }
@@ -16,8 +17,11 @@ export default async function EvaluatePage() {
     .catch(() => null)
   const trained: { trainImages: number; fieldTest?: { n: number; correct: number; accuracy: number; answered: number; correctWhenAnswered: number } } | null =
     await readFile(path.join(process.cwd(), 'data', 'model-eval.json'), 'utf8').then((text) => JSON.parse(text)).catch(() => null)
-  const reported = await db.scan.findMany({ where: { officerCause: { not: null }, isDemoData: false }, select: { primaryCause: true, officerCause: true } })
+  const reported = await db.scan.findMany({ where: { officerCause: { not: null }, isDemoData: false }, select: { primaryCause: true, officerCause: true, verifiedAt: true } })
   const answered = reported.filter((s) => s.primaryCause !== 'unknown')
+  const confirmed = answered.filter((s) => s.verifiedAt)
+  const confirmedAgreed = confirmed.filter((s) => s.primaryCause === s.officerCause).length
+  const cost = summariseCost(await db.scan.findMany({ where: { isDemoData: false }, select: { tokensIn: true, tokensOut: true, visionMs: true } }))
   const agreed = answered.filter((s) => s.primaryCause === s.officerCause).length
 
   return (
@@ -50,7 +54,13 @@ export default async function EvaluatePage() {
       )}
       <section className="card grid gap-1">
         <h2 className="m-0 text-[1.1rem] font-semibold">From the field</h2>
-        <p className="m-0 text-[14px]">{reported.length ? `${reported.length} scans have an officer finding reported by the farmer. Of ${answered.length} where the app gave an answer, ${agreed} agree.` : 'No officer findings have been reported yet.'}</p>
+        <p className="m-0 text-[14px]">{reported.length ? `${reported.length} scans have an officer finding. Of ${answered.length} where the app gave an answer, ${agreed} agree. Findings entered by a signed-in officer: ${confirmed.length}, of which ${confirmedAgreed} agree with the app.` : 'No officer findings have been reported yet.'}</p>
+      </section>
+      <section className="card grid gap-1">
+        <h2 className="m-0 text-[1.1rem] font-semibold">What one scan costs us</h2>
+        {cost.measured === 0 ? <p className="m-0 text-[14px]">No real scan has been measured yet.</p> : (
+          <p className="m-0 text-[14px]">Measured on {cost.measured} real scans: about {cost.avgTokensIn} tokens in and {cost.avgTokensOut} out, {cost.avgSeconds !== null ? `${cost.avgSeconds.toFixed(1)} seconds, ` : ''}which is ${cost.avgUsd.toFixed(4)} (about BDT {cost.avgBdt.toFixed(2)}) at Google&apos;s list price. The dearest scan was ${cost.maxUsd.toFixed(4)}. {cost.unmeasured > 0 ? `${cost.unmeasured} scans were not measured.` : ''}</p>
+        )}
       </section>
       <p className="text-[13px] text-[var(--ink-3)]">Smoke and heavy-metal scoring have no labelled test data and are unmeasured.</p>
     </div>

@@ -141,7 +141,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Link href="/scan" className="btn-primary no-underline">New scan</Link>
           <Link href="/survey" className="btn-ghost no-underline">Weekly survey</Link>
           <Link href="/farm/setup" className="btn-ghost no-underline">Add plot</Link>
-          {session.role !== 'farmer' && <Link href="/dealer" className="btn-ghost no-underline">Area dashboard</Link>}
+          {session.role === 'officer' && <Link href="/officer" className="btn-ghost no-underline">Scans to confirm</Link>}
+          {(session.role === 'dealer' || session.role === 'admin') && <Link href="/dealer" className="btn-ghost no-underline">Area dashboard</Link>}
         </div>
       </header>
       <VoiceAsk farmId={farm?.id} />

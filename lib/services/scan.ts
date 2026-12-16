@@ -31,7 +31,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
   // Only real, decided scans from this plot count as history.
   const history = { farmId: farm.id, isDemoData: false, abstained: false }
 
-  const [vision, weather, sources, zone, survey, drift, abioticScans30d, metalScans90d, waterTest] = await Promise.all([
+  const [{ result: vision, usage }, weather, sources, zone, survey, drift, abioticScans30d, metalScans90d, waterTest] = await Promise.all([
     analyseWithGemini(image.bytes, image.mime, diseases),
     getWeather(farm.lat, farm.lng),
     db.factory.findMany(),
@@ -81,6 +81,9 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
         consentShare,
         imagePath,
         visionJson: vision ?? undefined,
+        tokensIn: usage?.tokensIn,
+        tokensOut: usage?.tokensOut,
+        visionMs: usage?.ms,
         bioticScore: verdict.detection_scores.biotic.percentage / 100,
         abioticScore: verdict.detection_scores.abiotic.percentage / 100,
         metalScore: verdict.detection_scores.heavy_metal.percentage / 100,

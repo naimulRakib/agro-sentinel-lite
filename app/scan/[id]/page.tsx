@@ -55,7 +55,9 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       )}
       <WhyPanel verdict={verdict} sources={sources} />
       {replay && <PlumeMap replay={replay} />}
-      <OutcomeForm scanId={scan.id} current={scan.officerCause} />
+      {scan.verifiedAt && scan.officerCause
+        ? <p className="card m-0 text-[14px]">An agriculture officer confirmed this on {scan.verifiedAt.toISOString().slice(0, 10)}: {scan.officerCause === 'biotic' ? 'crop disease' : scan.officerCause === 'abiotic' ? 'smoke or chemical damage' : 'heavy metal'}. · কৃষি কর্মকর্তা নিশ্চিত করেছেন</p>
+        : <OutcomeForm scanId={scan.id} current={scan.officerCause} />}
       <DeleteButton url={`/api/scans/${scan.id}`} label="Delete this scan" question="Delete this scan, its photo and its reports? · স্ক্যানটি মুছবেন?" />
       <div className="flex flex-wrap gap-3">
         <Link href="/scan" className="btn-primary no-underline">New scan</Link>

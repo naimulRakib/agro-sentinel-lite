@@ -33,7 +33,7 @@ async function main() {
       const bytes = await readFile(path.join(root, dir.name, file))
       const type = sniffImage(bytes)
       if (!type) continue
-      const vision = await analyseWithGemini(bytes, type.mime, DISEASES)
+      const { result: vision } = await analyseWithGemini(bytes, type.mime, DISEASES)
       await new Promise((r) => setTimeout(r, PAUSE_MS))
       // A failed call is an outage, not the model saying "not sure", so it is left out and counted.
       if (!vision) { failed++; continue }
