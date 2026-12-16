@@ -2,6 +2,9 @@ import { stake } from '@/lib/engine/stake'
 import Link from 'next/link'
 import ConditionTiles from '../components/ConditionTiles'
 import SprayLog from '../components/SprayLog'
+import AreaMap, { type MapPlot } from '../components/AreaMap'
+import { plumesNow } from '@/lib/engine/plumesNow'
+import type { Point } from '@/lib/engine/polygon'
 import VoiceAsk from '../components/VoiceAsk'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
@@ -94,7 +97,7 @@ async function AreaAlerts({ farm, lang }: { farm: { id: string; lat: number; lng
 
 type Farm = Awaited<ReturnType<typeof db.farm.findMany>>[number]
 
-async function PlotConditions({ farm, lang }: { farm: Farm; lang: Lang }) {
+async function PlotConditions({ farm, farms, lang }: { farm: Farm; farms: Farm[]; lang: Lang }) {
   const t = pick(lang)
   const now = new Date()
   const conditions = await plotConditions(farm, now)
@@ -114,6 +117,13 @@ async function PlotConditions({ farm, lang }: { farm: Farm; lang: Lang }) {
         plumesActive={exposure.sources.length}
         exposureLevel={exposure.level}
         sourcesMonitored={sources.filter((s) => distanceKm(s, farm) <= EXPOSURE.maxDistanceKm).length}
+      />
+      <AreaMap
+        lang={lang}
+        selected={farm.id}
+        plots={farms.map((f): MapPlot => ({ id: f.id, name: f.name, at: [f.lat, f.lng], boundary: f.boundary as Point[] | null }))}
+        sites={plumesNow(farm, sources.map((s) => ({ id: s.id, name: s.name, type: s.type, lat: s.lat, lng: s.lng, coneDeg: s.coneDeg, activeMonths: s.activeMonths })), current.fromDeg, now)}
+        windFromDeg={current.fromDeg}
       />
       <section id="spray" className="card grid scroll-mt-20 gap-2">
         <h2 className="m-0 text-[1.1rem] font-semibold">{t('Spray weather, next 48 hours · স্প্রে করার আবহাওয়া', 'আগামী ৪৮ ঘণ্টায় স্প্রে করার আবহাওয়া')}</h2>
@@ -186,7 +196,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <Link href={`/farm/${farm.id}`}>{t('Edit this plot · জমির তথ্য বদলান', 'জমির তথ্য বদলান')}</Link>
             <Link href={`/farm/${farm.id}/note`}>{t('Note for the officer · কর্মকর্তার জন্য নোট', 'কর্মকর্তার জন্য নোট')}</Link>
           </p>
-          <PlotConditions farm={farm} lang={lang} />
+          <PlotConditions farm={farm} farms={farms} lang={lang} />
           <PlotHistory farmId={farm.id} lang={lang} />
           <AreaAlerts farm={farm} lang={lang} />
           <StakeCard farm={farm} lang={lang} />

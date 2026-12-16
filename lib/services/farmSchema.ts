@@ -10,7 +10,14 @@ const checkbox = z.preprocess((v) => v === true || v === 'on', z.boolean())
 const choice = <const T extends readonly [string, ...string[]]>(values: T) => z.preprocess((v) => (v === '' || v == null ? null : v), z.enum(values).nullable()).default(null)
 const required = (min: number, max: number) => z.preprocess((v) => (v === '' ? undefined : v), z.coerce.number().min(min).max(max))
 
+/** The drawn corners, sent as JSON text in a hidden field. Blank means none drawn. */
+const boundary = z.preprocess(
+  (v) => { if (v === '' || v == null) return undefined; if (typeof v !== 'string') return v; try { return JSON.parse(v) } catch { return v } },
+  z.array(z.tuple([z.number().min(20.5).max(26.7), z.number().min(88).max(92.7)])).min(3).max(60).optional(),
+)
+
 export const farmSchema = z.object({
+  boundary,
   name: z.string().trim().min(2).max(60),
   district: z.enum(DISTRICTS),
   lat: required(20.5, 26.7), // Bangladesh

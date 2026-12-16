@@ -1,5 +1,7 @@
 'use client'
 import { useState } from 'react'
+import PlotPicker from './PlotPicker'
+import type { Point } from '@/lib/engine/polygon'
 import { districtBn } from '@/lib/engine/complaint'
 import { DISTRICTS, WATER } from '@/lib/services/farmSchema'
 import { FormError } from './AuthShell'
@@ -11,6 +13,15 @@ export default function FarmForm({ lang = 'en' }: { lang?: Lang }) {
   const t = pick(lang)
   const half = (label: string) => (lang === 'bn' ? label.split(' · ')[1] : label)
   const [position, setPosition] = useState({ lat: '', lng: '' })
+  const [boundary, setBoundary] = useState<Point[]>([])
+  const [area, setArea] = useState('')
+  const at: Point | null = Number(position.lat) && Number(position.lng) ? [Number(position.lat), Number(position.lng)] : null
+
+  function choose(point: Point, corners: Point[], decimals: number | null) {
+    setPosition({ lat: point[0].toFixed(5), lng: point[1].toFixed(5) })
+    setBoundary(corners)
+    if (decimals !== null) setArea(String(Math.max(1, Math.round(decimals * 10) / 10)))
+  }
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
 
@@ -43,6 +54,8 @@ export default function FarmForm({ lang = 'en' }: { lang?: Lang }) {
         <select className="form-input" name="district">{DISTRICTS.map((d) => <option key={d} value={d}>{t<string>(d, districtBn(d))}</option>)}</select>
       </label>
       <button type="button" onClick={locate} className="btn-secondary">{t('Use my location · আমার অবস্থান', 'আমার অবস্থান নিন')}</button>
+      <PlotPicker position={at} lang={lang} onPick={choose} />
+      <input type="hidden" name="boundary" value={boundary.length >= 3 ? JSON.stringify(boundary) : ''} />
       <div className="grid grid-cols-2 gap-3">
         {(['lat', 'lng'] as const).map((k) => (
           <label key={k} className={label}>{k === 'lat' ? t('Latitude', 'অক্ষাংশ') : t('Longitude', 'দ্রাঘিমাংশ')}
@@ -50,7 +63,7 @@ export default function FarmForm({ lang = 'en' }: { lang?: Lang }) {
           </label>
         ))}
       </div>
-      <label className={label}>{t('Area in decimals · শতাংশ', 'জমির পরিমাণ (শতাংশ)')} <input className="form-input" name="areaDecimal" type="number" min={1} step="any" required /></label>
+      <label className={label}>{t('Area in decimals · শতাংশ', 'জমির পরিমাণ (শতাংশ)')} <input className="form-input" name="areaDecimal" type="number" min={1} step="any" required value={area} onChange={(e) => setArea(e.target.value)} /></label>
       <label className={label}>{t('Irrigation water · সেচের পানি', 'সেচের পানি')}
         <select className="form-input" name="irrigationSource">{WATER.map((w) => <option key={w} value={w}>{half(WATER_LABEL[w])}</option>)}</select>
       </label>

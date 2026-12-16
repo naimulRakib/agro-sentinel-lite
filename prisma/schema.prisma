@@ -35,6 +35,7 @@ model Farm {
   canalContaminated    Boolean      @default(false)
   soilPh               Float?
   neighbourSameProblem Boolean      @default(false)
+  boundary             Json? // [lat, lng][] drawn by the farmer
   // Typed by the farmer; used only to show money at stake.
   pricePerMaund        Float?
   expectedMaund        Float?

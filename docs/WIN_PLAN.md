@@ -38,6 +38,22 @@ Done and pushed, CI green: **D** blind labelling, **I** 95% ranges, **A** partne
 
 Done: **L** Bangla on sign-in, survey, plot, water test and account screens; **M** browser flows for the letter and the language switch (20 in all); **N** demo script, two screenshots and one deck slide (13 slides). No further features are planned: the rest is team items and fixes from rehearsal.
 
+## Round 4: remaining REBUILD-SPEC features (added Dec 16)
+
+Each item ships only when types, tests, build, smoke and browser flows pass. `main` stays demo-ready.
+
+| Item | What | Done when |
+|---|---|---|
+| P | Place a plot by tapping a map; draw its boundary to measure area | Area from polygon unit-tested; form still works without the map |
+| Q | Dashboard map: plots, mapped sources within 15 km, cones for the current wind, satellite view | Loads at 390 px; legend; no new console errors |
+| R | Slow / offline / server-error messages with retry; "appeared suddenly?" and "spreading?" in the second opinion | Unit tests for the two new channels |
+| S | Opt-in neighbour spray warning; water pollution reports and nearby alerts | No names or coordinates shown to other farmers |
+| T | Field reports with GPS and photo, supervisor approval, CSV | Only approved reports reach farmers; role checks in smoke |
+| U | Plot risk score 0–100 with its breakdown, labelled an indicator | Unit tests for every part |
+| V | MCP endpoint with read-only tools for the signed-in key | Refuses without a key; smoke checks |
+
+Not taking: Supabase/PostGIS and pgvector (a rewrite with no visible gain), satellite water (no data source), SoilGrids (too slow), the 45-question survey (too long).
+
 ## Build order
 
 | Day | Item | Score it lifts | Done when |
