@@ -10,7 +10,7 @@ import { ABIOTIC, EXPOSURE, SPRAY } from '../engine/thresholds'
 import { analyseWithGemini } from '../vision/gemini'
 import { getWeather } from '../weather/openMeteo'
 import { latestWaterTest } from './conditions'
-import { saveImage } from './images'
+import { deleteImage, saveImage } from './images'
 import type { StoredTrace } from './trace'
 import { isoWeek } from './week'
 
@@ -72,33 +72,39 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     waterTest,
   })
 
-  return db.scan.create({
-    data: {
-      userId,
-      farmId: farm.id,
-      consentShare,
-      imagePath: await saveImage(image.bytes, image.ext),
-      visionJson: vision ?? undefined,
-      bioticScore: verdict.detection_scores.biotic.percentage / 100,
-      abioticScore: verdict.detection_scores.abiotic.percentage / 100,
-      metalScore: verdict.detection_scores.heavy_metal.percentage / 100,
-      primaryCause: verdict.primary_cause,
-      secondaryCause: verdict.secondary_cause,
-      confidence: verdict.confidence,
-      abstained: verdict.primary_cause === 'unknown',
-      spraySuppressed: verdict.spray_suppressed,
-      overrides: verdict.trace.overrides,
-      // Stored with its inputs' provenance so the result page can say what was and was not available.
-      trace: JSON.parse(JSON.stringify({
-        verdict,
-        sources: exposure.sources.slice(0, 3),
-        weatherAt: weather.fetchedAt,
-        surveyed: Boolean(survey),
-        photoAnalysed: vision !== null,
-        replay: weather.fetchedAt ? buildReplay(farm, plumeSources, weather.hours, now) : undefined,
-      } satisfies Omit<StoredTrace, 'weatherAt'> & { weatherAt: Date | null })),
-      verdictBn: verdict.final_diagnosis,
-      remedyBn: verdict.remedy_bn,
-    },
-  })
+  const imagePath = await saveImage(image.bytes, image.ext)
+  try {
+    return await db.scan.create({
+      data: {
+        userId,
+        farmId: farm.id,
+        consentShare,
+        imagePath,
+        visionJson: vision ?? undefined,
+        bioticScore: verdict.detection_scores.biotic.percentage / 100,
+        abioticScore: verdict.detection_scores.abiotic.percentage / 100,
+        metalScore: verdict.detection_scores.heavy_metal.percentage / 100,
+        primaryCause: verdict.primary_cause,
+        secondaryCause: verdict.secondary_cause,
+        confidence: verdict.confidence,
+        abstained: verdict.primary_cause === 'unknown',
+        spraySuppressed: verdict.spray_suppressed,
+        overrides: verdict.trace.overrides,
+        // Stored with its inputs' provenance so the result page can say what was and was not available.
+        trace: JSON.parse(JSON.stringify({
+          verdict,
+          sources: exposure.sources.slice(0, 3),
+          weatherAt: weather.fetchedAt,
+          surveyed: Boolean(survey),
+          photoAnalysed: vision !== null,
+          replay: weather.fetchedAt ? buildReplay(farm, plumeSources, weather.hours, now) : undefined,
+        } satisfies Omit<StoredTrace, 'weatherAt'> & { weatherAt: Date | null })),
+        verdictBn: verdict.final_diagnosis,
+        remedyBn: verdict.remedy_bn,
+      },
+    })
+  } catch (error) {
+    await deleteImage(imagePath) // no record points at this photo, so do not keep it
+    throw error
+  }
 }
