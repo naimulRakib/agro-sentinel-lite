@@ -10,7 +10,7 @@ const CAUSE: Record<string, string> = { biotic: 'Crop disease', abiotic: 'Smoke 
 export default async function DealerPage() {
   const session = await requireSession()
   if (session.role !== 'dealer' && session.role !== 'admin') redirect('/dashboard')
-  const { points, alerts, totals } = await dealerOverview()
+  const { points, alerts, totals, districts } = await dealerOverview()
 
   return (
     <div className="container-x grid gap-6 py-8">
@@ -26,6 +26,29 @@ export default async function DealerPage() {
       </div>
       <ClusterMap points={points} />
       <p className="m-0 flex flex-wrap gap-2"><span className="cause cause-biotic">Crop disease</span><span className="cause cause-chem">Smoke or chemical</span><span className="cause cause-metal">Heavy metal</span></p>
+      <section className="grid gap-2">
+        <h2 className="m-0 text-[1.1rem] font-semibold">By district</h2>
+        {districts.length === 0 ? <p className="m-0 text-[14px]">No shared scans yet.</p> : (
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-[14px]">
+              <thead>
+                <tr className="text-left text-[13px] text-[var(--ink-3)]">
+                  {['District', 'Scans', 'Disease', 'Smoke or chemical', 'Metal', 'Not sure', 'Spray advised against', 'This week / last week', 'Most common'].map((h) => <th key={h} className="border-b border-[var(--line)] px-2 py-1.5 font-medium">{h}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {districts.map((d) => (
+                  <tr key={d.district} className="tabular-nums">
+                    <td className="border-b border-[var(--line)] px-2 py-1.5 font-medium">{d.district}</td>
+                    {[d.scans, d.byCause.biotic, d.byCause.abiotic, d.byCause.heavy_metal, d.byCause.unknown, d.sprayBlocked, `${d.thisWeek} / ${d.lastWeek}`].map((v, i) => <td key={i} className="border-b border-[var(--line)] px-2 py-1.5">{v}</td>)}
+                    <td className="border-b border-[var(--line)] px-2 py-1.5">{d.leading ? CAUSE[d.leading] : 'No clear lead'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
       <section className="grid gap-2">
         <h2 className="m-0 text-[1.1rem] font-semibold">Clusters this week (5 or more matching scans within 5 km)</h2>
         {alerts.length === 0 && <p className="m-0 text-[14px]">None.</p>}

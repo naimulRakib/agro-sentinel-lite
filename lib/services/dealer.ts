@@ -1,6 +1,7 @@
 import 'server-only'
 import { db } from '../db'
 import { findClusters } from '../engine/alerts'
+import { districtSummary } from '../engine/districts'
 
 /** ~1 km grid, so a dealer never sees exactly whose field it is. */
 const blur = (n: number) => Math.round(n * 100) / 100
@@ -19,6 +20,7 @@ export async function dealerOverview(now = new Date()) {
   return {
     points,
     alerts: findClusters(points, now),
+    districts: districtSummary(points, now),
     totals: {
       scans: points.length,
       demo: points.filter((p) => p.demo).length,

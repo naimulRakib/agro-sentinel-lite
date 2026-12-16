@@ -24,7 +24,8 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Edit or delete plots; delete scans with their photos and reports
 - Comparison with the previous scan of a plot
 - Photos taken without a connection are kept and sent from the scan page later (the page must already be open)
-- Area dashboard for dealers: map, clusters and CSV, from shared results without names (includes labelled synthetic data)
+- Area dashboard for dealers: map, clusters, a per-district table (causes, sprays advised against, this week against last) and CSV, from shared results without names (includes labelled synthetic data)
+- `/try`: a seven-step tour for judges, each step saying what should happen
 - `/demo`: three scripted scenarios through the real engine; only the map background needs a network
 
 Disease recognition has been measured and is **not reliable**: **6 of 70** field photos of five diseases (see `/evaluate`), and 20 of 39 close-ups of two diseases. To rerun on your own labelled photos:

@@ -9,6 +9,7 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 - Open the app at the laptop's Wi-Fi address, not `localhost`, so the phone can follow the QR code.
 - Browsers block the microphone on a plain `http` Wi-Fi address. Type the question there, or, for voice, use a third window on `http://localhost:3000` and try it before going on stage.
 - Two browser windows logged in: farmer and dealer. One earlier scan already open as a backup.
+- Judges who want to try it themselves: point them to `/try`.
 - No internet: use `/demo`. It needs none except the map background.
 
 ## Demo (8 min)

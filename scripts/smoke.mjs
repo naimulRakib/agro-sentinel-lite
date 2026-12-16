@@ -95,6 +95,7 @@ try {
   await check('officer finding', 200, `/api/scans/${id}/outcome`, { user: farmer, json: { cause: 'abiotic' } })
   await check('farmer cannot export area data', 403, '/api/dealer/export', { user: farmer })
   await check('dealer export', 200, '/api/dealer/export', { user: dealer })
+  assert.ok((await (await check('dealer dashboard', 200, '/dealer', { user: dealer })).response.text()).includes('By district'))
   await check("delete someone else's scan", 404, `/api/scans/${id}`, { user: other, method: 'DELETE' })
   await check('delete own scan', 200, `/api/scans/${id}`, { user: farmer, method: 'DELETE' })
   await check('deleted photo is gone', 404, `/api/scans/${id}/image`, { user: farmer })
@@ -113,7 +114,7 @@ try {
   await check('old cookie of a deleted account', 401, '/api/account/export', { user: gone })
   await check('deleted account cannot sign in', 401, '/api/auth/login', { json: { email: 'gone@example.com', password } })
   passed += 2
-  for (const path of ['/', '/demo', '/evaluate', '/manifest.webmanifest']) await check(`public ${path}`, 200, path)
+  for (const path of ['/', '/demo', '/try', '/evaluate', '/manifest.webmanifest']) await check(`public ${path}`, 200, path)
   console.log(`smoke: ${passed} checks passed`)
 } finally {
   server.kill()

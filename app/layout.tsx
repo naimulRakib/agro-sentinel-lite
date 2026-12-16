@@ -37,6 +37,7 @@ const NAV = [
   { href: '/#how', label: 'How it works' },
   { href: '/#features', label: 'What you can do' },
   { href: '/#status', label: 'Project status' },
+  { href: '/try', label: 'Try it' },
   { href: '/demo', label: 'Sample scenarios' },
   { href: '/evaluate', label: 'Accuracy' },
 ]
