@@ -25,12 +25,9 @@ Rule: commits carry their real date. Work planned for a later day may be done ea
 | 9 | Real district arsenic categories | Claude | BGS survey CSV downloaded by the team |
 | 10 | Rehearse the 8-minute demo three times (`DEMO_SCRIPT.md`) | Team | Items 1–2 |
 
-## Slots for new work (Dec 17, 18, 19)
-Add new items here when they are planned. Keep Dec 20 for fixes and rehearsal only, and Dec 21 morning for polish.
+## Slots for new work (Dec 16–19)
+The build order is in [WIN_PLAN.md](WIN_PLAN.md): Dec 16 blind officer labelling, eval intervals, partner feeds; Dec 17 Gaussian plume and evidence second opinion; Dec 18 survey v2, crop at stake, `/research`; Dec 19 literature layer if sources check out, deck and demo refresh, full regression.
 
-- Dec 17: **free.** All code work planned for Dec 17 was done on Dec 16. Use it for the team items above (phone test, organiser question, interviews, teammates' commits).
-- Dec 18: **free.** Same: the Dec 18 code work was done on Dec 16. Fixes found by the phone test go here.
-- Dec 19: _(open)_
 - Dec 20: fixes from rehearsal, final README check, no new features
 - Dec 21: polish until 12:30, freeze at 14:00
 
