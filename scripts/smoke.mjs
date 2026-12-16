@@ -149,7 +149,7 @@ try {
   await check('field report outside Bangladesh', 400, '/api/field-reports', { user: worker, ...observation({ lat: '51' }) })
   const { id: reportId } = await (await check('field report', 201, '/api/field-reports', { user: worker, ...observation() })).response.json()
   await check('the same report sent again is not doubled', 200, '/api/field-reports', { user: worker, ...observation() })
-  const reaches = async () => (await (await check('dashboard near the report', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Approved field report')
+  const reaches = async () => (await (await check('dashboard near the report', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Approved field report within')
   assert.ok(!(await reaches()), 'an unapproved report does not reach farmers')
   await check('a worker cannot approve', 403, `/api/field-reports/${reportId}`, { user: worker, method: 'PATCH', json: { status: 'verified' } })
   await check('a worker cannot download the CSV', 403, '/api/field-reports', { user: worker })
@@ -161,6 +161,7 @@ try {
   const reportCsv = await (await check('officer downloads the CSV', 200, '/api/field-reports', { user: officerLogin })).response.text()
   assert.ok(reportCsv.includes("'=SECRET note"), 'CSV formula is neutralised')
   await check('field page', 200, '/field', { user: worker })
+  assert.ok((await (await check('plot risk on the dashboard', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Risk indicator for this plot'))
 
   await check('signed-out assistant', 401, '/api/agent', { json: { farmId: farm.id, question: 'weather?' } })
   await check("assistant on someone else's plot", 404, '/api/agent', { user: other, json: { farmId: farm.id, question: 'weather?' } })

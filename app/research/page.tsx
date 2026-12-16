@@ -2,7 +2,7 @@ import Link from 'next/link'
 import literature from '@/data/literature/heavy_metals_bd.json'
 import { PLUME } from '@/lib/engine/plume'
 import { LRS, PRIORS, UNCERTAIN } from '@/lib/engine/secondOpinion'
-import { ABIOTIC, BIOTIC, FUSE, METAL, SPRAY } from '@/lib/engine/thresholds'
+import { ABIOTIC, BIOTIC, FUSE, METAL, PLOT_RISK, SPRAY } from '@/lib/engine/thresholds'
 
 export const metadata = { title: 'How it decides' }
 
@@ -18,6 +18,7 @@ const STEPS = [
   { title: '6. Second opinion', file: 'lib/engine/secondOpinion.ts', text: `Likelihood ratios shown beside the verdict, never changing it. "Uncertain" when the lead is under ${UNCERTAIN.minLead} or the top is not over ${UNCERTAIN.minTop}.` },
   { title: '7. Spray window', file: 'lib/engine/spraySafe.ts', text: `Wind under ${SPRAY.maxWindKmh} km/h, rain under ${SPRAY.maxRain24hMm} mm in 24 h, ${SPRAY.reentryHours} h since the last spray. Our own numbers, not a standard.` },
   { title: '8. Checking', file: 'lib/services/officer.ts', text: 'An agriculture officer labels shared scans without seeing the app’s answer first. The accuracy page counts the agreement.' },
+  { title: '9. Plot risk indicator', file: 'lib/engine/plotRisk.ts', text: `A 0–100 sum of smoke, water, nearby sources, soil, disease weather and approved field reports. Missing evidence is shown as not known. The app’s own verdicts are never counted.` },
 ] as const
 
 const Table = ({ caption, rows }: { caption: string; rows: [string, string | number][] }) => (
@@ -67,7 +68,8 @@ export default function ResearchPage() {
           ['Earlier scans, each (max ' + METAL.historyMax + ')', METAL.historyPerScan], ['Tannery or dyeing within ' + METAL.sourceRadiusKm + ' km', METAL.tanneryOrDyeing], ['Acidic soil', METAL.lowPh],
         ]} />
         <Table caption="Disease" rows={[['Photo model, at most ×', BIOTIC.visionWeight], ['Humid, wet week', BIOTIC.strongWeather.bonus], ['Milder week', BIOTIC.mildWeather.bonus], ['Cap when smoke could mimic it', BIOTIC.mimicCap]]} />
-        <Table caption="Second opinion priors (disease / chemical / metal)" rows={[['Priors', PRIORS.join(' / ')], ['Spores visible', LRS.signs.yes.join(' / ')], ['Sharp bleached edge', LRS.margin.sharp_bleached.join(' / ')], ['Full smoke exposure', LRS.plume.join(' / ')]]} />
+        <Table caption="Second opinion priors (disease / chemical / metal)" rows={[['Priors', PRIORS.join(' / ')], ['Spores visible', LRS.signs.yes.join(' / ')], ['Sharp bleached edge', LRS.margin.sharp_bleached.join(' / ')], ['Full smoke exposure', LRS.plume.join(' / ')], ['Appeared suddenly', LRS.sudden.yes.join(' / ')], ['Still spreading', LRS.spreading.yes.join(' / ')]]} />
+        <Table caption="Plot risk indicator (most points of 100)" rows={[['Smoke exposure', PLOT_RISK.weights.smoke], ['Water', PLOT_RISK.weights.water], ['Kilns and industry', PLOT_RISK.weights.sources], ['Soil', PLOT_RISK.weights.soil], ['Disease weather', PLOT_RISK.weights.weather], ['Field reports', PLOT_RISK.weights.reports]]} />
       </section>
       <section className="card overflow-x-auto" tabIndex={0} aria-label="Measured and not measured">
         <table className="w-full border-collapse text-[13px]">

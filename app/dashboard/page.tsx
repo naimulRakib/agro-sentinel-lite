@@ -6,6 +6,8 @@ import AreaMap, { type MapPlot } from '../components/AreaMap'
 import WaterReportForm from '../components/WaterReportForm'
 import { signalsNearPlot } from '@/lib/services/neighbours'
 import { canReport, CATEGORY_NAME, SEVERITY_NAME, type Category } from '@/lib/services/fieldSchema'
+import PlotRiskCard from '../components/PlotRiskCard'
+import { plotRisk } from '@/lib/engine/plotRisk'
 import { plumesNow } from '@/lib/engine/plumesNow'
 import type { Point } from '@/lib/engine/polygon'
 import VoiceAsk from '../components/VoiceAsk'
@@ -119,7 +121,20 @@ async function PlotConditions({ farm, farms, lang }: { farm: Farm; farms: Farm[]
   const now = new Date()
   const conditions = await plotConditions(farm, now)
   const { weather, sources, exposure, current, window, risk } = conditions
-  const plan = plotPlan(await plotFacts(farm, conditions))
+  const [facts, signals] = await Promise.all([plotFacts(farm, conditions), signalsNearPlot(farm.userId, farm)])
+  const plan = plotPlan(facts)
+  const distances = Object.values(facts.nearestKm)
+  const indicator = plotRisk({
+    exposure: facts.exposureLevel,
+    nearestSourceKm: distances.length ? Math.min(...distances) : null,
+    waterTest: facts.waterTest ?? null,
+    canalContaminated: farm.canalContaminated,
+    waterReported: signals.water,
+    arsenicRisk: facts.arsenicRisk,
+    soilPh: farm.soilPh,
+    diseaseDays: weather.hours.length ? Math.max(...risk.map((r) => r.past)) : null,
+    worstReport: signals.field[0]?.severity ?? 0,
+  })
   if (!current) return <p className="card">{t('Weather is unavailable right now. · আবহাওয়ার তথ্য পাওয়া যাচ্ছে না', 'আবহাওয়ার তথ্য এখন পাওয়া যাচ্ছে না।')}</p>
   const today = dhakaDay(now)
   const next = window.find((h) => h.safe)
@@ -135,6 +150,7 @@ async function PlotConditions({ farm, farms, lang }: { farm: Farm; farms: Farm[]
         exposureLevel={exposure.level}
         sourcesMonitored={sources.filter((s) => distanceKm(s, farm) <= EXPOSURE.maxDistanceKm).length}
       />
+      <PlotRiskCard risk={indicator} lang={lang} />
       <AreaMap
         lang={lang}
         selected={farm.id}

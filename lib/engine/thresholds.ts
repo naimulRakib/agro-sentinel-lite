@@ -125,3 +125,16 @@ export const DISEASE_WEATHER = {
 
 /** How far and how long a shared water report is shown to other farmers. Channels carry water a few km. */
 export const NEIGHBOURS = { waterKm: 3, waterDays: 7, fieldKm: 5, fieldDays: 14, fieldShown: 3 } as const
+
+/**
+ * Plot risk indicator: the most each factor can add, out of 100. Hand-set, not fitted to losses, so the
+ * number ranks what to look at first; it is not a probability of damage.
+ */
+export const PLOT_RISK = {
+  weights: { smoke: 30, water: 20, sources: 15, soil: 15, weather: 10, reports: 10 },
+  sourceFullKm: 1,
+  sourceZeroKm: 10,
+  lowPh: 5.5,
+  moderateAt: 25,
+  highAt: 50,
+} as const
