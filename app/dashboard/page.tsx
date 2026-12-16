@@ -13,12 +13,18 @@ import { distanceKm } from '@/lib/engine/geo'
 import { dhakaDay } from '@/lib/engine/time'
 import { summariseHistory } from '@/lib/engine/history'
 import { alertsNearPlot } from '@/lib/services/dealer'
+import { engineText } from '@/lib/i18n/engine'
+import { getLang } from '@/lib/i18n/server'
+import { dateLocale, num, pick, type Lang } from '@/lib/i18n/text'
 
 export const metadata = { title: 'Dashboard' }
 
+const CAUSE_BN: Record<string, string> = { biotic: 'ফসলের রোগ', abiotic: 'ধোঁয়া বা রাসায়নিক', heavy_metal: 'ভারী ধাতু', unknown: 'নিশ্চিত নই' }
+const RISK_BN = { blast: 'ব্লাস্ট', sheath_blight: 'খোলপোড়া' }
+const causeName = (lang: Lang, c: string) => (lang === 'bn' ? CAUSE_BN[c] : CAUSE[c]) ?? c
 const RISK_NAME = { blast: 'Blast (ব্লাস্ট)', sheath_blight: 'Sheath blight (খোলপোড়া)' }
 const CAUSE: Record<string, string> = { biotic: 'Crop disease', abiotic: 'Smoke or chemical', heavy_metal: 'Heavy metal', unknown: 'Not sure' }
-const when = (iso: string | Date) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', hour: '2-digit', minute: '2-digit' })
+const when = (iso: string | Date, lang: Lang) => new Date(iso).toLocaleString(dateLocale(lang), { timeZone: 'Asia/Dhaka', weekday: 'short', hour: '2-digit', minute: '2-digit' })
 
 const TREND = {
   rising: 'Smoke, chemical or metal signs are getting stronger in the latest scans. · সাম্প্রতিক স্ক্যানে ধোঁয়া/রাসায়নিক/ধাতুর লক্ষণ বাড়ছে',
@@ -27,16 +33,17 @@ const TREND = {
   unknown: 'Four or more scans are needed to show a trend. · প্রবণতা দেখাতে অন্তত চারটি স্ক্যান লাগে',
 } as const
 
-async function PlotHistory({ farmId }: { farmId: string }) {
+async function PlotHistory({ farmId, lang }: { farmId: string; lang: Lang }) {
+  const t = pick(lang)
   const scans = await db.scan.findMany({ where: { farmId }, select: { createdAt: true, primaryCause: true, abioticScore: true, metalScore: true, abstained: true } })
   if (scans.length === 0) return null
   const h = summariseHistory(scans, new Date())
   return (
     <section className="card grid gap-1">
-      <h2 className="m-0 text-[1.1rem] font-semibold">Scan history for this plot · এই জমির স্ক্যানের ইতিহাস</h2>
-      <p className="m-0 text-[14px]">{h.total} scan{h.total === 1 ? '' : 's'}: {Object.entries(h.byCause).map(([c, n]) => `${CAUSE[c] ?? c} ${n}`).join(', ')}.</p>
-      <p className="m-0 text-[14px]">{TREND[h.trend]}</p>
-      {h.repeatedPattern && <p className="m-0 text-[14px] font-medium">Smoke or metal signs showed up three or more times in 30 days. Tell your agriculture officer and keep the PDF reports. · ৩০ দিনে তিনবার বা বেশি; কৃষি কর্মকর্তাকে জানান</p>}
+      <h2 className="m-0 text-[1.1rem] font-semibold">{t('Scan history for this plot · এই জমির স্ক্যানের ইতিহাস', 'এই জমির স্ক্যানের ইতিহাস')}</h2>
+      <p className="m-0 text-[14px]">{t(`${h.total} scan${h.total === 1 ? '' : 's'}`, `${num(lang, h.total)}টি স্ক্যান`)}: {Object.entries(h.byCause).map(([c, n]) => `${causeName(lang, c)} ${num(lang, n)}`).join(', ')}{t('.', '।')}</p>
+      <p className="m-0 text-[14px]">{lang === 'bn' ? TREND[h.trend].split(' · ')[1] : TREND[h.trend]}</p>
+      {h.repeatedPattern && <p className="m-0 text-[14px] font-medium">{t('Smoke or metal signs showed up three or more times in 30 days. Tell your agriculture officer and keep the PDF reports. · ৩০ দিনে তিনবার বা বেশি; কৃষি কর্মকর্তাকে জানান', '৩০ দিনে তিনবার বা বেশি ধোঁয়া বা ধাতুর লক্ষণ দেখা গেছে। কৃষি কর্মকর্তাকে জানান এবং PDF প্রতিবেদনগুলো রাখুন।')}</p>}
     </section>
   )
 }
@@ -49,54 +56,58 @@ const AREA_ADVICE: Record<string, { en: string; bn: string }> = {
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000)
 
-async function StakeCard({ farm }: { farm: { id: string; pricePerMaund: number | null; expectedMaund: number | null; sprayCostBdt: number | null } }) {
+async function StakeCard({ farm, lang }: { lang: Lang } & { farm: { id: string; pricePerMaund: number | null; expectedMaund: number | null; sprayCostBdt: number | null } }) {
   const blockedScans = await db.scan.count({ where: { farmId: farm.id, spraySuppressed: true, isDemoData: false, createdAt: { gte: daysAgo(90) } } })
   const s = stake({ ...farm, blockedScans })
-  const taka = (n: number) => `BDT ${n.toLocaleString('en-IN')}`
+  const t = pick(lang)
+  const taka = (n: number) => (lang === 'bn' ? `${n.toLocaleString('bn-BD')} টাকা` : `BDT ${n.toLocaleString('en-IN')}`)
   return (
     <section className="card grid gap-1">
-      <h2 className="m-0 text-[1.1rem] font-semibold">Money at stake · টাকার হিসাব</h2>
+      <h2 className="m-0 text-[1.1rem] font-semibold">{t('Money at stake · টাকার হিসাব', 'টাকার হিসাব')}</h2>
       {s.cropValue === null
-        ? <p className="m-0 text-[14px]">Add your price and expected yield under &ldquo;Edit this plot&rdquo; to see what this crop is worth. · দাম ও ফলন যোগ করুন</p>
-        : <p className="m-0 text-[14px]">This crop is worth about <strong>{taka(s.cropValue)}</strong>, from your price and yield.</p>}
-      {s.sprayNotBought !== null && <p className="m-0 text-[14px]">The app advised against spraying {s.blockedScans} time{s.blockedScans === 1 ? '' : 's'} in 90 days: up to <strong>{taka(s.sprayNotBought)}</strong> of spray not bought, if you would have sprayed each time.</p>}
+        ? <p className="m-0 text-[14px]">{t('Add your price and expected yield under “Edit this plot” to see what this crop is worth. · দাম ও ফলন যোগ করুন', 'ফসলের দাম জানতে “জমির তথ্য বদলান”-এ দাম ও ফলন যোগ করুন।')}</p>
+        : <p className="m-0 text-[14px]">{t('This crop is worth about', 'আপনার দেওয়া দাম ও ফলনে এই ফসলের মূল্য প্রায়')} <strong>{taka(s.cropValue)}</strong>{t(', from your price and yield.', '।')}</p>}
+      {s.sprayNotBought !== null && <p className="m-0 text-[14px]">{t(`The app advised against spraying ${s.blockedScans} time${s.blockedScans === 1 ? '' : 's'} in 90 days: up to`, `৯০ দিনে অ্যাপ ${num(lang, s.blockedScans)} বার স্প্রে না করতে বলেছে: প্রতিবার স্প্রে করলে সর্বোচ্চ`)} <strong>{taka(s.sprayNotBought)}</strong> {t('of spray not bought, if you would have sprayed each time.', 'এর ওষুধ কিনতে হয়নি।')}</p>}
     </section>
   )
 }
 
-async function AreaAlerts({ farm }: { farm: { id: string; lat: number; lng: number } }) {
+async function AreaAlerts({ farm, lang }: { farm: { id: string; lat: number; lng: number }; lang: Lang }) {
+  const t = pick(lang)
   const { clusters, includesDemo } = await alertsNearPlot(farm)
   return (
     <section className="card grid gap-1.5">
-      <h2 className="m-0 text-[1.1rem] font-semibold">Nearby this week · আশপাশে এই সপ্তাহে</h2>
+      <h2 className="m-0 text-[1.1rem] font-semibold">{t('Nearby this week · আশপাশে এই সপ্তাহে', 'আশপাশে এই সপ্তাহে')}</h2>
       {clusters.length === 0
-        ? <p className="m-0 text-[14px]">No cluster of matching reports within 5 km. · ৫ কিমির মধ্যে একই ধরনের অনেক রিপোর্ট নেই</p>
+        ? <p className="m-0 text-[14px]">{t('No cluster of matching reports within 5 km. · ৫ কিমির মধ্যে একই ধরনের অনেক রিপোর্ট নেই', '৫ কিমির মধ্যে একই ধরনের অনেক রিপোর্ট নেই।')}</p>
         : clusters.map((c) => (
           <div key={`${c.cause}${c.lat}${c.lng}`} className="grid gap-0.5 text-[14px]">
-            <p className="m-0 font-medium">{c.count} scans pointing to {CAUSE[c.cause]?.toLowerCase() ?? c.cause}, about {c.km} km away</p>
+            <p className="m-0 font-medium">{t(`${c.count} scans pointing to ${CAUSE[c.cause]?.toLowerCase() ?? c.cause}, about ${c.km} km away`, `প্রায় ${num(lang, c.km, c.km % 1 ? 1 : 0)} কিমি দূরে ${num(lang, c.count)}টি স্ক্যানে ${causeName(lang, c.cause)}`)}</p>
             {AREA_ADVICE[c.cause] && <p className="m-0">{AREA_ADVICE[c.cause].bn}</p>}
-            {AREA_ADVICE[c.cause] && <p className="m-0 text-[13px] text-[var(--ink-3)]">{AREA_ADVICE[c.cause].en}</p>}
+            {lang === 'en' && AREA_ADVICE[c.cause] && <p className="m-0 text-[13px] text-[var(--ink-3)]">{AREA_ADVICE[c.cause].en}</p>}
           </div>
         ))}
-      <p className="m-0 text-[12px] text-[var(--ink-3)]">From other farms&apos; shared scans, without names. A cluster is 5 or more matching scans within 5 km in 7 days.{includesDemo ? ' Includes labelled demo data.' : ''}</p>
+      <p className="m-0 text-[12px] text-[var(--ink-3)]">{t("From other farms' shared scans, without names. A cluster is 5 or more matching scans within 5 km in 7 days.", 'অন্য জমির ভাগ করা স্ক্যান থেকে, নাম ছাড়া। ৭ দিনে ৫ কিমির মধ্যে ৫টি বা বেশি মিল থাকলে গুচ্ছ ধরা হয়।')}{includesDemo ? t(' Includes labelled demo data.', ' এর মধ্যে ডেমো তথ্যও আছে।') : ''}</p>
     </section>
   )
 }
 
 type Farm = Awaited<ReturnType<typeof db.farm.findMany>>[number]
 
-async function PlotConditions({ farm }: { farm: Farm }) {
+async function PlotConditions({ farm, lang }: { farm: Farm; lang: Lang }) {
+  const t = pick(lang)
   const now = new Date()
   const conditions = await plotConditions(farm, now)
   const { weather, sources, exposure, current, window, risk } = conditions
   const plan = plotPlan(await plotFacts(farm, conditions))
-  if (!current) return <p className="card">Weather is unavailable right now. · আবহাওয়ার তথ্য পাওয়া যাচ্ছে না</p>
+  if (!current) return <p className="card">{t('Weather is unavailable right now. · আবহাওয়ার তথ্য পাওয়া যাচ্ছে না', 'আবহাওয়ার তথ্য এখন পাওয়া যাচ্ছে না।')}</p>
   const today = dhakaDay(now)
   const next = window.find((h) => h.safe)
 
   return (
     <>
       <ConditionTiles
+        lang={lang}
         temperature={Math.round(current.temperatureC)} humidity={Math.round(current.humidity)} precipitationMm={current.precipitationMm}
         windSpeedKmh={Math.round(current.speedKmh)} windFromDeg={Math.round(current.fromDeg)}
         maxTemperature={Math.round(Math.max(...weather.hours.filter((h) => dhakaDay(h.time) === today).map((h) => h.temperatureC)))}
@@ -105,25 +116,25 @@ async function PlotConditions({ farm }: { farm: Farm }) {
         sourcesMonitored={sources.filter((s) => distanceKm(s, farm) <= EXPOSURE.maxDistanceKm).length}
       />
       <section id="spray" className="card grid scroll-mt-20 gap-2">
-        <h2 className="m-0 text-[1.1rem] font-semibold">Spray weather, next 48 hours · স্প্রে করার আবহাওয়া</h2>
+        <h2 className="m-0 text-[1.1rem] font-semibold">{t('Spray weather, next 48 hours · স্প্রে করার আবহাওয়া', 'আগামী ৪৮ ঘণ্টায় স্প্রে করার আবহাওয়া')}</h2>
         <p className="m-0 text-[14px]">
-          {next ? `Weather first allows spraying: ${when(next.time)}. Only spray if a confirmed problem needs it.`
-            : `No suitable time: ${window[0]?.reason ?? 'no daylight hours in the forecast'}.`}
+          {next ? t(`Weather first allows spraying: ${when(next.time, lang)}. Only spray if a confirmed problem needs it.`, `আবহাওয়া প্রথম অনুকূল: ${when(next.time, lang)}। নিশ্চিত সমস্যা থাকলেই কেবল স্প্রে করুন।`)
+            : t(`No suitable time: ${window[0]?.reason ?? 'no daylight hours in the forecast'}.`, `উপযুক্ত সময় নেই: ${engineText(lang, window[0]?.reason ?? 'no daylight hours in the forecast')}।`)}
         </p>
-        <div className="flex gap-0.5" role="img" aria-label={`${window.filter((h) => h.safe).length} of ${window.length} daylight hours suitable`}>
-          {window.map((h) => <span key={h.time} title={`${when(h.time)}: ${h.reason ?? 'suitable'}`} className="h-6 flex-1 rounded-sm" style={{ background: h.safe ? 'var(--safe)' : 'var(--line-strong)' }} />)}
+        <div className="flex gap-0.5" role="img" aria-label={t(`${window.filter((h) => h.safe).length} of ${window.length} daylight hours suitable`, `দিনের ${num(lang, window.length)} ঘণ্টার ${num(lang, window.filter((h) => h.safe).length)} ঘণ্টা উপযুক্ত`)}>
+          {window.map((h) => <span key={h.time} title={`${when(h.time, lang)}: ${h.reason ? engineText(lang, h.reason) : t('suitable', 'উপযুক্ত')}`} className="h-6 flex-1 rounded-sm" style={{ background: h.safe ? 'var(--safe)' : 'var(--line-strong)' }} />)}
         </div>
-        <SprayLog farmId={farm.id} />
+        <SprayLog farmId={farm.id} lang={lang} />
       </section>
       <section className="card grid gap-2">
-        <h2 className="m-0 text-[1.1rem] font-semibold">Plan for this plot · এই জমির জন্য করণীয়</h2>
-        {plan.length === 0 ? <p className="m-0 text-[14px]">Nothing to test from what we know. Keep the plot details up to date.</p> : (
+        <h2 className="m-0 text-[1.1rem] font-semibold">{t('Plan for this plot · এই জমির জন্য করণীয়', 'এই জমির জন্য করণীয়')}</h2>
+        {plan.length === 0 ? <p className="m-0 text-[14px]">{t('Nothing to test from what we know. Keep the plot details up to date.', 'জানা তথ্যে পরীক্ষা করার কিছু নেই। জমির তথ্য হালনাগাদ রাখুন।')}</p> : (
           <ol className="m-0 grid gap-2 pl-5 text-[14px]">
             {plan.map((item) => (
               <li key={item.id}>
                 <p className="m-0">{item.bn}</p>
-                <p className="m-0 text-[13px] text-[var(--ink-3)]">{item.en}</p>
-                <p className="m-0 text-[12px] text-[var(--ink-3)]">Based on: {item.sources.map((id) => passage(id)).map((p, i) => p && (
+                {lang === 'en' && <p className="m-0 text-[13px] text-[var(--ink-3)]">{item.en}</p>}
+                <p className="m-0 text-[12px] text-[var(--ink-3)]">{t('Based on:', 'সূত্র:')} {item.sources.map((id) => passage(id)).map((p, i) => p && (
                   <span key={p.id}>{i > 0 && '; '}{p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.source}</a> : p.source}</span>
                 ))}</p>
               </li>
@@ -132,11 +143,11 @@ async function PlotConditions({ farm }: { farm: Farm }) {
         )}
       </section>
       <section className="card grid gap-1">
-        <h2 className="m-0 text-[1.1rem] font-semibold">Disease weather · রোগের অনুকূল আবহাওয়া</h2>
+        <h2 className="m-0 text-[1.1rem] font-semibold">{t('Disease weather · রোগের অনুকূল আবহাওয়া', 'রোগের অনুকূল আবহাওয়া')}</h2>
         <ul className="m-0 list-none p-0 text-[14px]">
-          {risk.map((r) => <li key={r.disease}>{RISK_NAME[r.disease]}: {r.past} of the past 7 days, {r.ahead} of the next 3 · গত ৭ দিনে {r.past}, আগামী ৩ দিনে {r.ahead}</li>)}
+          {risk.map((r) => <li key={r.disease}>{t(`${RISK_NAME[r.disease]}: ${r.past} of the past 7 days, ${r.ahead} of the next 3 · গত ৭ দিনে ${r.past}, আগামী ৩ দিনে ${r.ahead}`, `${RISK_BN[r.disease]}: গত ৭ দিনে ${num(lang, r.past)}, আগামী ৩ দিনে ${num(lang, r.ahead)}`)}</li>)}
         </ul>
-        <p className="m-0 text-[12px] text-[var(--ink-3)]">Days with at least 8 very humid hours in the usual temperature range. A rule of thumb, not a disease forecast.</p>
+        <p className="m-0 text-[12px] text-[var(--ink-3)]">{t('Days with at least 8 very humid hours in the usual temperature range. A rule of thumb, not a disease forecast.', 'যেসব দিনে স্বাভাবিক তাপমাত্রায় অন্তত ৮ ঘণ্টা খুব আর্দ্র ছিল। এটি মোটা দাগের হিসাব, রোগের পূর্বাভাস নয়।')}</p>
       </section>
     </>
   )
@@ -144,6 +155,8 @@ async function PlotConditions({ farm }: { farm: Farm }) {
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ farm?: string }> }) {
   const session = await requireSession()
+  const lang = await getLang()
+  const t = pick(lang)
   const [farms, scans] = await Promise.all([
     db.farm.findMany({ where: { userId: session.userId }, orderBy: { name: 'asc' } }),
     db.scan.findMany({ where: { userId: session.userId }, orderBy: { createdAt: 'desc' }, take: 8, include: { farm: true } }),
@@ -154,39 +167,39 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <div className="container-x grid gap-6 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="section-title">Hello, {session.name}</h1>
+        <h1 className="section-title">{t('Hello,', 'স্বাগতম,')} {session.name}</h1>
         <div className="flex flex-wrap gap-2">
-          <Link href="/scan" className="btn-primary no-underline">New scan</Link>
-          <Link href="/survey" className="btn-ghost no-underline">Weekly survey</Link>
-          <Link href="/farm/setup" className="btn-ghost no-underline">Add plot</Link>
-          {session.role === 'officer' && <Link href="/officer" className="btn-ghost no-underline">Scans to confirm</Link>}
-          {(session.role === 'dealer' || session.role === 'admin') && <Link href="/dealer" className="btn-ghost no-underline">Area dashboard</Link>}
+          <Link href="/scan" className="btn-primary no-underline">{t('New scan', 'নতুন পরীক্ষা')}</Link>
+          <Link href="/survey" className="btn-ghost no-underline">{t('Weekly survey', 'সাপ্তাহিক জরিপ')}</Link>
+          <Link href="/farm/setup" className="btn-ghost no-underline">{t('Add plot', 'জমি যোগ করুন')}</Link>
+          {session.role === 'officer' && <Link href="/officer" className="btn-ghost no-underline">{t('Scans to confirm', 'যাচাইয়ের স্ক্যান')}</Link>}
+          {(session.role === 'dealer' || session.role === 'admin') && <Link href="/dealer" className="btn-ghost no-underline">{t('Area dashboard', 'এলাকার ড্যাশবোর্ড')}</Link>}
         </div>
       </header>
-      <VoiceAsk farmId={farm?.id} />
-      {!farm ? <p className="card">Register a plot to start. · শুরু করতে একটি জমি যোগ করুন</p> : (
+      <VoiceAsk farmId={farm?.id} lang={lang} />
+      {!farm ? <p className="card">{t('Register a plot to start. · শুরু করতে একটি জমি যোগ করুন', 'শুরু করতে একটি জমি যোগ করুন।')}</p> : (
         <>
-          <nav aria-label="Plots" className="flex flex-wrap gap-2">
+          <nav aria-label={t('Plots', 'জমিগুলো')} className="flex flex-wrap gap-2">
             {farms.map((f) => <Link key={f.id} href={`/dashboard?farm=${f.id}`} aria-current={f.id === farm.id ? 'page' : undefined} className={`${f.id === farm.id ? 'btn-secondary' : 'btn-ghost'} no-underline`}>{f.name}</Link>)}
           </nav>
           <p className="m-0 flex flex-wrap gap-4 text-[14px]">
-            <Link href={`/farm/${farm.id}`}>Edit this plot · জমির তথ্য বদলান</Link>
-            <Link href={`/farm/${farm.id}/note`}>Note for the officer · কর্মকর্তার জন্য নোট</Link>
+            <Link href={`/farm/${farm.id}`}>{t('Edit this plot · জমির তথ্য বদলান', 'জমির তথ্য বদলান')}</Link>
+            <Link href={`/farm/${farm.id}/note`}>{t('Note for the officer · কর্মকর্তার জন্য নোট', 'কর্মকর্তার জন্য নোট')}</Link>
           </p>
-          <PlotConditions farm={farm} />
-          <PlotHistory farmId={farm.id} />
-          <AreaAlerts farm={farm} />
-          <StakeCard farm={farm} />
-          <p className="m-0 text-[12px] text-[var(--ink-3)]">Pollution sources: kilns, chimneys and industrial land mapped by © OpenStreetMap contributors. A mapped site may not be operating.</p>
+          <PlotConditions farm={farm} lang={lang} />
+          <PlotHistory farmId={farm.id} lang={lang} />
+          <AreaAlerts farm={farm} lang={lang} />
+          <StakeCard farm={farm} lang={lang} />
+          <p className="m-0 text-[12px] text-[var(--ink-3)]">{t('Pollution sources: kilns, chimneys and industrial land mapped by © OpenStreetMap contributors. A mapped site may not be operating.', 'দূষণ উৎস: © OpenStreetMap-এ চিহ্নিত ইটভাটা, চিমনি ও শিল্প এলাকা। চিহ্নিত স্থাপনা চালু নাও থাকতে পারে।')}</p>
         </>
       )}
       <section className="grid gap-2">
-        <h2 className="m-0 text-[1.1rem] font-semibold">Recent scans</h2>
-        {scans.length === 0 && <p className="m-0 text-[14px] text-[var(--ink-3)]">No scans yet. See the <Link href="/demo">sample scenarios</Link>.</p>}
+        <h2 className="m-0 text-[1.1rem] font-semibold">{t('Recent scans', 'সাম্প্রতিক স্ক্যান')}</h2>
+        {scans.length === 0 && <p className="m-0 text-[14px] text-[var(--ink-3)]">{t('No scans yet. See the', 'এখনো কোনো স্ক্যান নেই। দেখুন')} <Link href="/demo">{t('sample scenarios', 'নমুনা উদাহরণ')}</Link>{t('.', '।')}</p>}
         {scans.map((s) => (
           <Link key={s.id} href={`/scan/${s.id}`} className="card card-sm flex justify-between gap-3 no-underline">
-            <span>{CAUSE[s.primaryCause]} · {s.farm.name}</span>
-            <span className="text-[13px] text-[var(--ink-3)]">{when(s.createdAt)}</span>
+            <span>{causeName(lang, s.primaryCause)} · {s.farm.name}</span>
+            <span className="text-[13px] text-[var(--ink-3)]">{when(s.createdAt, lang)}</span>
           </Link>
         ))}
       </section>

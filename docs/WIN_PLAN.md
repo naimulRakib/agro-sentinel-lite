@@ -32,7 +32,7 @@ Done and pushed, CI green: **D** blind labelling, **I** 95% ranges, **A** partne
 | Item | Score it lifts | Done when |
 |---|---|---|
 | J Bangla complaint letter from a scan | Problem 10%, product 35% | Prints on one page; only for pollution results; accuses no one (done) |
-| K Bangla / English switch for the farmer's screens | Product 35% | Dashboard, scan, result, Why panel and second opinion read fully in either language |
+| K Bangla / English switch for the farmer's screens | Product 35% | Dashboard, scan, result, Why panel and second opinion read fully in either language (done; weekly survey, plot forms and account pages keep their two-language labels) |
 
 ## Build order
 
