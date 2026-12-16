@@ -6,7 +6,7 @@ import { distanceKm, type LatLng } from './geo'
 import { NEIGHBOURS, SPRAY } from './thresholds'
 
 export interface SharedSpray extends LatLng { at: Date }
-export interface WaterSighting extends LatLng { at: Date; source: string; colour: boolean; odour: boolean; fishKill: boolean }
+export interface WaterSighting extends LatLng { at: Date; by: string; source: string; colour: boolean; odour: boolean; fishKill: boolean }
 export interface ApprovedReport extends LatLng { at: Date; category: string; severity: number }
 export interface WaterSignal { source: string; reports: number; colour: boolean; odour: boolean; fishKill: boolean; withinKm: number; latest: Date }
 
@@ -19,11 +19,12 @@ export function neighbourSignals(plot: LatLng, sprays: SharedSpray[], sightings:
   const spray = near.length ? { hoursAgo: Math.floor(Math.min(...near)) } : null
 
   const bySource = new Map<string, WaterSignal>()
+  const reporters = new Map<string, Set<string>>() // several plots of one farmer are one report
   for (const w of sightings) {
     const km = distanceKm(plot, w)
     if (ageHours(w.at) < 0 || ageHours(w.at) > NEIGHBOURS.waterDays * 24 || km > NEIGHBOURS.waterKm) continue
     const s = bySource.get(w.source) ?? { source: w.source, reports: 0, colour: false, odour: false, fishKill: false, withinKm: 1, latest: w.at }
-    s.reports++
+    s.reports = (reporters.get(w.source) ?? reporters.set(w.source, new Set()).get(w.source)!).add(w.by).size
     s.colour ||= w.colour
     s.odour ||= w.odour
     s.fishKill ||= w.fishKill

@@ -168,6 +168,16 @@ try {
   assert.ok(await reaches(), 'an approved report reaches a nearby farmer')
   const reportCsv = await (await check('officer downloads the CSV', 200, '/api/field-reports', { user: officerLogin })).response.text()
   assert.ok(reportCsv.includes("'=SECRET note"), 'CSV formula is neutralised')
+  const withPhoto = observation({ clientId: 'smoke-report-3' })
+  withPhoto.body.set('image', new Blob([readFileSync('public/demo_abiotic_leaf.jpg')]), 'photo.jpg')
+  const { id: photoId } = await (await check('field report with a photo', 201, '/api/field-reports', { user: worker, ...withPhoto })).response.json()
+  await check('the worker sees their photo', 200, `/api/field-reports/${photoId}/image`, { user: worker })
+  await check('the district officer sees it', 200, `/api/field-reports/${photoId}/image`, { user: officerLogin })
+  await check('a farmer does not', 404, `/api/field-reports/${photoId}/image`, { user: farmer })
+  execSync(`sqlite3 prisma/smoke.db "update User set role='admin' where email='other@example.com'"`)
+  const admin = (await check('admin login', 200, '/api/auth/login', { json: { email: 'other@example.com', password } })).cookie
+  await check('an admin sees any photo', 200, `/api/field-reports/${photoId}/image`, { user: admin })
+  execSync(`sqlite3 prisma/smoke.db "update User set role='farmer' where email='other@example.com'"`)
   await check('field page', 200, '/field', { user: worker })
   assert.ok((await (await check('plot risk on the dashboard', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Risk indicator for this plot'))
 

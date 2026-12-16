@@ -4,7 +4,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024
-const ROOT = path.join(process.cwd(), process.env.UPLOAD_DIR || 'uploads')
+const ROOT = path.join(/* turbopackIgnore: true */ process.cwd(), process.env.UPLOAD_DIR || 'uploads')
 
 /** Type from the file's own first bytes; the browser's claimed type is not trusted. */
 export function sniffImage(bytes: Buffer): { mime: string; ext: string } | null {
@@ -18,11 +18,11 @@ export function sniffImage(bytes: Buffer): { mime: string; ext: string } | null 
 export async function saveImage(bytes: Buffer, ext: string): Promise<string> {
   await mkdir(ROOT, { recursive: true })
   const name = `${randomUUID()}.${ext}` // never the client's file name
-  await writeFile(path.join(ROOT, name), bytes)
+  await writeFile(path.join(/* turbopackIgnore: true */ ROOT, name), bytes)
   return name
 }
 
-export const readImage = (name: string) => readFile(path.join(ROOT, path.basename(name)))
+export const readImage = (name: string) => readFile(path.join(/* turbopackIgnore: true */ ROOT, path.basename(name)))
 
 /** Best effort: a file that is already gone is not an error. */
-export const deleteImage = (name: string) => rm(path.join(ROOT, path.basename(name)), { force: true })
+export const deleteImage = (name: string) => rm(path.join(/* turbopackIgnore: true */ ROOT, path.basename(name)), { force: true })

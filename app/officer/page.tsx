@@ -23,7 +23,7 @@ export default async function OfficerPage() {
           <img src={`/api/scans/${s.id}/image`} alt="Scanned leaf" className="max-h-40 rounded-lg object-contain" />
           <div className="grid content-start gap-2">
             <p className="m-0 text-[14px]">{s.farm.district} · {s.createdAt.toISOString().slice(0, 10)}</p>
-            <p className="m-0 text-[13px] text-[var(--ink-3)]">What do you find? The app's answer is shown after you choose.</p>
+            <p className="m-0 text-[13px] text-[var(--ink-3)]">What do you find? The app&apos;s answer is shown after you choose.</p>
             <OfficerReview scanId={s.id} />
           </div>
         </article>

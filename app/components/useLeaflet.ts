@@ -34,3 +34,10 @@ export function useLeaflet(centre: [number, number], zoom: number, satellite: bo
 
   return { box, ready }
 }
+
+/** Leaflet treats a string label as HTML. Names come from farmers and map data, so hand it a text node. */
+export function textLabel(value: string) {
+  const el = document.createElement('span')
+  el.textContent = value
+  return el
+}

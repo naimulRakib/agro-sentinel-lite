@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import PlotPicker from './PlotPicker'
-import type { Point } from '@/lib/engine/polygon'
+import { areaDecimals, centre, type Point } from '@/lib/engine/polygon'
 import { districtBn } from '@/lib/engine/complaint'
 import { DISTRICTS, WATER } from '@/lib/services/farmSchema'
 import { FormError } from './AuthShell'
@@ -17,17 +17,24 @@ export default function FarmForm({ lang = 'en' }: { lang?: Lang }) {
   const [area, setArea] = useState('')
   const at: Point | null = Number(position.lat) && Number(position.lng) ? [Number(position.lat), Number(position.lng)] : null
 
-  function choose(point: Point, corners: Point[], decimals: number | null) {
-    setPosition({ lat: point[0].toFixed(5), lng: point[1].toFixed(5) })
+  const moveTo = ([lat, lng]: Point) => setPosition({ lat: lat.toFixed(5), lng: lng.toFixed(5) })
+  // A boundary belongs to where it was drawn: choosing the position any other way drops it.
+  function place(point: Point) {
+    moveTo(point)
+    setBoundary([])
+  }
+  function draw(corners: Point[]) {
     setBoundary(corners)
-    if (decimals !== null) setArea(String(Math.max(1, Math.round(decimals * 10) / 10)))
+    if (corners.length < 3) return
+    moveTo(centre(corners))
+    setArea(String(Math.max(1, Math.round(areaDecimals(corners) * 10) / 10)))
   }
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
 
   function locate() {
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => setPosition({ lat: coords.latitude.toFixed(5), lng: coords.longitude.toFixed(5) }),
+      ({ coords }) => place([coords.latitude, coords.longitude]),
       () => setError(t('Location is not available. Type the coordinates instead. · অবস্থান পাওয়া যায়নি', 'অবস্থান পাওয়া যায়নি। অক্ষাংশ ও দ্রাঘিমাংশ লিখুন')),
     )
   }
@@ -54,12 +61,12 @@ export default function FarmForm({ lang = 'en' }: { lang?: Lang }) {
         <select className="form-input" name="district">{DISTRICTS.map((d) => <option key={d} value={d}>{t<string>(d, districtBn(d))}</option>)}</select>
       </label>
       <button type="button" onClick={locate} className="btn-secondary">{t('Use my location · আমার অবস্থান', 'আমার অবস্থান নিন')}</button>
-      <PlotPicker position={at} lang={lang} onPick={choose} />
+      <PlotPicker position={at} corners={boundary} lang={lang} onPoint={place} onCorners={draw} />
       <input type="hidden" name="boundary" value={boundary.length >= 3 ? JSON.stringify(boundary) : ''} />
       <div className="grid grid-cols-2 gap-3">
         {(['lat', 'lng'] as const).map((k) => (
           <label key={k} className={label}>{k === 'lat' ? t('Latitude', 'অক্ষাংশ') : t('Longitude', 'দ্রাঘিমাংশ')}
-            <input className="form-input" name={k} required inputMode="decimal" value={position[k]} onChange={(e) => setPosition({ ...position, [k]: e.target.value })} />
+            <input className="form-input" name={k} required inputMode="decimal" value={position[k]} onChange={(e) => { setPosition({ ...position, [k]: e.target.value }); setBoundary([]) }} />
           </label>
         ))}
       </div>

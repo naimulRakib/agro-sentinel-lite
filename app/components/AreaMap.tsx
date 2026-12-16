@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { useLeaflet } from './useLeaflet'
+import { textLabel, useLeaflet } from './useLeaflet'
 import type { plumesNow } from '@/lib/engine/plumesNow'
 import type { Point } from '@/lib/engine/polygon'
 import { num, pick, type Lang } from '@/lib/i18n/text'
@@ -39,12 +39,12 @@ export default function AreaMap({ plots, selected, sites, windFromDeg, lang = 'e
       L.polygon([[s.lat, s.lng], ...arc], { color: '#9a5009', weight: 1, fillColor: '#c98a3d', fillOpacity: 0.12 }).addTo(layer)
     }
     for (const s of sites) {
-      L.circleMarker([s.lat, s.lng], { radius: s.reaches ? 7 : 5, color: '#6b1a15', fillOpacity: s.reaches ? 0.95 : 0.5 }).bindTooltip(s.name).addTo(layer)
+      L.circleMarker([s.lat, s.lng], { radius: s.reaches ? 7 : 5, color: '#6b1a15', fillOpacity: s.reaches ? 0.95 : 0.5 }).bindTooltip(textLabel(s.name)).addTo(layer)
     }
     for (const p of plots) {
       const style = { color: '#1d3b29', weight: p.id === selected ? 3 : 1, fillColor: '#2f7d3f', fillOpacity: p.id === selected ? 0.8 : 0.4 }
-      if (p.boundary) L.polygon(p.boundary, style).bindTooltip(p.name).addTo(layer)
-      L.circleMarker(p.at, { radius: p.id === selected ? 10 : 7, ...style }).bindTooltip(p.name).addTo(layer)
+      if (p.boundary) L.polygon(p.boundary, style).bindTooltip(textLabel(p.name)).addTo(layer)
+      L.circleMarker(p.at, { radius: p.id === selected ? 10 : 7, ...style }).bindTooltip(textLabel(p.name)).addTo(layer)
     }
     map.setView(here.at, map.getZoom())
   }, [ready, plots, selected, sites, windFromDeg, here])

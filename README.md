@@ -65,7 +65,7 @@ For a demo, `npm run demo` sets up the database, builds and starts the productio
 
 Screenshots of the running app (desktop and phone) are in `docs/screenshots/`.
 
-Demo logins: `farmer1@gmail.com` (farmer) `dealer1@gmail.com` (area dashboard) `officer1@gmail.com` (confirm scans and approve field reports, Gazipur) and `field1@gmail.com` (field worker), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push. `scripts/e2e-browser.mjs` clicks through the real forms in a headless browser (21 flows; not in CI because it needs a browser download, see the file's header).
+Demo logins: `farmer1@gmail.com` (farmer) `dealer1@gmail.com` (area dashboard) `officer1@gmail.com` (confirm scans and approve field reports, Gazipur) and `field1@gmail.com` (field worker), password `12345678`. Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push. `scripts/e2e-browser.mjs` clicks through the real forms in a headless browser (24 flows; not in CI because it needs a browser download, see the file's header).
 
 ## How a decision is made
 

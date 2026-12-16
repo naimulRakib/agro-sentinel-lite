@@ -6,8 +6,9 @@ import { readImage, sniffImage } from '@/lib/services/images'
 
 export const GET = authed<{ params: Promise<{ id: string }> }>(async (session, _request, { params }) => {
   const id = (await params).id
-  const own = { userId: session.userId }
-  const report = await db.fieldReport.findFirst({ where: isOfficer(session.role) ? { id, OR: [own, await districtScope(session)] } : { id, ...own } })
+  // Not one OR query: an admin's empty district filter would match nothing inside OR.
+  let report = await db.fieldReport.findFirst({ where: { id, userId: session.userId } })
+  if (!report && isOfficer(session.role)) report = await db.fieldReport.findFirst({ where: { id, ...(await districtScope(session)) } })
   if (!report?.imagePath) return fail('not_found', 404)
   const bytes = await readImage(report.imagePath).catch(() => null)
   if (!bytes) return fail('not_found', 404)

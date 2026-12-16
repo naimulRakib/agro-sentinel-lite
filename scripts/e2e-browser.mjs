@@ -244,6 +244,62 @@ await step('language switch turns the farmer screens to Bangla and back', async 
   await page.getByRole('button', { name: 'Save answers' }).waitFor()
 })
 
+await step('a drawn boundary measures the area, and typing another position drops it', async () => {
+  await page.goto(`${BASE}/farm/setup`)
+  await page.waitForLoadState('networkidle')
+  const map = page.locator('.leaflet-container')
+  await map.click({ position: { x: 200, y: 140 } }) // zooms in
+  await page.waitForTimeout(1000)
+  await page.getByRole('button', { name: 'Draw the boundary' }).click()
+  for (const [x, y] of [[150, 100], [250, 100], [250, 190], [150, 190]]) { await map.click({ position: { x, y } }); await page.waitForTimeout(350) }
+  await page.getByText('Measured area').waitFor()
+  const boundary = page.locator('input[name=boundary]')
+  assert.equal(JSON.parse(await boundary.inputValue()).length, 4)
+  const area = Number(await page.getByLabel(/^Area in decimals/).inputValue())
+  assert.ok(area > 1 && area < 5000, `area ${area}`)
+  await page.getByLabel('Latitude').fill('23.9')
+  assert.equal(await boundary.inputValue(), '')
+  assert.equal(await page.getByText('Measured area').count(), 0)
+})
+
+await step('a water report from the dashboard is accepted', async () => {
+  await page.goto(`${BASE}/dashboard`)
+  await page.getByText('Report polluted water nearby').click()
+  await page.getByRole('button', { name: 'Send report' }).click()
+  await page.getByText('Tick what you saw first').waitFor()
+  await page.getByLabel('Fish have died').check()
+  await page.getByRole('button', { name: 'Send report' }).click()
+  await page.getByText('Sent. Nearby farmers').waitFor()
+})
+
+await step('a field worker files a report and the officer approves it', async () => {
+  const as = async (email, lands) => {
+    const c = await browser.newContext({ geolocation: { latitude: 23.999, longitude: 90.42 }, permissions: ['geolocation'] })
+    const p = await c.newPage()
+    await p.goto(`${BASE}/login`)
+    await p.getByLabel(/^Email/).fill(email)
+    await p.getByLabel(/^Password/).fill('12345678')
+    await p.getByRole('button', { name: 'Log in' }).click()
+    await p.waitForURL(lands)
+    return { c, p }
+  }
+  const worker = await as('field1@gmail.com', '**/field')
+  await worker.p.getByRole('button', { name: 'Use my location' }).click()
+  await worker.p.waitForFunction(() => document.querySelector('input[name=lat]').value)
+  await worker.p.getByLabel('Note').fill('E2E observation')
+  await worker.p.setInputFiles('input[type=file]', LEAF)
+  await worker.p.getByRole('button', { name: 'Send for approval' }).click()
+  await worker.p.getByText('Waiting for approval').waitFor()
+  const officer = await as('officer1@gmail.com', '**/officer')
+  await officer.p.goto(`${BASE}/field`)
+  await officer.p.getByText('E2E observation').waitFor()
+  await officer.p.getByRole('button', { name: 'Approve' }).click()
+  await officer.p.getByText('Nothing waiting').waitFor()
+  await worker.p.reload()
+  await worker.p.getByText('Approved', { exact: true }).waitFor()
+  await worker.c.close(); await officer.c.close()
+})
+
 await step('account export downloads without secrets', async () => {
   const r = await ctx.request.get(`${BASE}/api/account/export`)
   const t = await r.text()
@@ -261,7 +317,7 @@ await step('delete account: wrong password refused, right password removes every
   await page.waitForURL(`${BASE}/`)
   const left = execSync(`sqlite3 ${DB} "select (select count(*) from User where email='e2e@example.com'),(select count(*) from Farm where name='E2E plot')"`).toString().trim()
   assert.equal(left, '0|0')
-  const r = await page.goto(`${BASE}/dashboard`)
+  await page.goto(`${BASE}/dashboard`)
   assert.ok(page.url().includes('/login'))
 })
 

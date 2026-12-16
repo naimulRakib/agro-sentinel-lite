@@ -5,7 +5,7 @@ const plot = { lat: 23.85, lng: 90.3 }
 const now = new Date('2026-12-16T06:00:00Z')
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000)
 const north = (km: number) => ({ lat: plot.lat + km / 111, lng: plot.lng })
-const sighting = (km: number, hours: number, more: Partial<WaterSighting> = {}): WaterSighting => ({ ...north(km), at: ago(hours), source: 'canal', colour: true, odour: false, fishKill: false, ...more })
+const sighting = (km: number, hours: number, more: Partial<WaterSighting> = {}): WaterSighting => ({ ...north(km), at: ago(hours), by: `farmer-${km}-${hours}`, source: 'canal', colour: true, odour: false, fishKill: false, ...more })
 
 describe('what neighbours shared', () => {
   it('warns of a spray only when it is close and recent', () => {
@@ -17,6 +17,10 @@ describe('what neighbours shared', () => {
     const { water } = neighbourSignals(plot, [], [sighting(0.4, 1), sighting(2.2, 30, { fishKill: true }), sighting(5, 1), sighting(0.1, 24 * 8)], now)
     expect(water).toHaveLength(1)
     expect(water[0]).toMatchObject({ source: 'canal', reports: 2, colour: true, fishKill: true, withinKm: 3 })
+  })
+  it('counts one farmer once, however many plots they report from', () => {
+    const { water } = neighbourSignals(plot, [], [sighting(0.4, 1, { by: 'a' }), sighting(0.6, 2, { by: 'a' })], now)
+    expect(water[0].reports).toBe(1)
   })
   it('shows only nearby, recent field reports, worst first', () => {
     const report = (km: number, days: number, severity: number) => ({ ...north(km), at: ago(days * 24 + 1), category: 'water', severity })

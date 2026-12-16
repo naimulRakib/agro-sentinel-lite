@@ -33,7 +33,7 @@ export default function ScanForm({ farms, lang = 'en' }: { farms: { id: string; 
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- the language changes only with a full reload
 
   useEffect(() => {
-    void flush()
+    void Promise.resolve().then(flush) // after this render, not inside it
     window.addEventListener('online', flush)
     return () => window.removeEventListener('online', flush)
   }, [flush])

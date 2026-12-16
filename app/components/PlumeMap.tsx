@@ -1,4 +1,5 @@
 'use client'
+import { textLabel } from './useLeaflet'
 import 'leaflet/dist/leaflet.css'
 import type { LayerGroup, Map as LeafletMap } from 'leaflet'
 import { useEffect, useRef, useState } from 'react'
@@ -43,7 +44,7 @@ export default function PlumeMap({ replay, label = 'Wind replay', lang = 'en' }:
       const length = Math.max(2, Math.hypot((s.lat - replay.field.lat) * 111, (s.lng - replay.field.lng) * 102) * 1.3)
       const arc = [-0.5, -0.25, 0, 0.25, 0.5].map((f) => offset(s.lat, s.lng, downwind + f * s.coneDeg, length))
       L.polygon([[s.lat, s.lng], ...arc], { color: '#9a5009', weight: 1, fillOpacity: reaches ? 0.45 : 0.1 }).addTo(layer)
-      L.circleMarker([s.lat, s.lng], { radius: 7, color: '#6b1a15', fillOpacity: 0.9 }).bindTooltip(s.name).addTo(layer)
+      L.circleMarker([s.lat, s.lng], { radius: 7, color: '#6b1a15', fillOpacity: 0.9 }).bindTooltip(textLabel(s.name)).addTo(layer)
     }
     L.circleMarker([replay.field.lat, replay.field.lng], { radius: 10, color: '#1d3b29', fillColor: hour.sourceIds.length ? '#a62a22' : '#2f7d3f', fillOpacity: 1 })
       .bindTooltip(lang === 'bn' ? 'আপনার জমি' : 'Your plot').addTo(layer)

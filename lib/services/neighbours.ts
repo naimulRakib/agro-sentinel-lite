@@ -14,7 +14,7 @@ export async function signalsNearPlot(userId: string, plot: { lat: number; lng: 
   return neighbourSignals(
     plot,
     sprays.map((s) => ({ at: s.at, lat: s.farm.lat, lng: s.farm.lng })),
-    sightings.map((w) => ({ at: w.at, source: w.source, colour: w.colour, odour: w.odour, fishKill: w.fishKill, lat: w.farm.lat, lng: w.farm.lng })),
+    sightings.map((w) => ({ at: w.at, by: w.farm.userId, source: w.source, colour: w.colour, odour: w.odour, fishKill: w.fishKill, lat: w.farm.lat, lng: w.farm.lng })),
     now,
     approved.map((r) => ({ at: r.createdAt, category: r.category, severity: r.severity, lat: r.lat, lng: r.lng })),
   )

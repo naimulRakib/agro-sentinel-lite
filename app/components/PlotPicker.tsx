@@ -1,28 +1,24 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useLeaflet } from './useLeaflet'
-import { areaDecimals, centre, type Point } from '@/lib/engine/polygon'
+import { areaDecimals, type Point } from '@/lib/engine/polygon'
 import { num, pick, type Lang } from '@/lib/i18n/text'
 
 /** Tap to place the plot, or tap its corners to draw it and measure the area. */
-export default function PlotPicker({ position, lang, onPick }: {
+export default function PlotPicker({ position, corners, lang, onPoint, onCorners }: {
   position: Point | null
+  corners: Point[]
   lang: Lang
-  onPick: (at: Point, boundary: Point[], decimals: number | null) => void
+  onPoint: (at: Point) => void
+  onCorners: (corners: Point[]) => void
 }) {
   const t = pick(lang)
   const [drawing, setDrawing] = useState(false)
   const [satellite, setSatellite] = useState(true)
-  const [corners, setCorners] = useState<Point[]>([])
   const { box, ready } = useLeaflet(position ?? [23.85, 90.35], position ? 17 : 11, satellite)
   // The click handler is bound once; it reads the current mode from here.
-  const state = useRef({ drawing, corners, onPick })
-  useEffect(() => { state.current = { drawing, corners, onPick } })
-
-  const update = (next: Point[]) => {
-    setCorners(next)
-    if (next.length >= 3) state.current.onPick(centre(next), next, areaDecimals(next))
-  }
+  const state = useRef({ drawing, corners, onPoint, onCorners })
+  useEffect(() => { state.current = { drawing, corners, onPoint, onCorners } })
 
   useEffect(() => {
     if (!ready) return
@@ -31,9 +27,8 @@ export default function PlotPicker({ position, lang, onPick }: {
       // From far out a finger covers a whole village: go in first, and draw only once the field is visible.
       const far = ready.map.getZoom() < 15
       if (far) ready.map.setView(at, 17)
-      if (state.current.drawing) return far ? undefined : update([...state.current.corners, at])
-      setCorners([])
-      state.current.onPick(at, [], null)
+      if (state.current.drawing) return far ? undefined : state.current.onCorners([...state.current.corners, at])
+      state.current.onPoint(at)
     }
     ready.map.on('click', click)
     return () => { ready.map.off('click', click) }
@@ -62,8 +57,8 @@ export default function PlotPicker({ position, lang, onPick }: {
       <p className="m-0 text-[14px]">{drawing ? t('Zoom to your field, then tap each corner in turn.', 'আপনার জমি কাছে এনে প্রতিটি কোণায় একে একে চাপ দিন।') : t('Tap the map where your plot is.', 'মানচিত্রে আপনার জমির জায়গায় চাপ দিন।')}</p>
       <div ref={box} className="isolate h-72 rounded-lg bg-[var(--surface-2)]" role="region" aria-label={t('Plot location map', 'জমির অবস্থানের মানচিত্র')} />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={drawing ? 'btn-secondary' : 'btn-ghost'} aria-pressed={drawing} onClick={() => { setDrawing((d) => !d); setCorners([]) }}>{t('Draw the boundary', 'সীমানা আঁকুন')}</button>
-        {corners.length > 0 && <button type="button" className="btn-ghost" onClick={() => update(corners.slice(0, -1))}>{t('Undo', 'পেছনে যান')}</button>}
+        <button type="button" className={drawing ? 'btn-secondary' : 'btn-ghost'} aria-pressed={drawing} onClick={() => { setDrawing((d) => !d); onCorners([]) }}>{t('Draw the boundary', 'সীমানা আঁকুন')}</button>
+        {corners.length > 0 && <button type="button" className="btn-ghost" onClick={() => onCorners(corners.slice(0, -1))}>{t('Undo', 'পেছনে যান')}</button>}
         <button type="button" className="btn-ghost" onClick={() => setSatellite((s) => !s)}>{satellite ? t('Street map', 'রাস্তার মানচিত্র') : t('Satellite', 'স্যাটেলাইট')}</button>
         {decimals !== null && <span role="status" className="text-[14px] font-medium">{t(`Measured area: about ${decimals.toFixed(1)} decimals`, `মাপা জমি: প্রায় ${num(lang, decimals, 1)} শতাংশ`)}</span>}
       </div>
