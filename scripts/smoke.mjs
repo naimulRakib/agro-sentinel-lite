@@ -26,8 +26,8 @@ cleanUp()
 execSync('npx prisma db push --skip-generate && npx tsx prisma/seed.ts', { env, stdio: 'ignore' })
 const server = spawn('node_modules/.bin/next', ['start', '-p', String(PORT)], { env, stdio: 'ignore' })
 
-async function call(path, { user, json, ...init } = {}) {
-  const headers = { ...(user && { cookie: user }), ...(json && { 'content-type': 'application/json' }) }
+async function call(path, { user, json, headers: extra, ...init } = {}) {
+  const headers = { ...extra, ...(user && { cookie: user }), ...(json && { 'content-type': 'application/json' }) }
   const response = await fetch(BASE + path, { redirect: 'manual', ...init, headers, ...(json && { method: init.method ?? 'POST', body: JSON.stringify(json) }) })
   return { status: response.status, cookie: response.headers.get('set-cookie')?.split(';')[0], response }
 }
@@ -96,6 +96,21 @@ try {
   assert.ok(label.app?.primaryCause, 'verdict revealed after the label')
   await check('a stored label is not overwritten', 404, `/api/scans/${sharedId}/verify`, { user: officer, json: { cause: 'healthy', method: 'field_visual' } })
   assert.ok((await (await check('farmer sees the confirmation', 200, `/scan/${sharedId}`, { user: farmer })).response.text()).includes('officer confirmed'))
+  // Partner feeds: key issued by a dealer, consented scans only, nothing identifying, every pull logged.
+  await check('farmer cannot issue a feed key', 403, '/api/partner/keys', { user: farmer, json: { orgName: 'X Org', orgType: 'insurer' } })
+  const { key } = await (await check('dealer issues an insurer key', 201, '/api/partner/keys', { user: dealer, json: { orgName: 'Test Insurer', orgType: 'insurer', districts: ['Gazipur'] } })).response.json()
+  await check('feed without a key', 401, '/api/partner/feed')
+  await check('feed with a wrong key', 401, '/api/partner/feed', { headers: { 'x-api-key': 'as_wrong' } })
+  await check('feed outside the licensed districts', 403, '/api/partner/feed?district=Dhaka', { headers: { 'x-api-key': key } })
+  const feed = await (await check('insurer feed', 200, '/api/partner/feed', { headers: { 'x-api-key': key } })).response.json()
+  assert.ok(feed.rows.length > 0 && feed.rows.every((r) => r.district === 'Gazipur' && /^P-[0-9a-f]{8}$/.test(r.plot)), 'feed rows are licensed and hashed')
+  const feedText = JSON.stringify(feed)
+  for (const leak of ['farmer1', 'Demo Farmer', 'lat', 'lng', farm.id, sharedId]) assert.ok(!feedText.includes(leak), `feed leaks ${leak}`)
+  assert.ok(feed.rows.some((r) => r.officer_label === 'abiotic'), 'feed carries the blind officer label')
+  const csv = await (await check('insurer feed as CSV', 200, '/api/partner/feed?format=csv', { headers: { 'x-api-key': key } })).response.text()
+  assert.ok(csv.startsWith('plot,district,week,cause'))
+  assert.ok((await (await check('data page lists the pulls', 200, '/data', { user: dealer })).response.text()).includes('Test Insurer'))
+  await check('public data page', 200, '/data')
   await check('own photo', 200, `/api/scans/${id}/image`, { user: farmer })
   const pdf = await (await check('report', 200, `/api/scans/${id}/report`, { user: farmer })).response.arrayBuffer()
   assert.equal(Buffer.from(pdf).subarray(0, 5).toString(), '%PDF-')

@@ -11,7 +11,7 @@ No market figure is filled in until it has a source. **TODO** marks what the tea
 | Value | Says why the crop is sick and whether to spray, and says "not sure" when evidence conflicts. |
 | Solution | Leaf photo + 7-day wind exposure + water and soil history, combined by auditable rules. |
 | Channels | Union agriculture offices, input dealers, farmer groups. |
-| Revenue | Free for farmers. Dealer dashboard subscription, per-report fee for insurers and exporters, NGO/DAE licences. |
+| Revenue | Free for farmers. Dealer dashboard subscription, per-report fee for insurers and exporters, NGO/DAE licences. The partner feed (`/data`, API keys per buyer type, every pull logged) is built; prices are not set. |
 | Costs | Vision API calls, hosting, SMS/voice, field verification. |
 | Key metrics | See below. |
 | Edge | Verified local scan history linked to pollution sources (builds up with use; we do not have it yet). |

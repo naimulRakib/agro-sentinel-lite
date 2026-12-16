@@ -1,0 +1,83 @@
+/**
+ * Partner feeds: what each kind of buyer receives. Pure, so the privacy rules can be tested.
+ * Rules: only scans the farmer agreed to share (the caller filters), never a name, phone, email,
+ * photo or coordinate; plots appear only as a salted hash; times are reduced to the ISO week.
+ */
+export const BUYER_TYPES = ['government', 'insurer', 'exporter', 'ngo'] as const
+export type BuyerType = (typeof BUYER_TYPES)[number]
+
+export interface FeedScan {
+  plotHash: string // salted hash of the plot id, made by the caller
+  district: string
+  week: string // ISO week, e.g. 2026-W51
+  primaryCause: string // biotic | abiotic | heavy_metal | unknown
+  spraySuppressed: boolean
+  abioticScore: number
+  metalScore: number
+  topSource: string | null // name of the mapped pollution source that reached the plot most (public OpenStreetMap data)
+  officerCause: string | null // a blind officer label, if any
+  demo: boolean
+}
+
+const level = (score: number) => (score >= 0.6 ? 'high' : score >= 0.3 ? 'moderate' : 'low')
+
+export const FEED_FIELDS: Record<BuyerType, { purpose: string; fields: string[] }> = {
+  government: {
+    purpose: 'Where crops show smoke, chemical or metal damage, and which mapped sources were upwind. For follow-up by the Department of Environment.',
+    fields: ['plot', 'district', 'week', 'cause', 'smoke_level', 'metal_level', 'upwind_source', 'officer_label', 'demo_data'],
+  },
+  insurer: {
+    purpose: 'Per-plot risk indicators by week. An indicator, not a loss assessment and not an insurance policy.',
+    fields: ['plot', 'district', 'week', 'cause', 'spray_advised_against', 'smoke_level', 'metal_level', 'officer_label', 'demo_data'],
+  },
+  exporter: {
+    purpose: 'A screening flag per plot before sourcing. Not a certificate: soil metals are not measured.',
+    fields: ['plot', 'district', 'week', 'screening', 'soil_metal_test', 'demo_data'],
+  },
+  ngo: {
+    purpose: 'District totals only, no plot-level rows.',
+    fields: ['district', 'week', 'scans', 'disease', 'smoke_or_chemical', 'heavy_metal', 'not_sure', 'spray_advised_against', 'demo_scans'],
+  },
+}
+
+export type FeedRow = Record<string, string | number | boolean | null>
+
+export function buildFeed(type: BuyerType, scans: FeedScan[]): FeedRow[] {
+  if (type === 'ngo') {
+    const groups = new Map<string, FeedRow & { scans: number }>()
+    for (const s of scans) {
+      const key = `${s.district}|${s.week}`
+      const row = groups.get(key) ?? { district: s.district, week: s.week, scans: 0, disease: 0, smoke_or_chemical: 0, heavy_metal: 0, not_sure: 0, spray_advised_against: 0, demo_scans: 0 }
+      row.scans++
+      const column = { biotic: 'disease', abiotic: 'smoke_or_chemical', heavy_metal: 'heavy_metal' }[s.primaryCause] ?? 'not_sure'
+      row[column] = (row[column] as number) + 1
+      if (s.spraySuppressed) row.spray_advised_against = (row.spray_advised_against as number) + 1
+      if (s.demo) row.demo_scans = (row.demo_scans as number) + 1
+      groups.set(key, row)
+    }
+    return [...groups.values()].sort((a, b) => String(a.district).localeCompare(String(b.district)) || String(a.week).localeCompare(String(b.week)))
+  }
+  return scans.map((s) => {
+    const base = { plot: s.plotHash, district: s.district, week: s.week }
+    if (type === 'exporter') {
+      const flagged = s.primaryCause === 'abiotic' || s.primaryCause === 'heavy_metal' || s.metalScore >= 0.3 || s.abioticScore >= 0.3
+      return { ...base, screening: flagged ? 'flags_found' : s.primaryCause === 'unknown' ? 'insufficient_data' : 'no_flags', soil_metal_test: 'not_measured', demo_data: s.demo }
+    }
+    const shared = { cause: s.primaryCause, smoke_level: level(s.abioticScore), metal_level: level(s.metalScore), officer_label: s.officerCause }
+    return type === 'government'
+      ? { ...base, ...shared, upwind_source: s.topSource, demo_data: s.demo }
+      : { ...base, cause: shared.cause, spray_advised_against: s.spraySuppressed, smoke_level: shared.smoke_level, metal_level: shared.metal_level, officer_label: shared.officer_label, demo_data: s.demo }
+  })
+}
+
+/** CSV with every field quoted when needed; the column order is FEED_FIELDS. */
+export function toCsv(type: BuyerType, rows: FeedRow[]): string {
+  const cols = FEED_FIELDS[type].fields
+  const cell = (v: unknown) => {
+    const text = v === null || v === undefined ? '' : String(v)
+    // Neutralise spreadsheet formulas and quote anything with separators.
+    const safe = /^[=+\-@]/.test(text) ? `'${text}` : text
+    return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
+  }
+  return [cols.join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n') + '\n'
+}

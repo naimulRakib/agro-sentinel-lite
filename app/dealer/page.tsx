@@ -16,7 +16,7 @@ export default async function DealerPage() {
     <div className="container-x grid gap-6 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="section-title">Area dashboard · last 30 days</h1>
-        <a href="/api/dealer/export" className="btn-ghost no-underline">Export CSV</a>
+        <div className="flex flex-wrap gap-2"><a href="/data" className="btn-ghost no-underline">Partner feeds</a><a href="/api/dealer/export" className="btn-ghost no-underline">Export CSV</a></div>
       </header>
       {totals.demo > 0 && <p className="alert alert-warning m-0">{totals.demo} of {totals.scans} scans here are synthetic demo data, not real farms.</p>}
       <div className="grid gap-3 sm:grid-cols-3">

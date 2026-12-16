@@ -19,7 +19,8 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Your data: the Account page downloads everything we hold about you as JSON, and deletes the account, plots, scans and photos after a password check. `/api/health` reports whether the app and database answer
 - Plan for each plot: what to test (soil, grain, tubewell) and watch, from its water source, mapped industry and smoke exposure, each item citing the research it rests on
 - Disease-weather indicator for blast and sheath blight (a rule of thumb, not a forecast)
-- Officers sign in (`officer1@gmail.com`), see only shared scans from their own district without names, and confirm or correct the cause; the confirmations are counted separately on `/evaluate`
+- Officers sign in (`officer1@gmail.com`), see only shared scans from their own district without names, and label each one **blind**: the app's answer is shown only after their finding is stored. `/evaluate` reports agreement with 95% ranges and how often the app said "disease" when the officer found something else
+- Partner feeds (`/data`): a dealer or admin issues an API key for a government office, insurer, exporter or NGO. Each type gets its own fields (JSON or CSV) from consented scans only, with no names, phones, photos or locations; plots appear as salted hash codes; every pull is logged
 - The same photo is never analysed twice: the photo model's answer is cached by a hash of the photo, model and prompt, so a repeat costs nothing and answers in milliseconds. Each result page shows how long each step took
 - Every photo scan stores the model's token counts, so `/evaluate` shows what a scan really costs
 - Farmers can record what an officer found; `/evaluate` shows agreement and test accuracy

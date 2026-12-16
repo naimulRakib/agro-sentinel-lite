@@ -25,6 +25,7 @@ export async function exportAccount(userId: string) {
 /** Removes the user, their plots, scans and reports, then their photo files. */
 export async function deleteAccount(userId: string) {
   const scans = await db.scan.findMany({ where: { userId }, select: { imagePath: true } })
+  await db.dataBuyer.deleteMany({ where: { ownerId: userId } }) // keys this user issued stop working
   await db.user.delete({ where: { id: userId } }) // cascades to farms, scans, surveys, sprays, lab results, reports
   await Promise.all(scans.map((s) => s.imagePath && deleteImage(s.imagePath)))
 }

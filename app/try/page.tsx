@@ -35,6 +35,16 @@ const STEPS = [
     expect: 'The area dashboard maps shared scans on a 1 km grid, lists clusters of 5 or more matching scans, sums each district, and exports a CSV. Demo data is labelled.',
   },
   {
+    title: 'Issue a partner feed key',
+    where: '/data', link: 'Open data for partners', login: 'Signed in as the dealer',
+    expect: 'Create a key for an insurer, then pull the feed with the curl line shown. Rows carry a plot code, district, week and risk indicators, never a name or location. The pull appears in the log under the key.',
+  },
+  {
+    title: 'Label a scan as an agriculture officer',
+    where: '/login', link: 'Open login', login: 'officer1@gmail.com · 12345678',
+    expect: 'The officer sees shared Gazipur scans without the app\'s answer, chooses a finding, and only then sees what the app said. The accuracy page counts these blind labels.',
+  },
+  {
     title: 'Check the measured accuracy',
     where: '/evaluate', link: 'Open accuracy', login: null,
     expect: 'What we measured on public photo sets and what we did not. The app names no disease, because no method we tried was accurate enough.',
@@ -47,7 +57,7 @@ export default function TryPage() {
       <header className="grid gap-1">
         <p className="eyebrow">For judges and examiners</p>
         <h1 className="section-title">Try it in 5 minutes</h1>
-        <p className="m-0 text-[var(--ink-2)]">Seven steps in order. Each says what you should see. Demo password for both accounts: 12345678.</p>
+        <p className="m-0 text-[var(--ink-2)]">Nine steps in order. Each says what you should see. Demo password for every account: 12345678.</p>
       </header>
       <ol className="m-0 grid list-none gap-3 p-0">
         {STEPS.map((s, i) => (

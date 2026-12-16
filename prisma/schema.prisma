@@ -78,6 +78,31 @@ model VisionCache {
   createdAt  DateTime @default(now())
 }
 
+/// An organisation that pulls the anonymised partner feed with an API key. Only the key's hash is stored.
+model DataBuyer {
+  id        String       @id @default(cuid())
+  ownerId   String // the signed-in user who created the key
+  orgName   String
+  orgType   String // government | insurer | exporter | ngo
+  keyHash   String       @unique
+  keyPrefix String // first characters, so the owner can tell keys apart
+  districts Json // string[]; empty means every district
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  exports   DataExport[]
+}
+
+/// Every partner feed pull, for audit.
+model DataExport {
+  id       String    @id @default(cuid())
+  buyerId  String
+  buyer    DataBuyer @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  format   String // json | csv
+  district String?
+  records  Int
+  at       DateTime  @default(now())
+}
+
 model WeatherCache {
   gridCell   String   @id
   fetchedAt  DateTime
