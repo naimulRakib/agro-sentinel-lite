@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css'
 import type { Map as LeafletMap } from 'leaflet'
 import { useEffect, useRef } from 'react'
 
-const COLOR: Record<string, string> = { biotic: '#2f7d3f', abiotic: '#b25d0c', heavy_metal: '#5a4f8f', unknown: '#5d6c61' }
+const COLOR: Record<string, string> = { biotic: '#2a7239', abiotic: '#9a5009', heavy_metal: '#5a4f8f', unknown: '#5d6c61' }
 
 export default function ClusterMap({ points }: { points: { lat: number; lng: number; cause: string }[] }) {
   const box = useRef<HTMLDivElement>(null)
@@ -21,5 +21,5 @@ export default function ClusterMap({ points }: { points: { lat: number; lng: num
     return () => { cancelled = true; map?.remove() }
   }, [points])
 
-  return <div ref={box} className="isolate h-96 rounded-lg bg-[var(--surface-2)]" role="img" aria-label="Map of shared scans by cause" />
+  return <div ref={box} className="isolate h-96 rounded-lg bg-[var(--surface-2)]" role="region" aria-label="Map of shared scans by cause" />
 }

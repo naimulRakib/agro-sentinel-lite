@@ -8,9 +8,9 @@ const GROUPS = [
 ] as const
 
 /** Every piece of evidence behind the three scores, and the safety rules that applied. */
-export default function WhyPanel({ verdict, sources }: { verdict: Verdict; sources: SourceDose[] }) {
+export default function WhyPanel({ verdict, sources, label = 'Why this result' }: { verdict: Verdict; sources: SourceDose[]; label?: string }) {
   return (
-    <section className="card grid gap-5" aria-label="Why this result">
+    <section className="card grid gap-5" aria-label={label}>
       <h2 className="m-0 text-[1.15rem] font-semibold">Why? · কেন এই ফল</h2>
       {verdict.abstain_reason && <p className="m-0 font-medium">Not sure because: {verdict.abstain_reason}.</p>}
       {GROUPS.map(([key, name, color]) => (

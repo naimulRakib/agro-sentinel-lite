@@ -10,7 +10,7 @@ function offset(lat: number, lng: number, bearing: number, km: number): [number,
   return [lat + (km / 111) * Math.cos(r), lng + (km / (111 * Math.cos((lat * Math.PI) / 180))) * Math.sin(r)]
 }
 
-export default function PlumeMap({ replay }: { replay: Replay }) {
+export default function PlumeMap({ replay, label = 'Wind replay' }: { replay: Replay; label?: string }) {
   const box = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<{ L: typeof import('leaflet'); map: LeafletMap; layer: LayerGroup }>()
   const [index, setIndex] = useState(0)
@@ -40,7 +40,7 @@ export default function PlumeMap({ replay }: { replay: Replay }) {
       const downwind = hour.fromDeg + 180
       const length = Math.max(2, Math.hypot((s.lat - replay.field.lat) * 111, (s.lng - replay.field.lng) * 102) * 1.3)
       const arc = [-0.5, -0.25, 0, 0.25, 0.5].map((f) => offset(s.lat, s.lng, downwind + f * s.coneDeg, length))
-      L.polygon([[s.lat, s.lng], ...arc], { color: '#b25d0c', weight: 1, fillOpacity: reaches ? 0.45 : 0.1 }).addTo(layer)
+      L.polygon([[s.lat, s.lng], ...arc], { color: '#9a5009', weight: 1, fillOpacity: reaches ? 0.45 : 0.1 }).addTo(layer)
       L.circleMarker([s.lat, s.lng], { radius: 7, color: '#6b1a15', fillOpacity: 0.9 }).bindTooltip(s.name).addTo(layer)
     }
     L.circleMarker([replay.field.lat, replay.field.lng], { radius: 10, color: '#1d3b29', fillColor: hour.sourceIds.length ? '#a62a22' : '#2f7d3f', fillOpacity: 1 })
@@ -56,7 +56,7 @@ export default function PlumeMap({ replay }: { replay: Replay }) {
   if (!hour) return null
   const reached = replay.hours.filter((h) => h.sourceIds.length).length
   return (
-    <section className="card grid gap-3" aria-label="Wind replay">
+    <section className="card grid gap-3" aria-label={label}>
       <h2 className="m-0 text-[1.15rem] font-semibold">Wind replay, past 7 days · বাতাসের হিসাব</h2>
       <p className="m-0 text-[14px]">The plot was downwind of a source for <b>{reached}</b> of {replay.hours.length} hours.</p>
       <div ref={box} className="isolate h-80 rounded-lg bg-[var(--surface-2)]" />

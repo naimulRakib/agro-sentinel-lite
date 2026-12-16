@@ -21,9 +21,9 @@ export default function DemoPage() {
           <section key={s.id} className="grid gap-3">
             <h2 className="m-0 text-[1.2rem] font-semibold">{s.title}</h2>
             <p className="m-0 text-[14px] text-[var(--ink-2)]">{s.story}</p>
-            <ScanVerdict result={verdict} />
-            <WhyPanel verdict={verdict} sources={exposure.sources} />
-            {s.evidence.sources.length > 0 && <PlumeMap replay={buildReplay(s.evidence.field, s.evidence.sources, s.evidence.weather, s.evidence.now)} />}
+            <ScanVerdict result={verdict} label={`Scan result: ${s.title}`} />
+            <WhyPanel verdict={verdict} sources={exposure.sources} label={`Why this result: ${s.title}`} />
+            {s.evidence.sources.length > 0 && <PlumeMap replay={buildReplay(s.evidence.field, s.evidence.sources, s.evidence.weather, s.evidence.now)} label={`Wind replay: ${s.title}`} />}
           </section>
         )
       })}

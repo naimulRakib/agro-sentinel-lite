@@ -77,10 +77,10 @@ export default function ConditionTiles(p: Props) {
 function Tile({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
     <section className="grid content-start gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-white p-4" aria-label={label}>
-      <h3 className="flex items-center gap-2 font-[family-name:var(--nf-body)] text-[13px] font-semibold text-[var(--ink-3)]">
+      <h2 className="flex items-center gap-2 font-[family-name:var(--nf-body)] text-[13px] font-semibold text-[var(--ink-3)]">
         <span className="grid h-7 w-7 place-items-center rounded-md bg-[var(--surface-2)] text-[var(--ink-2)]">{icon}</span>
         {label}
-      </h3>
+      </h2>
       {children}
     </section>
   )

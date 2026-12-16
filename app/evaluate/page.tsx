@@ -36,7 +36,7 @@ export default async function EvaluatePage() {
           <div className="card overflow-x-auto">
             <table className="w-full text-center text-[13px]">
               <caption className="pb-2 text-left">Rows: true disease. Columns: answer given.</caption>
-              <thead><tr><th />{report.columns.map((c) => <th key={c} scope="col" className="p-1">{c.replaceAll('_', ' ')}</th>)}</tr></thead>
+              <thead><tr><th scope="col"><span className="visually-hidden">Actual cause</span></th>{report.columns.map((c) => <th key={c} scope="col" className="p-1">{c.replaceAll('_', ' ')}</th>)}</tr></thead>
               <tbody>{report.matrix.map((row) => <tr key={row.truth}><th scope="row" className="p-1 text-left">{row.truth.replaceAll('_', ' ')}</th>{row.counts.map((n, i) => <td key={report.columns[i]} className="p-1">{n}</td>)}</tr>)}</tbody>
             </table>
           </div>

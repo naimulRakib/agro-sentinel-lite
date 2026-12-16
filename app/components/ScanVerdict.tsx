@@ -52,7 +52,7 @@ function resolveCause(v: VerdictInput): Cause {
   return 'unknown'
 }
 
-export default function ScanVerdict({ result }: { result: VerdictInput }) {
+export default function ScanVerdict({ result, label = 'Scan result' }: { result: VerdictInput; label?: string }) {
   const cause = resolveCause(result)
   const c = CAUSE[cause]
   const scores = [
@@ -80,7 +80,7 @@ export default function ScanVerdict({ result }: { result: VerdictInput }) {
             style: { background: 'var(--warn-soft)', borderColor: '#ecc98a', color: '#5c3300' } }
 
   return (
-    <section aria-label="Scan result" className="overflow-hidden rounded-[14px] border bg-white" style={{ borderColor: c.edge }}>
+    <section aria-label={label} className="overflow-hidden rounded-[14px] border bg-white" style={{ borderColor: c.edge }}>
       {/* Verdict header */}
       <div className="grid gap-4 p-5 sm:p-6 md:grid-cols-[1fr_auto] md:items-start" style={{ background: c.soft }}>
         <div className="grid gap-2">
