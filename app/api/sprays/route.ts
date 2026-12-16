@@ -11,6 +11,7 @@ export const POST = authed(async (session, request) => {
   if (!parsed.success) return fail('invalid', 400)
   const { farmId, product } = parsed.data
   if (!(await db.farm.findFirst({ where: { id: farmId, userId: session.userId } }))) return fail('not_found', 404)
+  if ((await db.sprayEvent.count({ where: { farmId: farmId } })) >= 2000) return fail('limit', 409)
   await db.sprayEvent.create({ data: { farmId, product, at: new Date() } })
   return NextResponse.json({ ok: true }, { status: 201 })
 })

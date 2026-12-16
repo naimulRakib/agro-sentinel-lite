@@ -25,10 +25,12 @@ const reading = z.preprocess((v) => (v === '' || v == null ? undefined : v), z.c
 /** Lab values in mg/L; at least one metal is needed. */
 export const labResultSchema = z.object({
   farmId: z.string().min(1).max(40),
-  takenOn: z.coerce.date().min(new Date('2000-01-01')).max(new Date(Date.now() + 86_400_000)),
+  // The upper bound is checked on each request below: a bound built here would freeze at server start.
+  takenOn: z.coerce.date().min(new Date('2000-01-01')),
   lab: z.string().trim().max(80).optional(),
   arsenic: reading, cadmium: reading, chromium: reading, lead: reading,
 }).refine((r) => [r.arsenic, r.cadmium, r.chromium, r.lead].some((v) => v !== undefined))
+  .refine((r) => r.takenOn.getTime() <= Date.now() + 86_400_000) // a day of slack for time zones
 
 export const surveySchema = z.object({
   farmId: z.string().min(1).max(40),
