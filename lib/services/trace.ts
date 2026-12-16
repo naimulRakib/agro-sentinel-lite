@@ -9,5 +9,7 @@ export interface StoredTrace {
   weatherAt: string | null
   surveyed: boolean
   photoAnalysed: boolean
+  photoCached?: boolean // the photo analysis was reused from an earlier scan of the same photo
+  stages?: { name: string; ms: number }[] // how long each step took
   replay?: Replay // absent on scans made before the map existed
 }

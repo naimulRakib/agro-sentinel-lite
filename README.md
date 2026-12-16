@@ -20,6 +20,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Plan for each plot: what to test (soil, grain, tubewell) and watch, from its water source, mapped industry and smoke exposure, each item citing the research it rests on
 - Disease-weather indicator for blast and sheath blight (a rule of thumb, not a forecast)
 - Officers sign in (`officer1@gmail.com`), see only shared scans from their own district without names, and confirm or correct the cause; the confirmations are counted separately on `/evaluate`
+- The same photo is never analysed twice: the photo model's answer is cached by a hash of the photo, model and prompt, so a repeat costs nothing and answers in milliseconds. Each result page shows how long each step took
 - Every photo scan stores the model's token counts, so `/evaluate` shows what a scan really costs
 - Farmers can record what an officer found; `/evaluate` shows agreement and test accuracy
 - Installable as an app

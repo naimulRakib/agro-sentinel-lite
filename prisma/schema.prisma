@@ -70,6 +70,14 @@ model Disease {
   remedyBn          String
 }
 
+/// The photo model's answer for one exact photo, so the same photo is never paid for twice.
+/// Holds only model output, keyed by a hash of the photo + model + prompt; no user data.
+model VisionCache {
+  key        String   @id
+  resultJson Json
+  createdAt  DateTime @default(now())
+}
+
 model WeatherCache {
   gridCell   String   @id
   fetchedAt  DateTime

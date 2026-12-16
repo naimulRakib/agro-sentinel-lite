@@ -18,7 +18,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   const session = await requireSession()
   const scan = await db.scan.findFirst({ where: { id: (await params).id, userId: session.userId }, include: { farm: true } })
   if (!scan?.trace) notFound()
-  const { verdict, sources, weatherAt, surveyed, photoAnalysed, replay } = scan.trace as unknown as StoredTrace
+  const { verdict, sources, weatherAt, surveyed, photoAnalysed, photoCached, stages, replay } = scan.trace as unknown as StoredTrace
 
   const previous = await db.scan.findFirst({
     where: { farmId: scan.farmId, id: { not: scan.id }, createdAt: { lt: scan.createdAt, gte: new Date(scan.createdAt.getTime() - FOLLOW_UP.windowDays * 86_400_000) } },
@@ -54,6 +54,13 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </section>
       )}
       <WhyPanel verdict={verdict} sources={sources} />
+      {stages && stages.length > 0 && (
+        <section className="card grid gap-1">
+          <h2 className="m-0 text-[1.1rem] font-semibold">How this result was made</h2>
+          {[...stages].sort((a, b) => b.ms - a.ms).map((s) => <p key={s.name} className="m-0 flex justify-between text-[14px]"><span>{s.name}{s.name === 'Photo analysis' && photoCached ? ' (reused from an earlier scan of this photo)' : ''}</span><span className="mono">{s.ms} ms</span></p>)}
+          <p className="m-0 text-[13px] text-[var(--ink-3)]">Steps ran at the same time where they could, so the times do not add up to the total wait.</p>
+        </section>
+      )}
       {replay && <PlumeMap replay={replay} />}
       {scan.verifiedAt && scan.officerCause
         ? <p className="card m-0 text-[14px]">An agriculture officer confirmed this on {scan.verifiedAt.toISOString().slice(0, 10)}: {scan.officerCause === 'biotic' ? 'crop disease' : scan.officerCause === 'abiotic' ? 'smoke or chemical damage' : 'heavy metal'}. · কৃষি কর্মকর্তা নিশ্চিত করেছেন</p>

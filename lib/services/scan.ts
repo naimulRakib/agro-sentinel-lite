@@ -7,7 +7,9 @@ import type { MetalInput } from '../engine/metal'
 import { diagnose, type Photo } from '../engine/pipeline'
 import { buildReplay } from '../engine/replay'
 import { ABIOTIC, EXPOSURE, SPRAY } from '../engine/thresholds'
-import { analyseWithGemini } from '../vision/gemini'
+import { visionSchema } from '../vision/schema'
+import { analyseWithGemini, visionCacheKey, type VisionUsage } from '../vision/gemini'
+import type { VisionResult } from '../vision/schema'
 import { getWeather } from '../weather/openMeteo'
 import { latestWaterTest } from './conditions'
 import { deleteImage, saveImage } from './images'
@@ -24,16 +26,36 @@ async function neighbourDrift(farm: Farm, now: Date) {
   return events.some((e) => distanceKm(farm, e.farm) <= SPRAY.driftRadiusKm)
 }
 
+/** Reuses the stored answer for an identical photo; otherwise asks the model and stores the answer. */
+async function analysePhoto(image: Buffer, mime: string, diseases: Parameters<typeof analyseWithGemini>[2]): Promise<{ result: VisionResult | null; usage: VisionUsage | null; cached: boolean }> {
+  const key = process.env.GEMINI_API_KEY ? visionCacheKey(image, diseases) : null
+  if (key) {
+    const hit = await db.visionCache.findUnique({ where: { key } }).catch(() => null)
+    const parsed = hit && visionSchema.safeParse(hit.resultJson)
+    if (parsed?.success) return { result: parsed.data, usage: null, cached: true }
+  }
+  const { result, usage } = await analyseWithGemini(image, mime, diseases)
+  if (key && result) await db.visionCache.upsert({ where: { key }, update: {}, create: { key, resultJson: JSON.parse(JSON.stringify(result)) } }).catch(() => null)
+  return { result, usage, cached: false }
+}
+
+/** Runs a step and records how long it took, for the "how this was made" card. */
+function timed<T>(stages: { name: string; ms: number }[], name: string, work: Promise<T>): Promise<T> {
+  const started = Date.now()
+  return work.finally(() => stages.push({ name, ms: Date.now() - started }))
+}
+
 /** Gathers the evidence, asks the engine, stores the result. The caller has checked ownership. */
 export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer; mime: string; ext: string }, consentShare: boolean) {
   const now = new Date()
   const diseases = await db.disease.findMany()
   // Only real, decided scans from this plot count as history.
+  const stages: { name: string; ms: number }[] = []
   const history = { farmId: farm.id, isDemoData: false, abstained: false }
 
-  const [{ result: vision, usage }, weather, sources, zone, survey, drift, abioticScans30d, metalScans90d, waterTest] = await Promise.all([
-    analyseWithGemini(image.bytes, image.mime, diseases),
-    getWeather(farm.lat, farm.lng),
+  const [{ result: vision, usage, cached }, weather, sources, zone, survey, drift, abioticScans30d, metalScans90d, waterTest] = await Promise.all([
+    timed(stages, 'Photo analysis', analysePhoto(image.bytes, image.mime, diseases)),
+    timed(stages, 'Weather, last 7 days', getWeather(farm.lat, farm.lng)),
     db.factory.findMany(),
     db.zoneRisk.findUnique({ where: { district: farm.district } }),
     db.survey.findUnique({ where: { farmId_weekIso: { farmId: farm.id, weekIso: isoWeek(now) } } }),
@@ -53,6 +75,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
   }
 
   const plumeSources = sources.map((s) => ({ ...s, activeMonths: s.activeMonths as number[] }))
+  const engineStart = Date.now()
   const { verdict, exposure } = diagnose({
     field: farm,
     sources: plumeSources,
@@ -72,6 +95,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     waterTest,
   })
 
+  stages.push({ name: 'Smoke, metal and disease scoring', ms: Date.now() - engineStart })
   const imagePath = await saveImage(image.bytes, image.ext)
   try {
     return await db.scan.create({
@@ -100,6 +124,8 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
           weatherAt: weather.fetchedAt,
           surveyed: Boolean(survey),
           photoAnalysed: vision !== null,
+          photoCached: cached,
+          stages,
           replay: weather.fetchedAt ? buildReplay(farm, plumeSources, weather.hours, now) : undefined,
         } satisfies Omit<StoredTrace, 'weatherAt'> & { weatherAt: Date | null })),
         verdictBn: verdict.final_diagnosis,

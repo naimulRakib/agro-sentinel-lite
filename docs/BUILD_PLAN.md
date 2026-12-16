@@ -36,6 +36,8 @@
 | 9 | **Offline-first PWA**: scans are queued in IndexedDB when offline and replayed later | Matches rural reality | P2 |
 | 10 | **Demo mode**: recorded vision and weather results for 3 scripted cases, so the demo runs without internet | Protects the 35% "working product" score | P0 |
 
+**Update 2026-12-16:** a diagnosis cache and a per-step timing view were built (own code). SoilGrids was tried and rejected: its API took 7 s and returned empty values for most Bangladesh points, so it would make scans slow and flaky.
+
 **Out of scope, to avoid spreading too thin:** GreenHydra's six-agent pipeline, RAG over pgvector, the diagnosis cache, and SoilGrids live calls. Feature 1 covers the substance of those. Mention RAG as future work.
 
 ---
