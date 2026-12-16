@@ -42,6 +42,7 @@ export default async function DataPage() {
         <pre className="mono m-0 overflow-x-auto whitespace-pre-wrap text-[13px]">{`curl -H "x-api-key: <your key>" \\
   "<this site>/api/partner/feed?days=30&format=csv&district=Gazipur"`}</pre>
         <p className="m-0 text-[13px] text-[var(--ink-3)]">JSON by default; <span className="mono">format=csv</span> for a spreadsheet. Up to 90 days. A key works only for its licensed districts.</p>
+        <p className="m-0 text-[14px]">An AI assistant can use the same key over the Model Context Protocol at <span className="mono">/api/mcp</span> (header <span className="mono">Authorization: Bearer &lt;your key&gt;</span>). It has two read-only tools: area reports and the cited guidance library.</p>
       </section>
 
       {canIssue ? (
