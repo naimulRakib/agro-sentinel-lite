@@ -39,7 +39,7 @@ export function siteKind(name: string): string {
   return 'শিল্প স্থাপনা'
 }
 
-const DISTRICT_BN: Record<string, string> = { dhaka: 'ঢাকা', gazipur: 'গাজীপুর', narayanganj: 'নারায়ণগঞ্জ', narsingdi: 'নরসিংদী', manikganj: 'মানিকগঞ্জ', munshiganj: 'মুন্সিগঞ্জ', tangail: 'টাঙ্গাইল', mymensingh: 'ময়মনসিংহ' }
+const DISTRICT_BN: Record<string, string> = { dhaka: 'ঢাকা', gazipur: 'গাজীপুর', narayanganj: 'নারায়ণগঞ্জ', narsingdi: 'নরসিংদী', manikganj: 'মানিকগঞ্জ', munshiganj: 'মুন্সিগঞ্জ', tangail: 'টাঙ্গাইল', mymensingh: 'ময়মনসিংহ', other: 'অন্যান্য' }
 /** Farmers type the district, so an unknown spelling is kept as typed. */
 export const districtBn = (name: string) => DISTRICT_BN[name.trim().toLowerCase()] ?? name
 

@@ -1,12 +1,14 @@
 import Logo from './Logo'
+import type { Lang } from '@/lib/i18n/text'
 
 /**
  * Two-panel sign-in layout. The left panel (desktop only) restates what the
  * product does in the three cause colours; the right panel holds the form.
  */
 export default function AuthShell({
-  title, titleBn, subtitle, children, footer,
+  title, titleBn, subtitle, children, footer, lang = 'en',
 }: {
+  lang?: Lang
   title: string
   titleBn: string
   subtitle: string
@@ -26,18 +28,22 @@ export default function AuthShell({
         <div className="relative grid gap-6">
           <Logo size={40} />
           <h2 className="font-[family-name:var(--font-display)] text-[2.2rem] font-bold leading-[1.1] !text-white">
-            Is it disease, chemical burn, or heavy metal?
+            {lang === 'bn' ? 'রোগ, রাসায়নিকের পোড়া, নাকি ভারী ধাতু?' : 'Is it disease, chemical burn, or heavy metal?'}
           </h2>
           <p className="max-w-sm text-[16px] leading-relaxed text-white/80">
-            Photograph a leaf. AgroSentinel adds the wind, the factories nearby and the soil evidence, then tells you what is most likely, and how to confirm it.
+            {lang === 'bn' ? 'পাতার ছবি তুলুন। AgroSentinel বাতাস, আশপাশের কারখানা ও মাটির তথ্য মিলিয়ে সবচেয়ে সম্ভাব্য কারণ ও নিশ্চিত হওয়ার উপায় বলে।' : 'Photograph a leaf. AgroSentinel adds the wind, the factories nearby and the soil evidence, then tells you what is most likely, and how to confirm it.'}
           </p>
         </div>
         <ul className="relative grid gap-3 text-[15px]">
-          {([
+          {(lang === 'bn' ? [
+            ['#7cc98a', 'ফসলের রোগ', 'স্পোর, গোল দাগ, ছড়ায়'],
+            ['#f0a45a', 'রাসায়নিক পোড়া', 'আগা ফ্যাকাশে, উৎসের দিক থেকে বাতাস'],
+            ['#b3a8ee', 'ভারী ধাতু', 'পাতা ফ্যাকাশে, দূষিত পানি'],
+          ] : [
             ['#7cc98a', 'Crop disease', 'spores, rings, spreading'],
             ['#f0a45a', 'Chemical burn', 'bleached tips, wind from a source'],
             ['#b3a8ee', 'Heavy metal', 'pale leaves, contaminated water'],
-          ] as const).map(([c, name, hint]) => (
+          ]).map(([c, name, hint]) => (
             <li key={name} className="flex items-baseline gap-3">
               <span className="h-2.5 w-2.5 shrink-0 translate-y-px rounded-full" style={{ background: c }} aria-hidden />
               <span><b className="font-semibold">{name}</b> <span className="text-white/65">· {hint}</span></span>
@@ -50,8 +56,8 @@ export default function AuthShell({
         <div className="w-full max-w-[26rem]">
           <div className="mb-7 grid gap-1.5">
             <div className="mb-3 lg:hidden"><Logo size={36} /></div>
-            <h1 className="font-[family-name:var(--font-display)] text-[1.9rem] font-bold leading-tight">{title}</h1>
-            <p lang="bn" className="text-[15px] font-medium text-[var(--ink-3)]">{titleBn}</p>
+            <h1 className="font-[family-name:var(--font-display)] text-[1.9rem] font-bold leading-tight">{lang === 'bn' ? titleBn : title}</h1>
+            {lang === 'en' && <p lang="bn" className="text-[15px] font-medium text-[var(--ink-3)]">{titleBn}</p>}
             <p className="mt-1 text-[15px] text-[var(--ink-2)]">{subtitle}</p>
           </div>
           <div className="rounded-[14px] border border-[var(--line)] bg-white p-6 shadow-[var(--shadow-1)]">{children}</div>
@@ -63,15 +69,16 @@ export default function AuthShell({
 }
 
 export function Field({
-  label, labelBn, name, type, placeholder, autoComplete, hint,
+  label, labelBn, name, type, placeholder, autoComplete, hint, lang = 'en',
 }: {
+  lang?: Lang
   label: string; labelBn: string; name: string; type: string
   placeholder?: string; autoComplete?: string; hint?: string
 }) {
   return (
     <div>
       <label htmlFor={name} className="form-label">
-        {label} <span lang="bn" className="font-normal text-[var(--ink-3)]">· {labelBn}</span>
+        {lang === 'bn' ? labelBn : <>{label} <span lang="bn" className="font-normal text-[var(--ink-3)]">· {labelBn}</span></>}
       </label>
       <input id={name} name={name} type={type} required placeholder={placeholder} autoComplete={autoComplete} className="form-input" />
       {hint && <p className="mt-1.5 text-xs text-[var(--ink-3)]">{hint}</p>}

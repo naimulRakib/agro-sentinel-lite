@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { pick, type Lang } from '@/lib/i18n/text'
 
 const CHECKS = [
   ['smokeSeen', 'Did you see smoke over the field this week?', 'এই সপ্তাহে জমিতে ধোঁয়া দেখেছেন?'],
@@ -17,7 +18,10 @@ const SELECTS = [
   ['yellowing', 'Where are the leaves turning yellow?', 'পাতা কোথায় হলুদ হচ্ছে?', [['none', 'Nowhere · কোথাও না'], ['tips', 'At the tips · আগায়'], ['between_veins', 'Between the veins · শিরার মাঝে']]],
 ] as const
 
-export default function SurveyForm({ farms }: { farms: { id: string; name: string }[] }) {
+export default function SurveyForm({ farms, lang = 'en' }: { farms: { id: string; name: string }[]; lang?: Lang }) {
+  const t = pick(lang)
+  /** Option labels are written "English · বাংলা". */
+  const option = (label: string) => (lang === 'bn' ? label.split(' · ')[1] : label)
   const [message, setMessage] = useState<string>()
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -27,26 +31,26 @@ export default function SurveyForm({ farms }: { farms: { id: string; name: strin
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))),
     }).catch(() => null)
-    setMessage(response?.ok ? 'Saved for this week. · এই সপ্তাহের উত্তর রাখা হয়েছে' : 'Could not save. Try again. · আবার চেষ্টা করুন')
+    setMessage(response?.ok ? t('Saved for this week. · এই সপ্তাহের উত্তর রাখা হয়েছে', 'এই সপ্তাহের উত্তর রাখা হয়েছে') : t('Could not save. Try again. · আবার চেষ্টা করুন', 'রাখা যায়নি। আবার চেষ্টা করুন'))
   }
 
   return (
     <form method="post" onSubmit={submit} onChange={() => setMessage(undefined)} className="card grid gap-4">
-      <label className="grid gap-1.5 text-[14px] font-medium">Plot · জমি
+      <label className="grid gap-1.5 text-[14px] font-medium">{t('Plot · জমি', 'জমি')}
         <select className="form-input" name="farmId">{farms.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
       </label>
       {CHECKS.map(([name, en, bn]) => (
-        <label key={name} className="flex gap-3 text-[15px]"><input type="checkbox" name={name} /> <span>{en}<br /><span lang="bn">{bn}</span></span></label>
+        <label key={name} className="flex gap-3 text-[15px]"><input type="checkbox" name={name} /> <span>{lang === 'en' && <>{en}<br /></>}<span lang="bn">{bn}</span></span></label>
       ))}
       {SELECTS.map(([name, en, bn, options]) => (
-        <label key={name} className="grid gap-1.5 text-[14px] font-medium">{en}<span lang="bn" className="font-normal">{bn}</span>
+        <label key={name} className="grid gap-1.5 text-[14px] font-medium">{lang === 'en' && en}<span lang="bn" className="font-normal">{bn}</span>
           <select className="form-input" name={name} defaultValue="">
-            <option value="">No answer · উত্তর নেই</option>
-            {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            <option value="">{option('No answer · উত্তর নেই')}</option>
+            {options.map(([v, l]) => <option key={v} value={v}>{option(l)}</option>)}
           </select>
         </label>
       ))}
-      <button className="btn-primary" style={{ minHeight: 48 }}>Save answers</button>
+      <button className="btn-primary" style={{ minHeight: 48 }}>{t('Save answers', 'উত্তর রাখুন')}</button>
       <p role="status" className="m-0 text-[14px]">{message}</p>
     </form>
   )

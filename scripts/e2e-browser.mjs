@@ -197,6 +197,32 @@ await step('officer note and dashboard history cards render with data', async ()
   await page.getByText('Smoke or chemical').first().waitFor()
 })
 
+await step('complaint letter opens in Bangla for a pollution result only', async () => {
+  await page.goto(scanUrl)
+  const link = page.getByRole('link', { name: /Complaint letter/ })
+  if (await link.count()) {
+    await link.click()
+    await page.getByText('বিষয়:').waitFor()
+    await page.getByText('পরীক্ষাগারের ফলাফল নয়').waitFor()
+  } else {
+    const r = await page.goto(`${scanUrl}/complaint`)
+    assert.equal(r.status(), 404)
+  }
+})
+
+await step('language switch turns the farmer screens to Bangla and back', async () => {
+  await page.goto(`${BASE}/dashboard`)
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'বাংলায় দেখুন' }).click()])
+  await page.getByText('স্প্রে করার আবহাওয়া').waitFor()
+  await page.goto(scanUrl)
+  await page.getByText('কেন এই ফল').first().waitFor()
+  await page.goto(`${BASE}/survey`)
+  await page.getByRole('button', { name: 'উত্তর রাখুন' }).click()
+  await page.getByText('এই সপ্তাহের উত্তর রাখা হয়েছে').waitFor()
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'View in English' }).click()])
+  await page.getByRole('button', { name: 'Save answers' }).waitFor()
+})
+
 await step('account export downloads without secrets', async () => {
   const r = await ctx.request.get(`${BASE}/api/account/export`)
   const t = await r.text()

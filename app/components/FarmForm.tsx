@@ -1,11 +1,15 @@
 'use client'
 import { useState } from 'react'
+import { districtBn } from '@/lib/engine/complaint'
 import { DISTRICTS, WATER } from '@/lib/services/farmSchema'
 import { FormError } from './AuthShell'
+import { pick, type Lang } from '@/lib/i18n/text'
 
 const WATER_LABEL = { tubewell: 'Tube well · টিউবওয়েল', canal: 'Canal · খাল', river: 'River · নদী', rain: 'Rain · বৃষ্টি' }
 
-export default function FarmForm() {
+export default function FarmForm({ lang = 'en' }: { lang?: Lang }) {
+  const t = pick(lang)
+  const half = (label: string) => (lang === 'bn' ? label.split(' · ')[1] : label)
   const [position, setPosition] = useState({ lat: '', lng: '' })
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
@@ -13,7 +17,7 @@ export default function FarmForm() {
   function locate() {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => setPosition({ lat: coords.latitude.toFixed(5), lng: coords.longitude.toFixed(5) }),
-      () => setError('Location is not available. Type the coordinates instead. · অবস্থান পাওয়া যায়নি'),
+      () => setError(t('Location is not available. Type the coordinates instead. · অবস্থান পাওয়া যায়নি', 'অবস্থান পাওয়া যায়নি। অক্ষাংশ ও দ্রাঘিমাংশ লিখুন')),
     )
   }
 
@@ -26,7 +30,7 @@ export default function FarmForm() {
       body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))),
     }).catch(() => null)
     if (response?.ok) return window.location.assign('/dashboard')
-    setError('Could not save. Check the values: the location must be in Bangladesh. · তথ্যগুলো দেখুন')
+    setError(t('Could not save. Check the values: the location must be in Bangladesh. · তথ্যগুলো দেখুন', 'রাখা যায়নি। তথ্যগুলো দেখুন: অবস্থান বাংলাদেশের ভেতরে হতে হবে'))
     setBusy(false)
   }
 
@@ -34,26 +38,26 @@ export default function FarmForm() {
   return (
     <form method="post" onSubmit={submit} className="card grid gap-4">
       <FormError message={error} />
-      <label className={label}>Plot name · জমির নাম <input className="form-input" name="name" required minLength={2} maxLength={60} /></label>
-      <label className={label}>District · জেলা
-        <select className="form-input" name="district">{DISTRICTS.map((d) => <option key={d}>{d}</option>)}</select>
+      <label className={label}>{t('Plot name · জমির নাম', 'জমির নাম')} <input className="form-input" name="name" required minLength={2} maxLength={60} /></label>
+      <label className={label}>{t('District · জেলা', 'জেলা')}
+        <select className="form-input" name="district">{DISTRICTS.map((d) => <option key={d} value={d}>{t<string>(d, districtBn(d))}</option>)}</select>
       </label>
-      <button type="button" onClick={locate} className="btn-secondary">Use my location · আমার অবস্থান</button>
+      <button type="button" onClick={locate} className="btn-secondary">{t('Use my location · আমার অবস্থান', 'আমার অবস্থান নিন')}</button>
       <div className="grid grid-cols-2 gap-3">
         {(['lat', 'lng'] as const).map((k) => (
-          <label key={k} className={label}>{k === 'lat' ? 'Latitude' : 'Longitude'}
+          <label key={k} className={label}>{k === 'lat' ? t('Latitude', 'অক্ষাংশ') : t('Longitude', 'দ্রাঘিমাংশ')}
             <input className="form-input" name={k} required inputMode="decimal" value={position[k]} onChange={(e) => setPosition({ ...position, [k]: e.target.value })} />
           </label>
         ))}
       </div>
-      <label className={label}>Area in decimals · শতাংশ <input className="form-input" name="areaDecimal" type="number" min={1} step="any" required /></label>
-      <label className={label}>Irrigation water · সেচের পানি
-        <select className="form-input" name="irrigationSource">{WATER.map((w) => <option key={w} value={w}>{WATER_LABEL[w]}</option>)}</select>
+      <label className={label}>{t('Area in decimals · শতাংশ', 'জমির পরিমাণ (শতাংশ)')} <input className="form-input" name="areaDecimal" type="number" min={1} step="any" required /></label>
+      <label className={label}>{t('Irrigation water · সেচের পানি', 'সেচের পানি')}
+        <select className="form-input" name="irrigationSource">{WATER.map((w) => <option key={w} value={w}>{half(WATER_LABEL[w])}</option>)}</select>
       </label>
-      <label className={label}>Soil pH, if tested · মাটির pH <input className="form-input" name="soilPh" type="number" min={3} max={10} step="0.1" /></label>
-      <label className="flex gap-2 text-[14px]"><input type="checkbox" name="canalContaminated" /> Factory waste reaches our water · পানিতে কারখানার বর্জ্য আসে</label>
-      <label className="flex gap-2 text-[14px]"><input type="checkbox" name="neighbourSameProblem" /> Neighbours have the same damage · পাশের জমিতেও একই সমস্যা</label>
-      <button className="btn-primary" disabled={busy} style={{ minHeight: 48 }}>{busy ? 'Saving…' : 'Save plot'}</button>
+      <label className={label}>{t('Soil pH, if tested · মাটির pH', 'মাটির pH (পরীক্ষা করা থাকলে)')} <input className="form-input" name="soilPh" type="number" min={3} max={10} step="0.1" /></label>
+      <label className="flex gap-2 text-[14px]"><input type="checkbox" name="canalContaminated" /> {t('Factory waste reaches our water · পানিতে কারখানার বর্জ্য আসে', 'পানিতে কারখানার বর্জ্য আসে')}</label>
+      <label className="flex gap-2 text-[14px]"><input type="checkbox" name="neighbourSameProblem" /> {t('Neighbours have the same damage · পাশের জমিতেও একই সমস্যা', 'পাশের জমিতেও একই সমস্যা')}</label>
+      <button className="btn-primary" disabled={busy} style={{ minHeight: 48 }}>{busy ? t('Saving…', 'রাখা হচ্ছে…') : t('Save plot', 'জমি রাখুন')}</button>
     </form>
   )
 }
