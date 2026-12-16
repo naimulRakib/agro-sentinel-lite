@@ -23,6 +23,10 @@ Rubric: working product 35%, business model 30%, AI integration 15%, problem/SDG
 | Supabase/PostGIS, pgvector RAG, MCP server, satellite water, field-observation app | — | **No.** Big, risky, and not worth points this week |
 | SoilGrids pH | Tried Dec 16: 7 s and empty for most points | **No** |
 
+## Progress (Dec 16)
+
+Done and pushed, CI green: **D** blind labelling, **I** 95% ranges, **A** partner feeds, **B** Gaussian plume, **C** second opinion. Next: E, F, H, then G and the deck/demo refresh.
+
 ## Build order
 
 | Day | Item | Score it lifts | Done when |
@@ -46,7 +50,7 @@ Cut order if time runs short: G, then F, then H. Never cut A, B or D.
 
 1. Kiln case: scan → "don't spray" → plume with stability class and hours exposed → second opinion agrees.
 2. Blast case: disease signs, spray-safe window.
-3. Ambiguous photo: "not sure", and the second opinion is also uncertain.
+3. Ambiguous photo: the rules say "not sure"; the second opinion leans to chemical and says how to check (weeds on the smoke side). Two methods, shown side by side, neither overclaiming.
 4. Officer labels a scan blind, then sees the app's answer; `/evaluate` counts it.
 5. Partner feed: an insurer key pulls the district feed as CSV; show it has no names or coordinates; the export log entry.
 6. `/research`: every number links to its code; measured cost per scan.
