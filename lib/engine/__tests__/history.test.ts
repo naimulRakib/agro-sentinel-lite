@@ -53,3 +53,14 @@ describe('repeat pattern in the plan', () => {
     expect(plotPlan({ ...facts, repeatedPattern: false }).map((i) => i.id)).not.toContain('repeat-record')
   })
 })
+
+describe('tubewell water with no district arsenic record', () => {
+  const facts = { irrigationSource: 'tubewell', canalContaminated: false, soilPh: 6, exposureLevel: 0, nearestKm: {} }
+  it('suggests a water test instead of guessing a risk', () => {
+    expect(plotPlan({ ...facts, arsenicRisk: null }).map((i) => i.id)).toContain('tubewell-test')
+  })
+  it('does not add it once a district category is known, or for other water sources', () => {
+    expect(plotPlan({ ...facts, arsenicRisk: 'high' }).map((i) => i.id)).not.toContain('tubewell-test')
+    expect(plotPlan({ ...facts, irrigationSource: 'rain', arsenicRisk: null }).map((i) => i.id)).not.toContain('tubewell-test')
+  })
+})

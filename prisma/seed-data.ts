@@ -1,7 +1,9 @@
 /**
  * Reference and demo data.
  * - Pollution sources are not here: they come from OpenStreetMap (data/osm-sources.json).
- * - District arsenic categories are placeholders until checked against the DPHE/BGS (2001) survey.
+ * - District arsenic categories are empty on purpose: the earlier values were placeholders with no source,
+ *   and they changed scores and plans. Fill ZONES only from the DPHE/BGS 2001 survey (a CSV of 3,534
+ *   boreholes in 61 districts is on the BGS website; BGS asks users to acknowledge it).
  * - Disease notes are drafts to be checked against BRRI extension material. They name no
  *   chemical or dose: the farmer is referred to the agriculture officer for that.
  */
@@ -46,11 +48,7 @@ export const DISEASES = [
     remedyBn: `জমির পানি মাঝে মাঝে নামিয়ে দিন, নাড়া সরান। ${OFFICER}` },
 ]
 
-export const ZONES = [
-  { district: 'Dhaka', arsenicRisk: 'low', knownMetals: ['chromium', 'cadmium'] },
-  { district: 'Gazipur', arsenicRisk: 'low', knownMetals: ['cadmium'] },
-  { district: 'Narayanganj', arsenicRisk: 'medium', knownMetals: ['arsenic', 'chromium'] },
-]
+export const ZONES: { district: string; arsenicRisk: 'low' | 'medium' | 'high'; knownMetals: string[] }[] = []
 
 export const FARMS = [
   { name: 'Savar plot (demo)', district: 'Dhaka', lat: 23.858, lng: 90.266, areaDecimal: 33, irrigationSource: 'tubewell', canalContaminated: false },

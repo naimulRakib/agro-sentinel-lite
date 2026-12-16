@@ -20,6 +20,7 @@ async function main() {
   })
 
   for (const d of DISEASES) await db.disease.upsert({ where: { id: d.id }, update: d, create: d })
+  await db.zoneRisk.deleteMany() // drops the unsourced placeholder rows an older seed may have left
   for (const z of ZONES) await db.zoneRisk.upsert({ where: { district: z.district }, update: z, create: z })
 
   await db.factory.deleteMany()

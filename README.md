@@ -76,7 +76,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 
 - **Disease naming from a photo does not work reliably.** Showing Gemini three labelled examples per disease lifted it from 4 to 18 of 47 field photos, still too low, and its confidence did not separate right from wrong (`data/gemini-examples-eval.json`). Earlier results: 6 of 70 on Bangladeshi field photos (Dhan-Shomadhan, CC BY 4.0; `data/evaluation.json`), 20 of 39 on close-ups (UCI Rice Leaf Diseases, CC BY 4.0; `data/evaluation-uci.json`). So the app reports signs of disease and never names one.
 - Smoke and heavy-metal scoring are unmeasured. The water limits are FAO's long-term irrigation guidelines (stated by FAO to be conservative), not drinking-water or food-safety limits, and a result is typed in by the farmer, not verified. Scores are heuristics, not probabilities.
-- Pollution sources are real OpenStreetMap features, but a mapped site may not be operating, mapping is incomplete, and the emission weights are our own guesses. Demo plots are illustrative. District arsenic categories and disease notes are drafts not yet checked against DPHE/BRRI sources.
+- Pollution sources are real OpenStreetMap features, but a mapped site may not be operating, mapping is incomplete, and the emission weights are our own guesses. Demo plots are illustrative. District arsenic categories are not used: the earlier values had no source, so they were removed, and a tubewell plot is told to get its water tested instead (the DPHE/BGS 2001 survey has district data, to be loaded when its licence terms are confirmed). Disease notes are drafts not yet checked against BRRI sources.
 - Data is stored in local SQLite and on local disk.
 
 ## AI tools, APIs and libraries

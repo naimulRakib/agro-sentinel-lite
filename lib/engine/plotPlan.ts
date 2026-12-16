@@ -63,6 +63,14 @@ export function plotPlan(f: PlotFacts): PlanItem[] {
       sources: ['water-standards', 'awd-arsenic', 'awd-severity'],
     })
   }
+  if (f.irrigationSource === 'tubewell' && !f.arsenicRisk) {
+    items.push({
+      id: 'tubewell-test', priority: 'low',
+      en: 'You irrigate from a tubewell. We have no arsenic record for your district, so we cannot say if it is a concern. A water test through DPHE\'s laboratories tells you; enter the result on the plot page.',
+      bn: 'আপনি নলকূপ থেকে সেচ দেন। আপনার জেলার আর্সেনিকের তথ্য আমাদের কাছে নেই, তাই ঝুঁকি আছে কিনা বলতে পারছি না। জনস্বাস্থ্য প্রকৌশল অধিদপ্তরের ল্যাবে পানি পরীক্ষা করালে জানা যাবে; ফল জমির পাতায় লিখুন।',
+      sources: ['water-standards'],
+    })
+  }
   if ((f.exposureLevel ?? 0) >= 0.5 || (f.nearestKm.brick_kiln ?? Infinity) <= KILN_KM) {
     items.push({
       id: 'kiln-record', priority: 'medium',
