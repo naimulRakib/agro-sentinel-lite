@@ -38,4 +38,12 @@ describe('second opinion by evidence odds', () => {
     const p = secondOpinion({ ...none, exposure: 0.5, waterTest: 'watch', arsenicRisk: 'high', canalContaminated: true }).posterior
     expect(p.disease + p.chemical + p.metal).toBeCloseTo(1, 12)
   })
+
+  it('reads how fast the damage came and whether it spreads', () => {
+    const fast = secondOpinion({ ...none, suddenOnset: true, spreading: false }).posterior
+    const slow = secondOpinion({ ...none, suddenOnset: false, spreading: true }).posterior
+    expect(fast.chemical).toBeGreaterThan(secondOpinion(none).posterior.chemical)
+    expect(slow.disease).toBeGreaterThan(secondOpinion(none).posterior.disease)
+    expect(secondOpinion({ ...none, suddenOnset: null }).channels).toBe(0)
+  })
 })

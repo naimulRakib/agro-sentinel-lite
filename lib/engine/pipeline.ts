@@ -45,6 +45,8 @@ export interface Evidence {
   fishKill?: boolean
   arsenicReportedUnsafe?: boolean
   yellowing?: 'none' | 'tips' | 'between_veins' | null
+  suddenOnset?: boolean | null
+  spreading?: boolean | null
 }
 
 /** Mean humidity and number of wet days over the past week, or nulls without data. */
@@ -92,6 +94,8 @@ export function diagnose(e: Evidence) {
     waterTest: e.waterTest ?? null,
     arsenicRisk: e.arsenicRisk,
     canalContaminated: e.canalContaminated,
+    suddenOnset: e.suddenOnset,
+    spreading: e.spreading,
   })
   return { verdict, exposure, second }
 }

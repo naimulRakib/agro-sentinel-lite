@@ -46,7 +46,7 @@ function timed<T>(stages: { name: string; ms: number }[], name: string, work: Pr
 }
 
 /** Gathers the evidence, asks the engine, stores the result. The caller has checked ownership. */
-export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer; mime: string; ext: string }, consentShare: boolean) {
+export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer; mime: string; ext: string }, consentShare: boolean, answers: { suddenOnset: boolean | null; spreading: boolean | null }) {
   const now = new Date()
   const diseases = await db.disease.findMany()
   // Only real, decided scans from this plot count as history.
@@ -103,6 +103,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     abioticScans30d,
     metalScans90d,
     waterTest,
+    ...answers,
   })
 
   stages.push({ name: 'Smoke, metal and disease scoring', ms: Date.now() - engineStart })

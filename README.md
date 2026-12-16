@@ -7,6 +7,7 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 ## What works
 
 - Sign-up and login, plot registration, weekly field survey
+- The scan form asks whether the damage appeared suddenly and whether it is spreading (both optional, used by the second opinion only), and says plainly when the upload is slow, timed out, failed or offline, with a retry
 - Place a plot by tapping a map and draw its boundary to measure the area; the dashboard maps your plots, the mapped sites around them and where this hour's wind carries smoke, with a satellite view
 - Leaf scan: photo analysis, 7-day smoke exposure from a Gaussian plume model (hourly Pasquill–Turner stability from Open-Meteo wind, cloud and sunshine; Briggs open-country spread; only the hours before the scan; the earlier cone heuristic is kept for comparison), abiotic and heavy-metal scoring, rule-based final decision
 - "Why?" panel listing every piece of evidence and safety rule

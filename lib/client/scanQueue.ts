@@ -3,6 +3,9 @@ export interface QueuedScan {
   id?: number
   farmId: string
   consentShare: boolean
+  /** 'yes', 'no' or '' for not sure. */
+  sudden?: string
+  spreading?: string
   image: Blob
   savedAt: number
 }
@@ -29,6 +32,8 @@ export function scanForm(scan: Omit<QueuedScan, 'savedAt' | 'id'>) {
   const form = new FormData()
   form.set('farmId', scan.farmId)
   if (scan.consentShare) form.set('consentShare', 'on')
+  if (scan.sudden) form.set('sudden', scan.sudden)
+  if (scan.spreading) form.set('spreading', scan.spreading)
   form.set('image', scan.image, 'leaf.jpg')
   return form
 }

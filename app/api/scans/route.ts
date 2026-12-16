@@ -5,6 +5,8 @@ import { allow } from '@/lib/rateLimit'
 import { MAX_IMAGE_BYTES, sniffImage } from '@/lib/services/images'
 import { runScan } from '@/lib/services/scan'
 
+const yesNo = (v: FormDataEntryValue | null | undefined) => (v === 'yes' ? true : v === 'no' ? false : null)
+
 export const POST = authed(async (session, request) => {
   // Refuse oversized bodies before reading them; the margin covers the form envelope.
   const length = Number(request.headers.get('content-length'))
@@ -24,6 +26,9 @@ export const POST = authed(async (session, request) => {
   const type = sniffImage(bytes)
   if (!type) return fail('not_image', 415)
 
-  const scan = await runScan(session.userId, farm, { bytes, ...type }, form?.get('consentShare') === 'on')
+  const scan = await runScan(session.userId, farm, { bytes, ...type }, form?.get('consentShare') === 'on', {
+    suddenOnset: yesNo(form?.get('sudden')),
+    spreading: yesNo(form?.get('spreading')),
+  })
   return NextResponse.json({ id: scan.id }, { status: 201 })
 })

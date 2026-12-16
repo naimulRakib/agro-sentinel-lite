@@ -141,6 +141,27 @@ await step('scan the sample leaf, get a verdict with reasons and a map', async (
   assert.ok(await page.getByText(/Do not spray|Not sure|Most likely/).first().isVisible())
 })
 
+await step('a failing or very slow upload says so and offers a retry', async () => {
+  const slow = await ctx.newPage()
+  await slow.clock.install()
+  await slow.goto(`${BASE}/scan`)
+  await slow.waitForLoadState('networkidle')
+  await slow.setInputFiles('input[type=file]', LEAF)
+  await slow.route('**/api/scans', (route) => route.fulfill({ status: 500, body: '{}' }))
+  await slow.locator('form button.btn-primary').click()
+  await slow.getByText(/server had a problem/).waitFor()
+  await slow.unroute('**/api/scans')
+  await slow.route('**/api/scans', () => {}) // never answers
+  const sent = slow.waitForRequest('**/api/scans')
+  await slow.getByRole('button', { name: /Try again/ }).click()
+  await sent
+  await slow.clock.fastForward(16000)
+  await slow.getByText(/Still working/).waitFor()
+  await slow.clock.fastForward(50000)
+  await slow.getByText(/taking too long/).waitFor()
+  await slow.close()
+})
+
 await step('officer finding saves', async () => {
   await page.locator('select.form-input').selectOption('abiotic')
   await page.getByText('Saved.').waitFor()

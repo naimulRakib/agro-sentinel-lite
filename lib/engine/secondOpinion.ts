@@ -32,6 +32,9 @@ export interface OddsInput {
   waterTest: 'ok' | 'watch' | 'over' | null
   arsenicRisk: 'low' | 'medium' | 'high' | null
   canalContaminated: boolean
+  /** The farmer's own answers, when given: did it appear within a day or two, and is it spreading? */
+  suddenOnset?: boolean | null
+  spreading?: boolean | null
 }
 
 export const LRS = {
@@ -46,6 +49,8 @@ export const LRS = {
   waterTest: { over: [0.8, 1, 5], watch: [0.9, 1, 2.5] } as Record<string, LR>,
   zone: { high: [1, 1, 2], medium: [1, 1, 1.4] } as Record<string, LR>,
   effluent: [0.9, 1.3, 2] as LR,
+  sudden: { yes: [0.6, 2.5, 0.4], no: [1.2, 0.6, 1.4] } as Record<string, LR>,
+  spreading: { yes: [3, 0.4, 0.8], no: [0.5, 1.6, 1.2] } as Record<string, LR>,
 }
 
 export const UNCERTAIN = { minLead: 0.2, minTop: 0.5 }
@@ -89,6 +94,8 @@ export function secondOpinion(i: OddsInput): SecondOpinion {
   if (i.waterTest === 'over' || i.waterTest === 'watch') add(i.waterTest === 'over' ? 'Water test above the limit' : 'Water test near the limit', LRS.waterTest[i.waterTest])
   if (i.arsenicRisk === 'high' || i.arsenicRisk === 'medium') add(`Area arsenic risk ${i.arsenicRisk}`, LRS.zone[i.arsenicRisk])
   if (i.canalContaminated) add('Irrigates from a contaminated canal', LRS.effluent)
+  const sudden = yn(i.suddenOnset ?? undefined); if (sudden) add(sudden === 'yes' ? 'Appeared within a day or two' : 'Came on slowly', LRS.sudden[sudden])
+  const spread = yn(i.spreading ?? undefined); if (spread) add(spread === 'yes' ? 'Still spreading' : 'Not spreading', LRS.spreading[spread])
 
   const max = Math.max(...logp)
   const raw = logp.map((v) => Math.exp(v - max))

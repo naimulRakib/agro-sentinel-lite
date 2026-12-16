@@ -47,7 +47,7 @@ describe('Bangla for engine phrases', () => {
       return { features, exposure: 0, meanHumidity: null, wetDays: null, waterTest: null, arsenicRisk: null, canalContaminated: false }
     }))
     const quiet = { features: null, exposure: 0, meanHumidity: null, wetDays: null, waterTest: null, arsenicRisk: null, canalContaminated: false }
-    inputs.push(quiet, { ...quiet, exposure: 1 }, { ...quiet, meanHumidity: 95, wetDays: 5 }, { ...quiet, waterTest: 'over' }, { ...quiet, waterTest: 'watch' }, { ...quiet, arsenicRisk: 'high' }, { ...quiet, arsenicRisk: 'medium' }, { ...quiet, canalContaminated: true })
+    inputs.push(quiet, { ...quiet, exposure: 1 }, { ...quiet, meanHumidity: 95, wetDays: 5 }, { ...quiet, waterTest: 'over' }, { ...quiet, waterTest: 'watch' }, { ...quiet, arsenicRisk: 'high' }, { ...quiet, arsenicRisk: 'medium' }, { ...quiet, canalContaminated: true }, { ...quiet, suddenOnset: true, spreading: true }, { ...quiet, suddenOnset: false, spreading: false })
     for (const opinion of inputs.map(secondOpinion)) {
       opinion.drivers.forEach((d) => translated(d.label))
       translated(opinion.confirm)
