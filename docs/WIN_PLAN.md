@@ -25,7 +25,7 @@ Rubric: working product 35%, business model 30%, AI integration 15%, problem/SDG
 
 ## Progress (Dec 16)
 
-Done and pushed, CI green: **D** blind labelling, **I** 95% ranges, **A** partner feeds, **B** Gaussian plume, **C** second opinion. E, F and H done too (survey v2, money at stake, `/research`). Deck (12 slides, checked by rendering in Keynote), demo script and screenshots refreshed. **G** done on `/research` with 7 rows from Mizan 2023 and Ahmed 2022, read from their tables; the third paper (Rahman et al. 2012, doi:10.3390/app2030584) is left out because the publisher refused automated access, so a teammate can open it in a browser and add its rows. Live demo walked through end to end over the network address.
+Done and pushed, CI green: **D** blind labelling, **I** 95% ranges, **A** partner feeds, **B** Gaussian plume, **C** second opinion. E, F and H done too (survey v2, money at stake, `/research`). Deck (13 slides, checked by rendering in Keynote), demo script and screenshots refreshed. **G** done on `/research` with 7 rows from Mizan 2023 and Ahmed 2022, read from their tables; the third paper (Rahman et al. 2012, doi:10.3390/app2030584) is left out because the publisher refused automated access, so a teammate can open it in a browser and add its rows. Live demo walked through end to end over the network address.
 
 ## Round 2 (added Dec 16, after A–I)
 
@@ -33,6 +33,10 @@ Done and pushed, CI green: **D** blind labelling, **I** 95% ranges, **A** partne
 |---|---|---|
 | J Bangla complaint letter from a scan | Problem 10%, product 35% | Prints on one page; only for pollution results; accuses no one (done) |
 | K Bangla / English switch for the farmer's screens | Product 35% | Dashboard, scan, result, Why panel and second opinion read fully in either language (done; weekly survey, plot forms and account pages keep their two-language labels) |
+
+## Round 3 (added Dec 16)
+
+Done: **L** Bangla on sign-in, survey, plot, water test and account screens; **M** browser flows for the letter and the language switch (20 in all); **N** demo script, two screenshots and one deck slide (13 slides). No further features are planned: the rest is team items and fixes from rehearsal.
 
 ## Build order
 
