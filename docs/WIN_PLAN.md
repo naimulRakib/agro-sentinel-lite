@@ -101,6 +101,19 @@ Not taking from the spec, and why:
 - F: `/research` tables come from `lib/research/weights.ts`, and a drift test runs the engine on each row. A heavy-metal calculator on the page calls `scoreMetal` itself.
 - G: officer-confirmed disease within 5 km and 30 days adds 0.05 a case to the disease score (at most 0.15), only on top of a photo finding.
 
+**Dec 19 done:** H, I, J, K and L are built, tested and pushed.
+- H: field workers label shared scans blind, stored apart from officers' labels (scored on `/evaluate`, never used as evidence or shown as a confirmation). `/admin/team` (demo `admin1@gmail.com`) adds field and officer accounts and switches them off; a switched-off account cannot sign in and its open sessions end.
+- I: field reports take range-checked measurements per category; when GPS is worse than 100 m or fails, a map opens to place the report, and the report records GPS, map or typed.
+- J: insurer rows carry `example_trigger` with "an example, not an insurance policy" on every row, and `crop_loss_pct: null` with the reason; `/data` explains it with a made-up sample row.
+- K: bigha beside decimals on the plot form, map measurement, officer note and complaint letter.
+- L: Lighthouse 12, phone settings (simulated slow 4G), production build on the laptop, Dec 19:
+
+| Page | Performance | Accessibility | Best practices |
+|---|---|---|---|
+| Home | 88 (was 76: hero image now 93 KB instead of 709 KB, preloaded) | 100 | 100 |
+| Dashboard (farmer) | 91 | 100 | 100 |
+| Scan result | 95 | 100 | 96 (photo 404 in the test copy only, which had an empty upload folder) |
+
 Schedule (build ends Dec 20, 11:59 PM; code freeze Dec 21, 2 PM):
 
 | Day | Build | Team, in parallel |

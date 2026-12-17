@@ -111,8 +111,8 @@ export default async function Home() {
           <figure className="relative m-0 overflow-hidden rounded-[14px] border border-[var(--line-strong)] bg-white shadow-[var(--shadow-2)]">
             <div className="relative aspect-[4/3] w-full bg-[var(--surface-2)]">
               <Image
-                src="/demo_abiotic_leaf.jpg" alt="AI-generated illustration: rice leaf with a burnt, bleached tip, with factory chimneys behind the field"
-                fill priority sizes="(min-width:1024px) 480px, 100vw" className="object-cover object-[50%_40%]"
+                src="/hero-leaf.jpg" alt="AI-generated illustration: rice leaf with a burnt, bleached tip, with factory chimneys behind the field"
+                fill preload fetchPriority="high" sizes="(min-width:1024px) 480px, 100vw" className="object-cover object-[50%_40%]"
               />
               <span className="mono absolute left-3 top-3 rounded bg-white/95 px-2 py-1 text-[11px] font-medium tracking-wide text-[var(--ink)]">
                 AI-GENERATED IMAGE
