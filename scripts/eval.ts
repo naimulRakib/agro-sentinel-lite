@@ -6,10 +6,12 @@
  * The folder holds one sub-folder per disease id (see prisma/seed-data.ts), e.g. blast/, brown_spot/.
  * Only the disease path is measured: no weather or pollution evidence exists for these photos.
  */
+import { execSync } from 'node:child_process'
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { consistentCandidate } from '../lib/engine/consistency'
-import { summarise, type EvalCase } from '../lib/engine/evaluate'
+import { summarise } from '../lib/engine/evaluate'
+import type { ScoredCase } from '../lib/engine/metrics'
 import { diagnose } from '../lib/engine/pipeline'
 import { sniffImage } from '../lib/services/images'
 import { analyseWithGemini } from '../lib/vision/gemini'
@@ -23,7 +25,7 @@ async function main() {
   if (!root || !dataset) throw new Error('usage: npm run eval -- <dataset-folder> "<dataset name and licence>"')
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not set in .env')
 
-  const cases: EvalCase[] = []
+  const cases: (ScoredCase & { file: string })[] = []
   let failed = 0
   for (const dir of await readdir(root, { withFileTypes: true })) {
     if (!dir.isDirectory()) continue
@@ -49,13 +51,15 @@ async function main() {
         waterColorChange: false, neighbourDrift: false, confirmedChemical30d: 0, confirmedMetal90d: 0,
       })
       const predicted = verdict.primary_cause === 'biotic' && disease ? disease.id : 'unsure'
-      cases.push({ truth: dir.name, predicted })
+      cases.push({ file: `${dir.name}/${file}`, truth: dir.name, predicted, confidence: predicted === 'unsure' ? null : best!.confidence })
       console.log(`${dir.name}/${file} -> ${predicted}`)
     }
   }
   if (!cases.length) throw new Error(`no results (${failed} failed calls); nothing written`)
 
-  const report = { dataset, model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', ranAt: new Date().toISOString(), failed, ...summarise(cases) }
+  const commit = (() => { try { return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim() } catch { return null } })()
+  // Each photo's answer and confidence is kept, so calibration and bootstrap ranges can be recomputed.
+  const report = { dataset, model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', ranAt: new Date().toISOString(), commit, caseCount: cases.length, failed, ...summarise(cases), cases }
   await writeFile('data/evaluation.json', JSON.stringify(report, null, 2) + '\n')
   console.log(`wrote data/evaluation.json: ${report.correct}/${report.total} correct, ${failed} failed calls`)
 }

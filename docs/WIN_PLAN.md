@@ -96,6 +96,11 @@ Not taking from the spec, and why:
 - A plot's earlier scans with high smoke or metal scores added points to its next scan, so the app was confirming its own guesses (spec bug 1). Only a person's finding counts now: an officer's label, or the officer or lab result the farmer entered.
 - Critical metal risk removed "disease" from the answer even when the photo showed disease. Spec rule R2: both are now reported, and spraying stays blocked.
 
+**Dec 18 done:** E, F and G are built, tested and pushed.
+- E: `lib/engine/metrics.ts` (macro-F1, wrong "disease" calls, abstain rate, selective accuracy, calibration error, confusion matrix, seeded bootstrap ranges). `npm run ablation -- --allow-synthetic` on 18 synthetic scenarios: everything gives 11 of 18 right, 6 "not sure", 0 wrong "disease" calls; photo only gives 5 of 18. `npm run eval` now saves per-photo confidence, so the next real run reports calibration error.
+- F: `/research` tables come from `lib/research/weights.ts`, and a drift test runs the engine on each row. A heavy-metal calculator on the page calls `scoreMetal` itself.
+- G: officer-confirmed disease within 5 km and 30 days adds 0.05 a case to the disease score (at most 0.15), only on top of a photo finding.
+
 Schedule (build ends Dec 20, 11:59 PM; code freeze Dec 21, 2 PM):
 
 | Day | Build | Team, in parallel |

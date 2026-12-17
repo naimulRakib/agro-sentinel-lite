@@ -4,22 +4,22 @@
  */
 import type { Evidence, Photo, WeatherHour } from '../engine/pipeline'
 
-const NOW = new Date('2026-12-14T06:00:00Z')
-const field = { lat: 23.858, lng: 90.266 }
-const kiln = { id: 'demo-kiln', name: 'Illustrative brick kiln, south', type: 'brick_kiln', lat: 23.85, lng: 90.266, baseLoad: 1.2, coneDeg: 45 }
+export const NOW = new Date('2026-12-14T06:00:00Z')
+export const field = { lat: 23.858, lng: 90.266 }
+export const kiln = { id: 'demo-kiln', name: 'Illustrative brick kiln, south', type: 'brick_kiln', lat: 23.85, lng: 90.266, baseLoad: 1.2, coneDeg: 45 }
 
-const week = (fromDeg: number, speedKmh: number, humidity: number, rainMm: number): WeatherHour[] =>
+export const week = (fromDeg: number, speedKmh: number, humidity: number, rainMm: number): WeatherHour[] =>
   Array.from({ length: 168 }, (_, i) => ({
     time: new Date(NOW.getTime() - (i + 1) * 3_600_000).toISOString(), // the 168 hours before the scan
     fromDeg, speedKmh, humidity, temperatureC: 24, precipitationMm: i % 24 === 0 ? rainMm : 0,
   }))
 
-const base = {
+export const base = {
   field, now: NOW, canalContaminated: false, soilPh: null, arsenicRisk: 'low', neighbourSameProblem: false,
   smokeSeen: false, waterColorChange: false, neighbourDrift: false, confirmedChemical30d: 0, confirmedMetal90d: 0,
 } satisfies Partial<Evidence>
 
-const photo = (p: Partial<Photo>): Photo => ({ isRiceLeaf: true, usable: true, burnPattern: 0, disease: null, ...p })
+export const photo = (p: Partial<Photo>): Photo => ({ isRiceLeaf: true, usable: true, burnPattern: 0, disease: null, ...p })
 
 export const SCENARIOS: { id: string; title: string; story: string; evidence: Evidence }[] = [
   { id: 'kiln', title: 'Burnt leaf tips beside a brick kiln', story: 'South wind all week carried smoke from the kiln to the field.',

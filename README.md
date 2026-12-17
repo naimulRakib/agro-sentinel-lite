@@ -31,7 +31,8 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Partner feeds (`/data`): a dealer or admin issues an API key for a government office, insurer, exporter or NGO. Each type gets its own fields (JSON or CSV) from consented scans only, with no names, phones, photos or locations; plots appear as salted hash codes; every pull is logged
 - Weekly survey: smoke (how often, how near), water colour and smell, fish deaths, arsenic test, neighbours, spraying nearby and where leaves yellow; answers move the smoke and metal scores
 - Money at stake per plot, only from the price, yield and spray cost the farmer types
-- `/research`: each step with a link to its code, weights read from that code, and what is measured or not
+- `/research`: each step with a link to its code, weights read from that code (a test fails if the page and the engine disagree), a heavy-metal score calculator that runs the real function, and what is measured or not
+- An officer's confirmed disease finding within 5 km in the last 30 days adds a little to the disease score of nearby scans (at most 0.15); the app's own answers never count
 - Second opinion by evidence odds: the photo model also reports what it sees (spores, lesion edge, burnt tips, yellowing between veins, other plants damaged); hand-set likelihood ratios combine these with smoke exposure, a humid week, water tests and canal use into disease / chemical / metal odds, with the clues that drove them and one way to check. It is shown beside the verdict and never changes it, until blind officer labels show whether it can be trusted
 - The same photo is never analysed twice: the photo model's answer is cached by a hash of the photo, model and prompt, so a repeat costs nothing and answers in milliseconds. Each result page shows how long each step took
 - Every photo scan stores the model's token counts, so `/evaluate` shows what a scan really costs
@@ -50,7 +51,11 @@ Disease recognition has been measured and is **not reliable**: **6 of 70** field
 
 ```bash
 npm run eval -- <folder-of-labelled-photos> "<dataset name and licence>"
-``` See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+```
+
+Each run saves every photo's answer and confidence, the code version and the case count. `/evaluate` computes macro-F1, calibration error and bootstrap 95% ranges from that file (`lib/engine/metrics.ts`); no number on the page is typed in.
+
+`npm run ablation -- --allow-synthetic` judges 18 labelled scenarios (disease, smoke or chemical, heavy metal) with parts of the evidence removed: photo only, plus sources and wind, plus weather, everything, everything except the plume, everything except metal evidence. The scenarios are synthetic, written by the team (`lib/demo/evalScenarios.ts`), so the run is refused without the flag and the results are stamped synthetic. They show what each kind of evidence changes, not field accuracy. A test fails if `data/ablation.json` no longer matches the code. See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
 ## Run
 

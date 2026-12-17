@@ -223,7 +223,13 @@ try {
   await check('old cookie of a deleted account', 401, '/api/account/export', { user: gone })
   await check('deleted account cannot sign in', 401, '/api/auth/login', { json: { email: 'gone@example.com', password } })
   passed += 2
-  for (const path of ['/', '/demo', '/try', '/research', '/data', '/evaluate', '/manifest.webmanifest']) await check(`public ${path}`, 200, path)
+  for (const path of ['/', '/demo', '/try', '/data', '/manifest.webmanifest']) await check(`public ${path}`, 200, path)
+  const research = await (await check('public /research', 200, '/research')).response.text()
+  assert.ok(research.includes('Heavy-metal score calculator') && research.includes('not a soil measurement'), 'research page has the metal calculator')
+  const evaluate = await (await check('public /evaluate', 200, '/evaluate')).response.text()
+  assert.ok(evaluate.includes('What each kind of evidence changes') && evaluate.includes('Synthetic:'), 'evaluate page shows the ablation, stamped synthetic')
+  assert.ok(evaluate.includes('Macro-F1'), 'evaluate page shows macro-F1')
+  passed += 3
   console.log(`smoke: ${passed} checks passed`)
 } finally {
   server.kill()

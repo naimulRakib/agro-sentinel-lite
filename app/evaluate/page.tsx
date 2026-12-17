@@ -3,19 +3,28 @@ import path from 'node:path'
 import { db } from '@/lib/db'
 import { summariseCost } from '@/lib/engine/cost'
 import { officerAgreement, wilson, type summarise } from '@/lib/engine/evaluate'
+import { casesFromMatrix, metrics, type Metrics, type Range, type ScoredCase } from '@/lib/engine/metrics'
 
 export const metadata = { title: 'How accurate is it?' }
 export const dynamic = 'force-dynamic'
 
-type Report = ReturnType<typeof summarise> & { dataset: string; model: string; ranAt: string; failed: number }
+type Report = ReturnType<typeof summarise> & { dataset: string; model: string; ranAt: string; failed: number; commit?: string | null; cases?: ScoredCase[] }
+type Ablation = {
+  synthetic: boolean; labelSources: string[]; caseCount: number; manifestHash: string; commit: string | null; uncommittedChanges: boolean; ranAt: string
+  variants: (Metrics & { id: string; label: string })[]
+}
+
+const readJson = <T,>(name: string): Promise<T | null> => readFile(path.join(process.cwd(), 'data', name), 'utf8').then((t) => JSON.parse(t) as T).catch(() => null)
+const span = (r: Range | undefined) => (r ? `${Math.round(r.low * 100)}–${Math.round(r.high * 100)}%` : '—')
 
 const percent = (n: number | null) => (n === null ? '—' : `${Math.round(n * 100)}%`)
 const range = (k: number, n: number) => { const w = wilson(k, n); return w ? `95% range ${Math.round(w.low * 100)}–${Math.round(w.high * 100)}%` : '' }
 
 export default async function EvaluatePage() {
-  const report: Report | null = await readFile(path.join(process.cwd(), 'data', 'evaluation.json'), 'utf8')
-    .then((text) => JSON.parse(text))
-    .catch(() => null)
+  const report = await readJson<Report>('evaluation.json')
+  // Per-photo records when the run saved them (needed for calibration); otherwise rebuilt from the matrix.
+  const photoMetrics = report ? metrics(report.cases ?? casesFromMatrix(report.columns, report.matrix)) : null
+  const ablation = await readJson<Ablation>('ablation.json')
   const trained: { trainImages: number; fieldTest?: { n: number; correct: number; accuracy: number; answered: number; correctWhenAnswered: number } } | null =
     await readFile(path.join(process.cwd(), 'data', 'model-eval.json'), 'utf8').then((text) => JSON.parse(text)).catch(() => null)
   const reported = await db.scan.findMany({ where: { officerCause: { not: null }, isDemoData: false }, select: { primaryCause: true, officerCause: true, verifiedAt: true } })
@@ -49,6 +58,37 @@ export default async function EvaluatePage() {
               <tbody>{report.matrix.map((row) => <tr key={row.truth}><th scope="row" className="p-1 text-left">{row.truth.replaceAll('_', ' ')}</th>{row.counts.map((n, i) => <td key={report.columns[i]} className="p-1">{n}</td>)}</tr>)}</tbody>
             </table>
           </div>
+          {photoMetrics && (
+            <p className="m-0 text-[13px] text-[var(--ink-3)]">
+              Macro-F1 over the {report.matrix.length} diseases: {photoMetrics.macroF1 === null ? '—' : photoMetrics.macroF1.toFixed(2)} (bootstrap 95% range {photoMetrics.ranges?.macroF1 ? `${photoMetrics.ranges.macroF1.low.toFixed(2)}–${photoMetrics.ranges.macroF1.high.toFixed(2)}` : '—'}).{' '}
+              {photoMetrics.calibrationError === null ? 'Calibration error: this run did not save each photo\'s confidence, so it cannot be computed.' : `Calibration error: ${photoMetrics.calibrationError.toFixed(2)} (0 means its confidence matched how often it was right).`}{' '}
+              {report.commit ? `Code version ${report.commit}.` : ''} Computed from the saved run, not typed in.
+            </p>
+          )}
+        </section>
+      )}
+      {ablation && (
+        <section className="grid gap-3" aria-labelledby="ablation">
+          <h2 id="ablation" className="m-0 text-[1.1rem] font-semibold">What each kind of evidence changes</h2>
+          {ablation.synthetic && (
+            <p className="alert alert-warning m-0">Synthetic: {ablation.caseCount} scenarios {ablation.labelSources.join(', ')}, with the true cause chosen by us. They show what the rules do with each kind of evidence. They are not field accuracy.</p>
+          )}
+          <div className="card overflow-x-auto" tabIndex={0} role="region" aria-label="Evidence ablation">
+            <table className="w-full text-[13px]">
+              <caption className="pb-2 text-left">Same {ablation.caseCount} cases (disease, smoke or chemical, heavy metal), judged with parts of the evidence taken away.</caption>
+              <thead><tr className="text-left">{['Evidence used', 'Right', 'Wrong "disease" calls', 'Not sure', 'Macro-F1'].map((h) => <th key={h} scope="col" className="p-1">{h}</th>)}</tr></thead>
+              <tbody>{ablation.variants.map((v) => (
+                <tr key={v.id} className={v.id === 'full' ? 'font-semibold' : undefined}>
+                  <th scope="row" className="p-1 text-left">{v.label}</th>
+                  <td className="p-1">{v.correct}/{v.total} <span className="font-normal text-[var(--ink-3)]">({span(v.ranges?.accuracy)})</span></td>
+                  <td className="p-1">{v.falseDisease}/{v.notDisease}</td>
+                  <td className="p-1">{v.total - v.answered}</td>
+                  <td className="p-1">{v.macroF1 === null ? '—' : v.macroF1.toFixed(2)}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+          <p className="m-0 text-[12px] text-[var(--ink-3)]">From <span className="mono">npm run ablation</span>, {ablation.ranAt.slice(0, 10)}, code version {ablation.commit ?? 'unknown'}{ablation.uncommittedChanges ? ' with uncommitted changes' : ''}, cases {ablation.manifestHash}. Ranges are bootstrap 95%. A test fails if these numbers no longer match the code.</p>
         </section>
       )}
       {trained?.fieldTest && (
@@ -67,7 +107,7 @@ export default async function EvaluatePage() {
           <p className="m-0 text-[14px]">Measured on {cost.measured} real scans: about {cost.avgTokensIn} tokens in and {cost.avgTokensOut} out, {cost.avgSeconds !== null ? `${cost.avgSeconds.toFixed(1)} seconds, ` : ''}which is ${cost.avgUsd.toFixed(4)} (about BDT {cost.avgBdt.toFixed(2)}) at Google&apos;s list price. The dearest scan was ${cost.maxUsd.toFixed(4)}. {cost.unmeasured > 0 ? `${cost.unmeasured} scans were not measured.` : ''}</p>
         )}
       </section>
-      <p className="text-[13px] text-[var(--ink-3)]">Smoke and heavy-metal scoring have no labelled test data and are unmeasured.</p>
+      <p className="text-[13px] text-[var(--ink-3)]">Smoke and heavy-metal scoring have no real labelled test data and are unmeasured in the field; the table above uses written scenarios.</p>
     </div>
   )
 }
