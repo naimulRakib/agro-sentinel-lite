@@ -21,14 +21,40 @@ export interface FeedScan {
 
 const level = (score: number) => (score >= 0.6 ? 'high' : score >= 0.3 ? 'moderate' : 'low')
 
+/**
+ * An example of the kind of rule an insurer could write on this feed. It is not an insurance policy, nobody
+ * pays on it, and its thresholds were not set with an insurer. Evaluated per plot over the weeks in the pull.
+ */
+export const EXAMPLE_TRIGGER = {
+  note: 'an example, not an insurance policy',
+  highWeeks: 2,
+  rule: 'Met when a plot shows a high smoke or chemical level in 2 or more different weeks of the pull, and an officer labelled one of its scans smoke or chemical damage.',
+}
+/** Values a buyer might expect but the app does not measure: always null, with the reason beside them. */
+export const NOT_MEASURED = { crop_loss_pct: null, crop_loss_reason: 'not measured: the app does not assess yield or loss' } as const
+
+function exampleTrigger(scans: FeedScan[]) {
+  const byPlot = new Map<string, { highWeeks: Set<string>; confirmed: boolean }>()
+  for (const s of scans) {
+    const p = byPlot.get(s.plotHash) ?? { highWeeks: new Set<string>(), confirmed: false }
+    if (level(s.abioticScore) === 'high') p.highWeeks.add(s.week)
+    if (s.officerCause === 'abiotic') p.confirmed = true
+    byPlot.set(s.plotHash, p)
+  }
+  return (plot: string) => {
+    const p = byPlot.get(plot)!
+    return p.highWeeks.size >= EXAMPLE_TRIGGER.highWeeks && p.confirmed ? 'met' : 'not_met'
+  }
+}
+
 export const FEED_FIELDS: Record<BuyerType, { purpose: string; fields: string[] }> = {
   government: {
     purpose: 'Where crops show smoke, chemical or metal damage, and which mapped sources were upwind. For follow-up by the Department of Environment.',
     fields: ['plot', 'district', 'week', 'cause', 'smoke_level', 'metal_level', 'upwind_source', 'officer_label', 'demo_data'],
   },
   insurer: {
-    purpose: 'Per-plot risk indicators by week. An indicator, not a loss assessment and not an insurance policy.',
-    fields: ['plot', 'district', 'week', 'cause', 'spray_advised_against', 'smoke_level', 'metal_level', 'officer_label', 'demo_data'],
+    purpose: 'Per-plot risk indicators by week, with an example trigger. An indicator, not a loss assessment and not an insurance policy.',
+    fields: ['plot', 'district', 'week', 'cause', 'spray_advised_against', 'smoke_level', 'metal_level', 'officer_label', 'crop_loss_pct', 'crop_loss_reason', 'example_trigger', 'example_trigger_note', 'demo_data'],
   },
   exporter: {
     purpose: 'A screening flag per plot before sourcing. Not a certificate: soil metals are not measured.',
@@ -57,6 +83,7 @@ export function buildFeed(type: BuyerType, scans: FeedScan[]): FeedRow[] {
     }
     return [...groups.values()].sort((a, b) => String(a.district).localeCompare(String(b.district)) || String(a.week).localeCompare(String(b.week)))
   }
+  const trigger = type === 'insurer' ? exampleTrigger(scans) : null
   return scans.map((s) => {
     const base = { plot: s.plotHash, district: s.district, week: s.week }
     if (type === 'exporter') {
@@ -66,7 +93,10 @@ export function buildFeed(type: BuyerType, scans: FeedScan[]): FeedRow[] {
     const shared = { cause: s.primaryCause, smoke_level: level(s.abioticScore), metal_level: level(s.metalScore), officer_label: s.officerCause }
     return type === 'government'
       ? { ...base, ...shared, upwind_source: s.topSource, demo_data: s.demo }
-      : { ...base, cause: shared.cause, spray_advised_against: s.spraySuppressed, smoke_level: shared.smoke_level, metal_level: shared.metal_level, officer_label: shared.officer_label, demo_data: s.demo }
+      : {
+          ...base, cause: shared.cause, spray_advised_against: s.spraySuppressed, smoke_level: shared.smoke_level, metal_level: shared.metal_level, officer_label: shared.officer_label,
+          ...NOT_MEASURED, example_trigger: trigger!(s.plotHash), example_trigger_note: EXAMPLE_TRIGGER.note, demo_data: s.demo,
+        }
   })
 }
 

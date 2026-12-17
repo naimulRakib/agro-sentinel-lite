@@ -108,6 +108,8 @@ try {
   const feedText = JSON.stringify(feed)
   for (const leak of ['farmer1', 'Demo Farmer', 'lat', 'lng', farm.id, sharedId]) assert.ok(!feedText.includes(leak), `feed leaks ${leak}`)
   assert.ok(feed.rows.some((r) => r.officer_label === 'abiotic'), 'feed carries the blind officer label')
+  assert.ok(feed.rows.every((r) => r.example_trigger_note === 'an example, not an insurance policy' && r.crop_loss_pct === null && /^not measured/.test(r.crop_loss_reason)), 'insurer rows carry the example label and unmeasured values as null with a reason')
+  assert.ok((await (await check('data page shows the insurer example', 200, '/data')).response.text()).includes('This is an example, not an insurance policy.'))
   const csv = await (await check('insurer feed as CSV', 200, '/api/partner/feed?format=csv', { headers: { 'x-api-key': key } })).response.text()
   assert.ok(csv.startsWith('plot,district,week,cause'))
   assert.ok((await (await check('data page lists the pulls', 200, '/data', { user: dealer })).response.text()).includes('Test Insurer'))

@@ -1,11 +1,17 @@
 import KeyManager from '../components/KeyManager'
 import RevokeKey from '../components/RevokeKey'
 import { getSession } from '@/lib/auth/session'
-import { BUYER_TYPES, FEED_FIELDS } from '@/lib/engine/feed'
+import { BUYER_TYPES, buildFeed, EXAMPLE_TRIGGER, FEED_FIELDS } from '@/lib/engine/feed'
 import { buyersOf } from '@/lib/services/partners'
 
 export const metadata = { title: 'Data for partners' }
 export const dynamic = 'force-dynamic'
+
+// A made-up plot, only to show the shape of an insurer row; built by the same code as the real feed.
+const SAMPLE = buildFeed('insurer', [
+  { plotHash: 'P-1a2b3c4d', district: 'Gazipur', week: '2026-W50', primaryCause: 'abiotic', spraySuppressed: true, abioticScore: 0.72, metalScore: 0.1, topSource: null, officerCause: null, demo: true },
+  { plotHash: 'P-1a2b3c4d', district: 'Gazipur', week: '2026-W51', primaryCause: 'abiotic', spraySuppressed: true, abioticScore: 0.68, metalScore: 0.1, topSource: null, officerCause: 'abiotic', demo: true },
+])[1]
 
 const NAMES: Record<string, string> = { government: 'Government (DoE, DAE)', insurer: 'Insurers', exporter: 'Exporters', ngo: 'NGOs and researchers' }
 
@@ -35,6 +41,15 @@ export default async function DataPage() {
             <p className="m-0 text-[13px] text-[var(--ink-3)]">Fields: <span className="mono">{FEED_FIELDS[t].fields.join(', ')}</span></p>
           </article>
         ))}
+      </section>
+
+      <section className="card grid gap-2" aria-labelledby="insurer-example">
+        <h2 id="insurer-example" className="m-0 text-[1.1rem] font-semibold">Insurers: an example trigger</h2>
+        <p className="alert alert-warning m-0"><strong>This is an example, not an insurance policy.</strong> Nobody pays on it, and its thresholds were not set with an insurer. It shows the kind of rule an insurer could build on this feed.</p>
+        <p className="m-0 text-[14px]">{EXAMPLE_TRIGGER.rule} Each insurer row carries the result as <span className="mono">example_trigger</span>, with the note beside it.</p>
+        <p className="m-0 text-[14px]">Values a buyer might expect but the app does not measure are sent as empty, with the reason, never estimated. For example, crop loss is always <span className="mono">null</span>.</p>
+        <p className="m-0 text-[13px] text-[var(--ink-3)]">A made-up row, to show the format:</p>
+        <pre className="mono m-0 overflow-x-auto whitespace-pre-wrap text-[12px]">{JSON.stringify(SAMPLE, null, 2)}</pre>
       </section>
 
       <section className="card grid gap-2">

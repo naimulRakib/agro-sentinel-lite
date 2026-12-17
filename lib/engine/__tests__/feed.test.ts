@@ -40,3 +40,20 @@ describe('partner feeds', () => {
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`)
   })
 })
+
+describe('insurer example trigger', () => {
+  const scan = (over: Partial<FeedScan>): FeedScan => ({ plotHash: 'P-1', district: 'Gazipur', week: '2026-W50', primaryCause: 'abiotic', spraySuppressed: true, abioticScore: 0.7, metalScore: 0, topSource: null, officerCause: null, demo: false, ...over })
+  it('is met only with high smoke in two weeks and an officer label of smoke or chemical damage', () => {
+    const met = buildFeed('insurer', [scan({}), scan({ week: '2026-W51', officerCause: 'abiotic' })])
+    expect(met.every((r) => r.example_trigger === 'met')).toBe(true)
+    expect(buildFeed('insurer', [scan({}), scan({ week: '2026-W50', officerCause: 'abiotic' })])[0].example_trigger).toBe('not_met') // one week only
+    expect(buildFeed('insurer', [scan({}), scan({ week: '2026-W51' })])[0].example_trigger).toBe('not_met') // no officer label
+    expect(buildFeed('insurer', [scan({}), scan({ plotHash: 'P-2', week: '2026-W51', officerCause: 'abiotic' })])[0].example_trigger).toBe('not_met') // another plot
+  })
+  it('carries its label and shows unmeasured values as null with the reason', () => {
+    const [row] = buildFeed('insurer', [scan({})])
+    expect(row).toMatchObject({ example_trigger_note: 'an example, not an insurance policy', crop_loss_pct: null })
+    expect(String(row.crop_loss_reason)).toMatch(/^not measured/)
+  })
+})
+
