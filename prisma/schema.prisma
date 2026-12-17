@@ -18,6 +18,7 @@ model User {
   phone        String?
   district     String?
   createdAt    DateTime @default(now())
+  disabledAt   DateTime? // switched off by an admin: cannot sign in, and old cookies stop working
   farms        Farm[]
   scans        Scan[]
   fieldReports FieldReport[]
@@ -143,6 +144,10 @@ model Scan {
   verifiedById      String? // set when a signed-in officer confirmed or corrected the cause
   verifiedAt        DateTime?
   officerMethod     String? // field_visual | officer_visit | lab_test, set with a blind officer label
+  fieldCause        String? // a field worker's blind label: kept apart, scored on /evaluate, never used as evidence
+  fieldMethod       String?
+  fieldById         String?
+  fieldAt           DateTime?
   tokensIn          Int? // measured by the photo model, summed over attempts
   tokensOut         Int?
   visionMs          Int?

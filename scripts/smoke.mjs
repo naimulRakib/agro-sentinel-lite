@@ -149,6 +149,31 @@ try {
   // Field reports: role gates, no self-approval, only approved ones reach farmers.
   const officerLogin = (await check('officer login again', 200, '/api/auth/login', { json: { email: 'officer1@gmail.com', password } })).cookie
   const worker = (await check('field worker login', 200, '/api/auth/login', { json: { email: 'field1@gmail.com', password } })).cookie
+  // Field workers label shared scans blind too, in their own columns; an officer's label is untouched.
+  assert.ok(!/primaryCause|spraySuppressed/.test(await (await check('worker labelling page', 200, '/officer', { user: worker })).response.text()), 'worker page leaks the verdict')
+  const workerLabel = await (await check('worker labels blind', 200, `/api/scans/${sharedId}/verify`, { user: worker, json: { cause: 'biotic', method: 'field_visual' } })).response.json()
+  assert.ok(workerLabel.app?.primaryCause, 'verdict revealed after the worker label')
+  await check("a worker's label is not overwritten", 404, `/api/scans/${sharedId}/verify`, { user: worker, json: { cause: 'healthy', method: 'field_visual' } })
+  assert.equal(execSync(`sqlite3 prisma/smoke.db "select officerCause || '/' || fieldCause from Scan where id='${sharedId}'"`, { encoding: 'utf8' }).trim(), 'abiotic/biotic', 'officer and worker labels kept apart')
+  assert.ok((await (await check('evaluate shows worker labels', 200, '/evaluate')).response.text()).includes('Field workers labelled 1 scans blind'))
+  // Admin: creates staff accounts and switches them off; a switched-off account is signed out everywhere.
+  const admin = (await check('admin login', 200, '/api/auth/login', { json: { email: 'admin1@gmail.com', password } })).cookie
+  await check('farmer cannot open the team page', 307, '/admin/team', { user: farmer })
+  await check('officer cannot list staff', 403, '/api/admin/team', { user: officerLogin })
+  await check('team page', 200, '/admin/team', { user: admin })
+  const staff = { email: 'temp.worker@example.com', name: 'Temp Worker', role: 'field', district: 'Gazipur', password }
+  await check('staff account needs a valid role', 400, '/api/admin/team', { user: admin, json: { ...staff, role: 'admin' } })
+  const { id: tempId } = await (await check('admin creates a field worker', 201, '/api/admin/team', { user: admin, json: staff })).response.json()
+  await check('the same email twice', 409, '/api/admin/team', { user: admin, json: staff })
+  const temp = (await check('new worker signs in', 200, '/api/auth/login', { json: { email: staff.email, password } })).cookie
+  await check('new worker opens field reports', 200, '/field', { user: temp })
+  await check('admin cannot switch off a farmer here', 404, `/api/admin/team/${execSync(`sqlite3 prisma/smoke.db "select id from User where email='farmer1@gmail.com'"`, { encoding: 'utf8' }).trim()}`, { user: admin, method: 'PATCH', json: { active: false } })
+  await check('admin switches the worker off', 200, `/api/admin/team/${tempId}`, { user: admin, method: 'PATCH', json: { active: false } })
+  await check('switched-off worker cannot sign in', 403, '/api/auth/login', { json: { email: staff.email, password } })
+  await check("switched-off worker's old cookie stops working", 401, '/api/account/export', { user: temp })
+  await check('admin switches the worker back on', 200, `/api/admin/team/${tempId}`, { user: admin, method: 'PATCH', json: { active: true } })
+  await check('worker signs in again', 200, '/api/auth/login', { json: { email: staff.email, password } })
+  passed += 2
   const observation = (over = {}) => {
     const body = new FormData()
     for (const [k, v] of Object.entries({ clientId: 'smoke-report-1', category: 'smoke_air', severity: '3', note: '=SECRET note', lat: String(farm.lat), lng: String(farm.lng), ...over })) body.set(k, v)
@@ -175,10 +200,7 @@ try {
   await check('the worker sees their photo', 200, `/api/field-reports/${photoId}/image`, { user: worker })
   await check('the district officer sees it', 200, `/api/field-reports/${photoId}/image`, { user: officerLogin })
   await check('a farmer does not', 404, `/api/field-reports/${photoId}/image`, { user: farmer })
-  execSync(`sqlite3 prisma/smoke.db "update User set role='admin' where email='other@example.com'"`)
-  const admin = (await check('admin login', 200, '/api/auth/login', { json: { email: 'other@example.com', password } })).cookie
   await check('an admin sees any photo', 200, `/api/field-reports/${photoId}/image`, { user: admin })
-  execSync(`sqlite3 prisma/smoke.db "update User set role='farmer' where email='other@example.com'"`)
   await check('field page', 200, '/field', { user: worker })
   assert.ok((await (await check('plot risk on the dashboard', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Risk indicator for this plot'))
 

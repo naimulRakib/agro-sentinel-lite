@@ -18,6 +18,7 @@ export async function POST(request: Request) {
   const user = await db.user.findUnique({ where: { email: parsed.data.email } })
   const ok = await bcrypt.compare(parsed.data.password, user?.passwordHash ?? DUMMY_HASH)
   if (!user || !ok) return NextResponse.json({ error: 'credentials' }, { status: 401 })
+  if (user.disabledAt) return NextResponse.json({ error: 'disabled' }, { status: 403 })
 
   return withSessionCookie(NextResponse.json({ role: user.role }), request, { userId: user.id, role: user.role, name: user.name })
 }

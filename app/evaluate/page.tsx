@@ -32,6 +32,11 @@ export default async function EvaluatePage() {
   const blind = officerAgreement(reported.filter((s) => s.verifiedAt).map((s) => ({ app: s.primaryCause, officer: s.officerCause! })))
   const cost = summariseCost(await db.scan.findMany({ where: { isDemoData: false }, select: { tokensIn: true, tokensOut: true, visionMs: true } }))
   const agreed = answered.filter((s) => s.primaryCause === s.officerCause).length
+  const fieldLabels = await db.scan.findMany({ where: { fieldAt: { not: null }, isDemoData: false }, select: { primaryCause: true, fieldCause: true, officerCause: true, verifiedAt: true } })
+  const fieldBlind = officerAgreement(fieldLabels.map((s) => ({ app: s.primaryCause, officer: s.fieldCause! })))
+  // Where a field worker and an officer both labelled the same scan blind: how often the people agree.
+  const both = fieldLabels.filter((s) => s.verifiedAt && s.officerCause)
+  const peopleAgree = both.filter((s) => s.fieldCause === s.officerCause).length
 
   return (
     <div className="container-x grid max-w-3xl gap-6 py-8">
@@ -100,6 +105,7 @@ export default async function EvaluatePage() {
       <section className="card grid gap-1">
         <h2 className="m-0 text-[1.1rem] font-semibold">From the field</h2>
         <p className="m-0 text-[14px]">{reported.length ? `${reported.length} scans have an officer finding. Of ${answered.length} where the app gave an answer, ${agreed} agree. Blind labels by a signed-in officer, made before seeing the app's answer: ${blind.labelled}. Where both gave a cause: ${blind.agree} of ${blind.answered} agree${blind.answered ? ` (${range(blind.agree, blind.answered)})` : ''}. Where the officer found no disease, the app still said disease ${blind.falseDisease} of ${blind.notDisease} times.` : 'No officer findings have been reported yet.'}</p>
+        <p className="m-0 text-[14px]">{fieldLabels.length ? `Field workers labelled ${fieldBlind.labelled} scans blind. Where both gave a cause, ${fieldBlind.agree} of ${fieldBlind.answered} agree with the app${fieldBlind.answered ? ` (${range(fieldBlind.agree, fieldBlind.answered)})` : ''}. ${both.length ? `On ${both.length} scans labelled by both a field worker and an officer, the two agree ${peopleAgree} times.` : 'No scan has been labelled by both a field worker and an officer yet.'} Field workers' labels are scored here only; they never count as an officer's confirmation.` : 'No field worker has labelled a scan yet.'}</p>
       </section>
       <section className="card grid gap-1">
         <h2 className="m-0 text-[1.1rem] font-semibold">What one scan costs us</h2>

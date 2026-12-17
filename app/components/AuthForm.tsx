@@ -7,6 +7,7 @@ const ERRORS: Record<string, string> = {
   credentials: 'Wrong email or password. · ইমেইল বা পাসওয়ার্ড ভুল হয়েছে',
   exists: 'This email already has an account. · এই ইমেইলে আগেই একাউন্ট আছে',
   invalid: 'Check the form: a valid email and at least 8 characters. · তথ্যগুলো আবার দেখুন',
+  disabled: 'This account has been switched off. Ask your administrator. · এই একাউন্ট বন্ধ করা হয়েছে',
   rate: 'Too many attempts. Wait a few minutes. · কিছুক্ষণ পরে চেষ্টা করুন',
   network: 'Could not reach the server. Try again. · আবার চেষ্টা করুন',
 }
@@ -30,7 +31,7 @@ export default function AuthForm({ mode, lang = 'en' }: { mode: 'login' | 'signu
       })
       if (response.ok) {
         const { role } = await response.json()
-        return window.location.assign(role === 'farmer' ? '/dashboard' : role === 'officer' ? '/officer' : role === 'field' ? '/field' : '/dealer') // full load, so the header updates
+        return window.location.assign(role === 'farmer' ? '/dashboard' : role === 'officer' ? '/officer' : role === 'field' ? '/field' : role === 'admin' ? '/admin/team' : '/dealer') // full load, so the header updates
       }
       const body = await response.json().catch(() => ({}))
       setError(message(body.error in ERRORS ? body.error : 'network'))

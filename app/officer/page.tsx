@@ -2,20 +2,20 @@
 import { redirect } from 'next/navigation'
 import OfficerReview from '../components/OfficerReview'
 import { requireSession } from '@/lib/auth/session'
-import { isOfficer, reviewQueue } from '@/lib/services/officer'
+import { canLabel, reviewQueue } from '@/lib/services/officer'
 
-export const metadata = { title: 'Officer review' }
+export const metadata = { title: 'Scans to label' }
 
 export default async function OfficerPage() {
   const session = await requireSession()
-  if (!isOfficer(session.role)) redirect('/dashboard')
+  if (!canLabel(session.role)) redirect('/dashboard')
   const { waiting, done } = await reviewQueue(session)
 
   return (
     <div className="container-x grid max-w-3xl gap-6 py-8">
       <header className="grid gap-1">
         <h1 className="section-title">Scans to confirm</h1>
-        <p className="m-0 text-[14px]">Only scans from your district whose owners agreed to share appear here, without names. You label each one before you see what the app said, so your finding is an independent check. You have confirmed {done}.</p>
+        <p className="m-0 text-[14px]">Only scans from your district whose owners agreed to share appear here, without names. You label each one before you see what the app said, so your finding is an independent check. You have labelled {done}.{session.role === 'field' ? ' Your labels measure how often the app is right. They are not shown to the farmer as an officer\'s confirmation and do not change any score; an officer may label the same scan separately.' : ''}</p>
       </header>
       {waiting.length === 0 && <p className="card m-0">Nothing waiting.</p>}
       {waiting.map((s) => (

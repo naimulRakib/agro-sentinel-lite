@@ -34,6 +34,7 @@ export default async function FieldPage() {
     <div className="container-x grid max-w-3xl gap-6 py-8">
       <header className="grid gap-1">
         <h1 className="section-title">{t('Field reports', 'মাঠ প্রতিবেদন')}</h1>
+        <p className="m-0 text-[14px]"><a href="/officer">{t('Label shared scans blind', 'শেয়ার করা স্ক্যান না দেখে চিহ্নিত করুন')}</a></p>
         <p className="m-0 text-[14px]">{t('An observation reaches nearby farmers only after a supervisor approves it, and never with your name.', 'তত্ত্বাবধায়ক অনুমোদন দিলে তবেই আশপাশের কৃষকরা পর্যবেক্ষণটি দেখেন, কখনো আপনার নাম ছাড়া।')}</p>
       </header>
       {supervisor && (

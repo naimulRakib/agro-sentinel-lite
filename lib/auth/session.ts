@@ -5,11 +5,11 @@ import { redirect } from 'next/navigation'
 import { NextResponse } from 'next/server'
 import { readSession, SESSION_COOKIE, SESSION_SECONDS, signSession, type Session } from './token'
 
-/** A valid cookie is not enough: the account may have been deleted since it was issued. */
+/** A valid cookie is not enough: the account may have been deleted or switched off since it was issued. */
 export async function getSession(): Promise<Session | null> {
   const session = await readSession((await cookies()).get(SESSION_COOKIE)?.value)
   if (!session) return null
-  return (await db.user.count({ where: { id: session.userId } })) ? session : null
+  return (await db.user.count({ where: { id: session.userId, disabledAt: null } })) ? session : null
 }
 
 /** For pages: send signed-out visitors to the login page. */
