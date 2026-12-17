@@ -82,6 +82,7 @@ model Disease {
 model VisionCache {
   key        String   @id
   resultJson Json
+  model      String? // the model that answered
   createdAt  DateTime @default(now())
 }
 

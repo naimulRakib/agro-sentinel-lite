@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- private image served by an authenticated route */
+import { visionModels } from '@/lib/vision/models'
 import { weatherStamp } from '@/lib/engine/weatherStamp'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -26,7 +27,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   const t = pick(lang)
   const scan = await db.scan.findFirst({ where: { id: (await params).id, userId: session.userId }, include: { farm: true } })
   if (!scan?.trace) notFound()
-  const { verdict, sources, weatherAt, surveyed, photoAnalysed, photoCached, stages, second, replay } = scan.trace as unknown as StoredTrace
+  const { verdict, sources, weatherAt, surveyed, photoAnalysed, photoCached, photoModel, stages, second, replay } = scan.trace as unknown as StoredTrace
 
   const previous = await db.scan.findFirst({
     where: { farmId: scan.farmId, id: { not: scan.id }, createdAt: { lt: scan.createdAt, gte: new Date(scan.createdAt.getTime() - FOLLOW_UP.windowDays * 86_400_000) } },
@@ -67,6 +68,9 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         <section className="card grid gap-1">
           <h2 className="m-0 text-[1.1rem] font-semibold">{t('How this result was made', 'ফলাফলটি যেভাবে তৈরি')}</h2>
           {[...stages].sort((a, b) => b.ms - a.ms).map((s) => <p key={s.name} className="m-0 flex justify-between text-[14px]"><span>{engineText(lang, s.name)}{s.name === 'Photo analysis' && photoCached ? t(' (reused from an earlier scan of this photo)', ' (একই ছবির আগের বিশ্লেষণ ব্যবহার করা হয়েছে)') : ''}</span><span className="mono">{num(lang, s.ms)} {t('ms', 'মিলিসেকেন্ড')}</span></p>)}
+          {photoModel && <p className="m-0 text-[14px]">{photoModel === visionModels()[0]
+            ? t(`Photo read by ${photoModel}.`, `ছবি পড়েছে ${photoModel}।`)
+            : t(`The main photo model did not answer, so a backup (${photoModel}) read the photo. Our measured accuracy is for the main model only.`, `মূল ছবি-মডেল উত্তর দেয়নি, তাই বিকল্প মডেল (${photoModel}) ছবিটি পড়েছে। আমাদের মাপা নির্ভুলতা শুধু মূল মডেলের।`)}</p>}
           {weatherAt && <p className="m-0 text-[14px]">{weatherStamp(weatherAt, scan.createdAt, lang).text}</p>}
           <p className="m-0 text-[13px] text-[var(--ink-3)]">{t('Steps ran at the same time where they could, so the times do not add up to the total wait.', 'কিছু ধাপ একসাথে চলেছে, তাই সময়গুলোর যোগফল মোট অপেক্ষা নয়।')}</p>
         </section>

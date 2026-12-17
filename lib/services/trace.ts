@@ -10,6 +10,7 @@ export interface StoredTrace {
   weatherAt: string | null
   surveyed: boolean
   photoAnalysed: boolean
+  photoModel?: string | null // which photo model answered; absent on older scans
   photoCached?: boolean // the photo analysis was reused from an earlier scan of the same photo
   stages?: { name: string; ms: number }[] // how long each step took
   second?: SecondOpinion // evidence-odds second opinion; absent on older scans

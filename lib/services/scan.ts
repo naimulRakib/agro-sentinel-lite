@@ -8,7 +8,7 @@ import { diagnose, type Photo } from '../engine/pipeline'
 import { buildReplay } from '../engine/replay'
 import { EXPOSURE, SPRAY } from '../engine/thresholds'
 import { visionSchema } from '../vision/schema'
-import { analyseWithGemini, visionCacheKey, type VisionUsage } from '../vision/gemini'
+import { analyseWithGemini, visionCacheKey, visionModel, type VisionUsage } from '../vision/gemini'
 import type { VisionResult } from '../vision/schema'
 import { getWeather } from '../weather/openMeteo'
 import { latestWaterTest } from './conditions'
@@ -27,16 +27,17 @@ async function neighbourDrift(farm: Farm, now: Date) {
 }
 
 /** Reuses the stored answer for an identical photo; otherwise asks the model and stores the answer. */
-async function analysePhoto(image: Buffer, mime: string, diseases: Parameters<typeof analyseWithGemini>[2]): Promise<{ result: VisionResult | null; usage: VisionUsage | null; cached: boolean }> {
+async function analysePhoto(image: Buffer, mime: string, diseases: Parameters<typeof analyseWithGemini>[2]): Promise<{ result: VisionResult | null; usage: VisionUsage | null; cached: boolean; model: string | null }> {
   const key = process.env.GEMINI_API_KEY ? visionCacheKey(image, diseases) : null
   if (key) {
     const hit = await db.visionCache.findUnique({ where: { key } }).catch(() => null)
     const parsed = hit && visionSchema.safeParse(hit.resultJson)
-    if (parsed?.success) return { result: parsed.data, usage: null, cached: true }
+    if (parsed?.success) return { result: parsed.data, usage: null, cached: true, model: hit?.model ?? visionModel() }
   }
-  const { result, usage } = await analyseWithGemini(image, mime, diseases)
-  if (key && result) await db.visionCache.upsert({ where: { key }, update: {}, create: { key, resultJson: JSON.parse(JSON.stringify(result)) } }).catch(() => null)
-  return { result, usage, cached: false }
+  const { result, usage, model } = await analyseWithGemini(image, mime, diseases)
+  // A backup model's answer is not stored: the next scan of this photo should get the main model again.
+  if (key && result && model === visionModel()) await db.visionCache.upsert({ where: { key }, update: {}, create: { key, model, resultJson: JSON.parse(JSON.stringify(result)) } }).catch(() => null)
+  return { result, usage, cached: false, model }
 }
 
 /** Runs a step and records how long it took, for the "how this was made" card. */
@@ -54,7 +55,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
   // lab result the farmer entered). The app's own past scores never count: that would let it confirm itself.
   const found = (cause: string, days: number) => db.scan.count({ where: { farmId: farm.id, isDemoData: false, officerCause: cause, createdAt: { gte: daysAgo(now, days) } } })
 
-  const [{ result: vision, usage, cached }, weather, sources, zone, survey, drift, confirmedChemical30d, confirmedMetal90d, waterTest] = await Promise.all([
+  const [{ result: vision, usage, cached, model: photoModel }, weather, sources, zone, survey, drift, confirmedChemical30d, confirmedMetal90d, waterTest] = await Promise.all([
     timed(stages, 'Photo analysis', analysePhoto(image.bytes, image.mime, diseases)),
     timed(stages, 'Weather, last 7 days', getWeather(farm.lat, farm.lng)),
     db.factory.findMany(),
@@ -137,6 +138,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
           surveyed: Boolean(survey),
           photoAnalysed: vision !== null,
           photoCached: cached,
+          photoModel,
           second,
           stages,
           replay: weather.fetchedAt ? buildReplay(farm, plumeSources, weather.hours, now) : undefined,

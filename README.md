@@ -113,6 +113,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 - **OpenStreetMap:** map tiles.
 - **Reference texts read for the library and disease notes:** FAO Irrigation and Drainage Paper 29, IRRI Rice Knowledge Bank fact sheets, DPHE water standards, SRDI pages, and the paper abstracts cited in `data/knowledge.json`. The knowledge-base text is paraphrased, not copied.
 - **Satellite background on maps:** Esri World Imagery tiles (Esri, Maxar, Earthstar Geographics), shown with that credit.
+- **Backup photo models:** if the main Gemini model fails twice, `gemini-3.1-flash-lite` and then `gemini-2.5-flash` are tried (`GEMINI_FALLBACK_MODELS`). The result page names the model that answered; measured accuracy is for the main model only.
 - **Published measurements shown on `/research`:** soil metal averages from Mizan et al. 2023 (Heliyon, doi:10.1016/j.heliyon.2023.e13856) and Ahmed et al. 2022 (Toxicology Reports, doi:10.1016/j.toxrep.2022.03.009), in `data/literature/heavy_metals_bd.json`. Context only; no score uses them.
 - **Open source:** Leaflet, pdf-lib, qrcode, Next.js, React, Tailwind CSS, Lucide, Prisma, SQLite, jose, bcryptjs, Zod, Vitest, tsx.
 - **AI assistance:** code and documentation are written with the help of Claude Code (Anthropic).
