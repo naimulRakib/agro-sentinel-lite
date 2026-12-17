@@ -2,7 +2,9 @@ import Link from 'next/link'
 import literature from '@/data/literature/heavy_metals_bd.json'
 import { PLUME } from '@/lib/engine/plume'
 import { LRS, PRIORS, UNCERTAIN } from '@/lib/engine/secondOpinion'
-import { ABIOTIC, BIOTIC, FUSE, METAL, PLOT_RISK, SPRAY } from '@/lib/engine/thresholds'
+import { ABIOTIC_ROWS, BIOTIC_ROWS, METAL_ROWS } from '@/lib/research/weights'
+import MetalCalculator from '../components/MetalCalculator'
+import { BIOTIC, FUSE, PLOT_RISK, SPRAY } from '@/lib/engine/thresholds'
 
 export const metadata = { title: 'How it decides' }
 
@@ -58,19 +60,14 @@ export default function ResearchPage() {
         ))}
       </ol>
       <section className="card grid gap-4 sm:grid-cols-2" aria-label="Weights">
-        <Table caption="Smoke or chemical (0 to 1)" rows={[
-          ['Smoke exposure index ×', ABIOTIC.plume], ['Burn pattern in photo ×', ABIOTIC.burnPattern], ['Contaminated canal', ABIOTIC.contaminatedCanal],
-          ['Smoke seen (once / several / daily)', `${ABIOTIC.smokeFrequency.once} / ${ABIOTIC.smokeFrequency.several} / ${ABIOTIC.smokeFrequency.daily}`],
-          ['Neighbour sprayed', ABIOTIC.neighbourDrift], ['Water colour changed', ABIOTIC.waterColorChange], ['Water smells', ABIOTIC.waterOdour], ['Fish died', ABIOTIC.fishKill],
-        ]} />
-        <Table caption="Heavy metal (points of 100)" rows={[
-          ['Water test above FAO limit', METAL.waterOverLimit], ['Contaminated canal', METAL.contaminatedCanal], ['Reported failed water test', METAL.arsenicReportedUnsafe],
-          ['Officer or lab finding of metal here, each (max ' + METAL.confirmedMax + ')', METAL.confirmedPerFinding], ['Tannery or dyeing within ' + METAL.sourceRadiusKm + ' km', METAL.tanneryOrDyeing], ['Acidic soil', METAL.lowPh],
-        ]} />
-        <Table caption="Disease" rows={[['Photo model, at most ×', BIOTIC.visionWeight], ['Humid, wet week', BIOTIC.strongWeather.bonus], ['Milder week', BIOTIC.mildWeather.bonus], ['Cap when smoke could mimic it', BIOTIC.mimicCap]]} />
+        <Table caption="Smoke or chemical (0 to 1)" rows={ABIOTIC_ROWS.map((r) => [r.label, r.shown])} />
+        <Table caption="Heavy metal (points of 100)" rows={METAL_ROWS.map((r) => [r.label, r.shown])} />
+        <Table caption="Disease (0 to 1)" rows={[...BIOTIC_ROWS.map((r): [string, number] => [r.label, r.shown]), ['Cap when smoke could mimic the disease', BIOTIC.mimicCap]]} />
         <Table caption="Second opinion priors (disease / chemical / metal)" rows={[['Priors', PRIORS.join(' / ')], ['Spores visible', LRS.signs.yes.join(' / ')], ['Sharp bleached edge', LRS.margin.sharp_bleached.join(' / ')], ['Full smoke exposure', LRS.plume.join(' / ')], ['Appeared suddenly', LRS.sudden.yes.join(' / ')], ['Still spreading', LRS.spreading.yes.join(' / ')]]} />
         <Table caption="Plot risk indicator (most points of 100)" rows={[['Smoke exposure', PLOT_RISK.weights.smoke], ['Water', PLOT_RISK.weights.water], ['Kilns and industry', PLOT_RISK.weights.sources], ['Soil', PLOT_RISK.weights.soil], ['Disease weather', PLOT_RISK.weights.weather], ['Field reports', PLOT_RISK.weights.reports]]} />
       </section>
+      <p className="m-0 text-[13px] text-[var(--ink-3)]">A test (<a href={code('lib/engine/__tests__/research-drift.test.ts')} rel="noreferrer" className="mono">research-drift.test.ts</a>) runs the engine with each row above switched on alone and fails if the result differs from the number shown, or if the engine has a factor this page does not list.</p>
+      <MetalCalculator />
       <section className="card overflow-x-auto" tabIndex={0} aria-label="Measured and not measured">
         <table className="w-full border-collapse text-[13px]">
           <caption className="pb-1 text-left font-semibold">Measured and not measured</caption>
