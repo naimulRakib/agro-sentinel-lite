@@ -61,6 +61,52 @@ Not taking: Supabase/PostGIS and pgvector (a rewrite with no visible gain), sate
 - The MCP endpoint was checked with the official MCP client library on a fresh install; not yet with a partner's own assistant.
 - The new Bangla wording has not had a second reader.
 
+## Round 5: closing the REBUILD-SPEC gaps (planned Dec 17)
+
+Checked section by section against REBUILD-SPEC.md on Dec 17. Everything in the spec's core loop is built:
+sign-in and roles, plots drawn on a map, cached weather, the weekly survey, the Gaussian plume with stability
+classes, the three scores, hard spray rules, the shadow second opinion, the scan screen with its three error
+states, blind officer labels, field reports, partner feeds, `/research`, `/evaluate` and MCP.
+
+What is still open, ranked by what it adds to the score:
+
+| # | Spec | Gap today | Work | Rubric | Done when |
+|---|---|---|---|---|---|
+| A | §14 | No pre-show check of a running copy | `scripts/preflight.mjs <url>`: health, log in as each demo role, dashboard and maps load, one scan returns a verdict, PDF and verify page work, map tiles reachable, Gemini key answers; prints a pass/fail list | Product 35% | Run against the demo laptop; fails loudly when the server, key or Wi-Fi is missing |
+| B | §8, §13.11 | The dashboard never says how old the weather is; a reading up to 12 h old can show as current | "Weather updated 14:05" in Dhaka time, date added when not today; a clear notice when the cached reading is old | Product | Unit test for the label; smoke check sees the text |
+| C | §6.4 | One photo model, two tries; if it is down the scan says "not sure" | Fallback model list (`GEMINI_FALLBACK_MODELS`), logged in "how this result was made" | Product, AI 15% | Test with a stub that fails the first model |
+| D | §13 | No audit against the spec's 13 known bugs | Go through all 13; a test for each one that applies (forecast hours excluded, km/h vs m/s, dose not hours, metal not double-counted, undetermined not saved as a disease, own verdicts never read back, export auth) | Product | One named test per applicable bug |
+| E | §11 | `/evaluate` has accuracy, officer agreement and 95% ranges only | `lib/engine/metrics.ts`: macro-F1, wrong "disease" calls, abstain rate, selective accuracy, calibration error, confusion matrix, bootstrap ranges. Ablation run (photo only, + plume, + weather, full, full minus plume, full minus metal) on the labelled photo sets. Each result file records commit and case count; synthetic rows refused without a flag | AI 15% | Numbers on `/evaluate` come from `npm run eval`; nothing typed by hand |
+| F | §9 | `/research` shows weights but has no calculator and no drift test | A heavy-metal calculator using the engine's own function, and a test that fails if the page's numbers drift from the code | AI, Presentation | Test fails on a changed weight |
+| G | §6.5 | Officer-confirmed nearby cases are not used | +0.05 disease support per officer-confirmed disease case within 5 km in 30 days (max 0.15). Human-verified only, never the app's own verdicts | AI | Unit tests, including that unverified scans add nothing |
+| H | §1, §10 | Field workers cannot label scans blind; staff can only be made by editing the database | Field workers label shared scans in their district blind (as officers do); an admin page to create field and officer accounts and to switch them off after the event (§14) | Business 30%, Product | Smoke: a worker labels blind; a switched-off account cannot log in |
+| I | §10 | Field reports have no measurements and need GPS | Measurements per category (water colour, odour, fish kill; soil pH and EC; smoke direction; % plants affected; growth stage); tap the map when GPS is worse than 100 m | Product | Values validated by range; browser flow |
+| J | §9 | `/data` lacks the insurer example | An example trigger for insurers, labelled "an example, not an insurance policy"; unmeasured fields shown as null with the reason | Business | Smoke: the example carries its label |
+| K | §3, §9 | Area only in decimals | Show bigha beside decimals (1 bigha = 1338 m²) | Product | Unit test |
+| L | §12 | Lighthouse targets never measured | Lighthouse on phone settings for home, dashboard, scan result; fix until accessibility ≥ 95 and performance ≥ 85 where possible | Product | Scores recorded in this file |
+
+Not taking from the spec, and why:
+- Supabase, PostGIS, row-level security, pgvector search: a rewrite of working storage, nothing a judge would see. The rule they protect (each farmer sees only their own rows) is already enforced in code and checked by smoke tests.
+- SoilGrids pH (slow, often times out), satellite water (no data source), the grid diagnosis cache (we already reuse results for an identical photo).
+- The 45-question survey and the survey gate before scanning: too long for a farmer, and new answers the engine does not use would be noise.
+- A "Farm Health Index" from past scans: it would rank the plot by the app's own unverified verdicts, which spec rule 4 forbids as evidence. The risk indicator covers the same need from outside evidence.
+- `/ecogrid` and `/slide` pages: no clear user need.
+
+Schedule (build ends Dec 20, 11:59 PM; code freeze Dec 21, 2 PM):
+
+| Day | Build | Team, in parallel |
+|---|---|---|
+| Wed Dec 17 | A preflight, B weather time, C fallback model, D bug audit | Pull `main` onto the demo laptop and run `npm run demo`; Bangla review of the farmer screens and letter |
+| Thu Dec 18 | E metrics and ablation, F calculator and drift test, G verified nearby cases | 5 farmer and 5 dealer interviews; find the DoE office address for the letter |
+| Fri Dec 19 | H staff and blind labelling by field workers, I field measurements, J insurer example, K bigha, L Lighthouse | Phone test over mobile data: camera, microphone, QR, maps; first full rehearsal |
+| Sat Dec 20 | Morning: README, `/research`, demo script, deck and screenshots from the final build. **Noon: feature freeze.** Afternoon: preflight on the demo laptop, fixes only | Rehearsals 2 and 3; put interview findings into the business slide |
+| Sun Dec 21 | Fixes only until the 2 PM freeze; preflight before going on stage | Demo |
+
+Rules for every item: types, unit tests, build, smoke and browser flows pass before it is pushed; farmer
+screens in Bangla and English; nothing measured is invented, and anything estimated says so.
+
+If behind, drop in this order: K, J, I, L, H. Never drop A, B, C or D: they protect the live demo.
+
 ## Build order
 
 | Day | Item | Score it lifts | Done when |
