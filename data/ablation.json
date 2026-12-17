@@ -1,0 +1,1086 @@
+{
+  "question": "What does each kind of evidence change in the answers?",
+  "synthetic": true,
+  "labelSources": [
+    "written by the team"
+  ],
+  "caseCount": 18,
+  "manifestHash": "6e328cfe6e1b6d1e",
+  "commit": "7591400",
+  "uncommittedChanges": false,
+  "ranAt": "2026-12-17T08:32:48.321Z",
+  "variants": [
+    {
+      "id": "photo",
+      "label": "Photo only",
+      "total": 18,
+      "answered": 6,
+      "correct": 5,
+      "accuracy": 0.2777777777777778,
+      "selectiveAccuracy": 0.8333333333333334,
+      "abstainRate": 0.6666666666666666,
+      "macroF1": 0.2777777777777778,
+      "notDisease": 12,
+      "falseDisease": 1,
+      "falseDiseaseRate": 0.08333333333333333,
+      "calibrationError": 0.13999999999999999,
+      "ranges": {
+        "accuracy": {
+          "low": 0.1111111111111111,
+          "high": 0.5
+        },
+        "selectiveAccuracy": {
+          "low": 0.5,
+          "high": 1
+        },
+        "abstainRate": {
+          "low": 0.4444444444444444,
+          "high": 0.8888888888888888
+        },
+        "macroF1": {
+          "low": 0.16666666666666666,
+          "high": 0.3333333333333333
+        },
+        "falseDiseaseRate": {
+          "low": 0,
+          "high": 0.2727272727272727
+        }
+      },
+      "columns": [
+        "abiotic",
+        "biotic",
+        "heavy_metal",
+        "unsure"
+      ],
+      "matrix": [
+        {
+          "truth": "abiotic",
+          "counts": [
+            0,
+            1,
+            0,
+            5
+          ]
+        },
+        {
+          "truth": "biotic",
+          "counts": [
+            0,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "truth": "heavy_metal",
+          "counts": [
+            0,
+            0,
+            0,
+            6
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "blast-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.86
+        },
+        {
+          "id": "brown-spot-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.7
+        },
+        {
+          "id": "blight-kiln-upwind",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.75
+        },
+        {
+          "id": "sheath-blight-nearby",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.65
+        },
+        {
+          "id": "mimic-humid-wind-away",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.6
+        },
+        {
+          "id": "weak-match-dry",
+          "truth": "biotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-burn",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "drift-weak-match",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "canal-fish-kill",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-mimic-disease",
+          "truth": "abiotic",
+          "predicted": "biotic",
+          "confidence": 0.6
+        },
+        {
+          "id": "smoke-tips",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-before-drift",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "tannery-lab-over",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "arsenic-canal-acid",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-watch-told",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "mills-weak-match",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "lab-over-medium-zone",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "arsenic-told-veins-fish",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "id": "photo_plume",
+      "label": "Photo + mapped sources and wind",
+      "total": 18,
+      "answered": 9,
+      "correct": 7,
+      "accuracy": 0.3888888888888889,
+      "selectiveAccuracy": 0.7777777777777778,
+      "abstainRate": 0.5,
+      "macroF1": 0.43636363636363634,
+      "notDisease": 12,
+      "falseDisease": 0,
+      "falseDiseaseRate": 0,
+      "calibrationError": 0.28800000000000003,
+      "ranges": {
+        "accuracy": {
+          "low": 0.16666666666666666,
+          "high": 0.6111111111111112
+        },
+        "selectiveAccuracy": {
+          "low": 0.5,
+          "high": 1
+        },
+        "abstainRate": {
+          "low": 0.2777777777777778,
+          "high": 0.7222222222222222
+        },
+        "macroF1": {
+          "low": 0.2777777777777778,
+          "high": 0.5555555555555555
+        },
+        "falseDiseaseRate": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      "columns": [
+        "abiotic",
+        "biotic",
+        "heavy_metal",
+        "unsure"
+      ],
+      "matrix": [
+        {
+          "truth": "abiotic",
+          "counts": [
+            2,
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "truth": "biotic",
+          "counts": [
+            0,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "truth": "heavy_metal",
+          "counts": [
+            2,
+            0,
+            0,
+            4
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "blast-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.86
+        },
+        {
+          "id": "brown-spot-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.7
+        },
+        {
+          "id": "blight-kiln-upwind",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.75
+        },
+        {
+          "id": "sheath-blight-nearby",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.65
+        },
+        {
+          "id": "mimic-humid-wind-away",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.6
+        },
+        {
+          "id": "weak-match-dry",
+          "truth": "biotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-burn",
+          "truth": "abiotic",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "drift-weak-match",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "canal-fish-kill",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-mimic-disease",
+          "truth": "abiotic",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "smoke-tips",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-before-drift",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "tannery-lab-over",
+          "truth": "heavy_metal",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "arsenic-canal-acid",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-watch-told",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "mills-weak-match",
+          "truth": "heavy_metal",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "lab-over-medium-zone",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "arsenic-told-veins-fish",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "id": "photo_weather",
+      "label": "Photo + weather",
+      "total": 18,
+      "answered": 6,
+      "correct": 5,
+      "accuracy": 0.2777777777777778,
+      "selectiveAccuracy": 0.8333333333333334,
+      "abstainRate": 0.6666666666666666,
+      "macroF1": 0.2777777777777778,
+      "notDisease": 12,
+      "falseDisease": 1,
+      "falseDiseaseRate": 0.08333333333333333,
+      "calibrationError": 0.13999999999999999,
+      "ranges": {
+        "accuracy": {
+          "low": 0.1111111111111111,
+          "high": 0.5
+        },
+        "selectiveAccuracy": {
+          "low": 0.5,
+          "high": 1
+        },
+        "abstainRate": {
+          "low": 0.4444444444444444,
+          "high": 0.8888888888888888
+        },
+        "macroF1": {
+          "low": 0.16666666666666666,
+          "high": 0.3333333333333333
+        },
+        "falseDiseaseRate": {
+          "low": 0,
+          "high": 0.2727272727272727
+        }
+      },
+      "columns": [
+        "abiotic",
+        "biotic",
+        "heavy_metal",
+        "unsure"
+      ],
+      "matrix": [
+        {
+          "truth": "abiotic",
+          "counts": [
+            0,
+            1,
+            0,
+            5
+          ]
+        },
+        {
+          "truth": "biotic",
+          "counts": [
+            0,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "truth": "heavy_metal",
+          "counts": [
+            0,
+            0,
+            0,
+            6
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "blast-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.86
+        },
+        {
+          "id": "brown-spot-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.7
+        },
+        {
+          "id": "blight-kiln-upwind",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.75
+        },
+        {
+          "id": "sheath-blight-nearby",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.65
+        },
+        {
+          "id": "mimic-humid-wind-away",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.6
+        },
+        {
+          "id": "weak-match-dry",
+          "truth": "biotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-burn",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "drift-weak-match",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "canal-fish-kill",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-mimic-disease",
+          "truth": "abiotic",
+          "predicted": "biotic",
+          "confidence": 0.6
+        },
+        {
+          "id": "smoke-tips",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-before-drift",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "tannery-lab-over",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "arsenic-canal-acid",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-watch-told",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "mills-weak-match",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "lab-over-medium-zone",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "arsenic-told-veins-fish",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "label": "Everything",
+      "total": 18,
+      "answered": 12,
+      "correct": 11,
+      "accuracy": 0.6111111111111112,
+      "selectiveAccuracy": 0.9166666666666666,
+      "abstainRate": 0.3333333333333333,
+      "macroF1": 0.7178451178451178,
+      "notDisease": 12,
+      "falseDisease": 0,
+      "falseDiseaseRate": 0,
+      "calibrationError": 0.28800000000000003,
+      "ranges": {
+        "accuracy": {
+          "low": 0.3888888888888889,
+          "high": 0.8333333333333334
+        },
+        "selectiveAccuracy": {
+          "low": 0.7272727272727273,
+          "high": 1
+        },
+        "abstainRate": {
+          "low": 0.1111111111111111,
+          "high": 0.5555555555555556
+        },
+        "macroF1": {
+          "low": 0.48148148148148145,
+          "high": 0.8838383838383838
+        },
+        "falseDiseaseRate": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      "columns": [
+        "abiotic",
+        "biotic",
+        "heavy_metal",
+        "unsure"
+      ],
+      "matrix": [
+        {
+          "truth": "abiotic",
+          "counts": [
+            2,
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "truth": "biotic",
+          "counts": [
+            0,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "truth": "heavy_metal",
+          "counts": [
+            1,
+            0,
+            4,
+            1
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "blast-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.86
+        },
+        {
+          "id": "brown-spot-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.7
+        },
+        {
+          "id": "blight-kiln-upwind",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.75
+        },
+        {
+          "id": "sheath-blight-nearby",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.65
+        },
+        {
+          "id": "mimic-humid-wind-away",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.6
+        },
+        {
+          "id": "weak-match-dry",
+          "truth": "biotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-burn",
+          "truth": "abiotic",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "drift-weak-match",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "canal-fish-kill",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-mimic-disease",
+          "truth": "abiotic",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "smoke-tips",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-before-drift",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "tannery-lab-over",
+          "truth": "heavy_metal",
+          "predicted": "heavy_metal"
+        },
+        {
+          "id": "arsenic-canal-acid",
+          "truth": "heavy_metal",
+          "predicted": "heavy_metal"
+        },
+        {
+          "id": "confirmed-watch-told",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "mills-weak-match",
+          "truth": "heavy_metal",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "lab-over-medium-zone",
+          "truth": "heavy_metal",
+          "predicted": "heavy_metal"
+        },
+        {
+          "id": "arsenic-told-veins-fish",
+          "truth": "heavy_metal",
+          "predicted": "heavy_metal"
+        }
+      ]
+    },
+    {
+      "id": "full_minus_plume",
+      "label": "Everything except the plume",
+      "total": 18,
+      "answered": 11,
+      "correct": 10,
+      "accuracy": 0.5555555555555556,
+      "selectiveAccuracy": 0.9090909090909091,
+      "abstainRate": 0.3888888888888889,
+      "macroF1": 0.5808080808080808,
+      "notDisease": 12,
+      "falseDisease": 1,
+      "falseDiseaseRate": 0.08333333333333333,
+      "calibrationError": 0.13999999999999999,
+      "ranges": {
+        "accuracy": {
+          "low": 0.3333333333333333,
+          "high": 0.7777777777777778
+        },
+        "selectiveAccuracy": {
+          "low": 0.7,
+          "high": 1
+        },
+        "abstainRate": {
+          "low": 0.16666666666666666,
+          "high": 0.6111111111111112
+        },
+        "macroF1": {
+          "low": 0.43636363636363634,
+          "high": 0.6666666666666666
+        },
+        "falseDiseaseRate": {
+          "low": 0,
+          "high": 0.2727272727272727
+        }
+      },
+      "columns": [
+        "abiotic",
+        "biotic",
+        "heavy_metal",
+        "unsure"
+      ],
+      "matrix": [
+        {
+          "truth": "abiotic",
+          "counts": [
+            0,
+            1,
+            0,
+            5
+          ]
+        },
+        {
+          "truth": "biotic",
+          "counts": [
+            0,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "truth": "heavy_metal",
+          "counts": [
+            0,
+            0,
+            5,
+            1
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "blast-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.86
+        },
+        {
+          "id": "brown-spot-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.7
+        },
+        {
+          "id": "blight-kiln-upwind",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.75
+        },
+        {
+          "id": "sheath-blight-nearby",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.65
+        },
+        {
+          "id": "mimic-humid-wind-away",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.6
+        },
+        {
+          "id": "weak-match-dry",
+          "truth": "biotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-burn",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "drift-weak-match",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "canal-fish-kill",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-mimic-disease",
+          "truth": "abiotic",
+          "predicted": "biotic",
+          "confidence": 0.6
+        },
+        {
+          "id": "smoke-tips",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-before-drift",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "tannery-lab-over",
+          "truth": "heavy_metal",
+          "predicted": "heavy_metal"
+        },
+        {
+          "id": "arsenic-canal-acid",
+          "truth": "heavy_metal",
+          "predicted": "heavy_metal"
+        },
+        {
+          "id": "confirmed-watch-told",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "mills-weak-match",
+          "truth": "heavy_metal",
+          "predicted": "heavy_metal"
+        },
+        {
+          "id": "lab-over-medium-zone",
+          "truth": "heavy_metal",
+          "predicted": "heavy_metal"
+        },
+        {
+          "id": "arsenic-told-veins-fish",
+          "truth": "heavy_metal",
+          "predicted": "heavy_metal"
+        }
+      ]
+    },
+    {
+      "id": "full_minus_metal",
+      "label": "Everything except metal evidence",
+      "total": 18,
+      "answered": 9,
+      "correct": 7,
+      "accuracy": 0.3888888888888889,
+      "selectiveAccuracy": 0.7777777777777778,
+      "abstainRate": 0.5,
+      "macroF1": 0.43636363636363634,
+      "notDisease": 12,
+      "falseDisease": 0,
+      "falseDiseaseRate": 0,
+      "calibrationError": 0.28800000000000003,
+      "ranges": {
+        "accuracy": {
+          "low": 0.16666666666666666,
+          "high": 0.6111111111111112
+        },
+        "selectiveAccuracy": {
+          "low": 0.5,
+          "high": 1
+        },
+        "abstainRate": {
+          "low": 0.2777777777777778,
+          "high": 0.7222222222222222
+        },
+        "macroF1": {
+          "low": 0.2777777777777778,
+          "high": 0.5555555555555555
+        },
+        "falseDiseaseRate": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      "columns": [
+        "abiotic",
+        "biotic",
+        "heavy_metal",
+        "unsure"
+      ],
+      "matrix": [
+        {
+          "truth": "abiotic",
+          "counts": [
+            2,
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "truth": "biotic",
+          "counts": [
+            0,
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "truth": "heavy_metal",
+          "counts": [
+            2,
+            0,
+            0,
+            4
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "id": "blast-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.86
+        },
+        {
+          "id": "brown-spot-humid",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.7
+        },
+        {
+          "id": "blight-kiln-upwind",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.75
+        },
+        {
+          "id": "sheath-blight-nearby",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.65
+        },
+        {
+          "id": "mimic-humid-wind-away",
+          "truth": "biotic",
+          "predicted": "biotic",
+          "confidence": 0.6
+        },
+        {
+          "id": "weak-match-dry",
+          "truth": "biotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-burn",
+          "truth": "abiotic",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "drift-weak-match",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "canal-fish-kill",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "kiln-mimic-disease",
+          "truth": "abiotic",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "smoke-tips",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-before-drift",
+          "truth": "abiotic",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "tannery-lab-over",
+          "truth": "heavy_metal",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "arsenic-canal-acid",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "confirmed-watch-told",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "mills-weak-match",
+          "truth": "heavy_metal",
+          "predicted": "abiotic"
+        },
+        {
+          "id": "lab-over-medium-zone",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        },
+        {
+          "id": "arsenic-told-veins-fish",
+          "truth": "heavy_metal",
+          "predicted": "unsure",
+          "confidence": null
+        }
+      ]
+    }
+  ]
+}
