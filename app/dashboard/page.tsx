@@ -8,6 +8,7 @@ import { signalsNearPlot } from '@/lib/services/neighbours'
 import { canReport, CATEGORY_NAME, SEVERITY_NAME, type Category } from '@/lib/services/fieldSchema'
 import PlotRiskCard from '../components/PlotRiskCard'
 import { plotRisk } from '@/lib/engine/plotRisk'
+import { weatherStamp } from '@/lib/engine/weatherStamp'
 import { plumesNow } from '@/lib/engine/plumesNow'
 import type { Point } from '@/lib/engine/polygon'
 import VoiceAsk from '../components/VoiceAsk'
@@ -150,6 +151,10 @@ async function PlotConditions({ farm, farms, lang }: { farm: Farm; farms: Farm[]
         exposureLevel={exposure.level}
         sourcesMonitored={sources.filter((s) => distanceKm(s, farm) <= EXPOSURE.maxDistanceKm).length}
       />
+      {weather.fetchedAt && (() => {
+        const stamp = weatherStamp(weather.fetchedAt, now, lang)
+        return <p role={stamp.stale ? 'alert' : undefined} className={stamp.stale ? 'alert alert-info m-0' : 'm-0 text-[13px] text-[var(--ink-3)]'}>{stamp.text}</p>
+      })()}
       <PlotRiskCard risk={indicator} lang={lang} />
       <AreaMap
         lang={lang}

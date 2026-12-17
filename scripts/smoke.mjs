@@ -72,6 +72,7 @@ try {
   }
   assert.ok((await (await check('area alerts card', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Nearby this week'))
   assert.ok((await (await check('history card', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()).includes('Scan history for this plot'))
+  assert.ok(/Weather (updated|from) |Weather is unavailable right now/.test(await (await check('weather time shown', 200, `/dashboard?farm=${farm.id}`, { user: farmer })).response.text()), 'dashboard says when the weather was fetched')
   await check('officer note', 200, `/farm/${farm.id}/note`, { user: farmer })
   await check("someone else's officer note", 404, `/farm/${farm.id}/note`, { user: other })
   // Officer role: sees only shared scans from their own district, and no one else can confirm.

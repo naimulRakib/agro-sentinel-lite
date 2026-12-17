@@ -138,3 +138,6 @@ export const PLOT_RISK = {
   moderateAt: 25,
   highAt: 50,
 } as const
+
+/** A reading is refreshed after 2 h; past 3 h the screen says it may be out of date (spec section 8). */
+export const WEATHER = { staleAfterHours: 3 } as const
