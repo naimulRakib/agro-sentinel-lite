@@ -36,8 +36,8 @@ export interface Evidence {
   smokeSeen: boolean
   waterColorChange: boolean
   neighbourDrift: boolean
-  abioticScans30d: number
-  metalScans90d: number
+  confirmedChemical30d: number
+  confirmedMetal90d: number
   waterTest?: MetalInput['waterTest']
   smokeFrequency?: 'once' | 'several' | 'daily' | null
   smokeNear?: boolean

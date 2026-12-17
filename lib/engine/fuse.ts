@@ -35,9 +35,7 @@ export function fuse(i: FuseInput) {
   if (i.plumeLevel >= FUSE.plumeSuppressLevel) overrides.push('Field was downwind of a pollution source: spraying blocked')
   const spraySuppressed = overrides.length > 0
 
-  const eligible = (Object.keys(scores) as Cause[]).filter((c) => !(c === 'biotic' && i.metal.severity === 'critical'))
-  if (i.metal.severity === 'critical') overrides.push('Critical metal risk: disease ruled out as main cause')
-  const ranked = eligible.sort((a, b) => scores[b] - scores[a])
+  const ranked = (Object.keys(scores) as Cause[]).sort((a, b) => scores[b] - scores[a])
   const [top, second] = ranked
 
   let primary: Cause | 'unknown' = top
@@ -50,7 +48,13 @@ export function fuse(i: FuseInput) {
   else if (scores[top] - scores[second] < FUSE.minMargin) abstainReason = 'Two causes are too close to separate'
   if (abstainReason) primary = 'unknown'
 
-  const secondary = primary === 'unknown' ? null : (ranked.find((c) => c !== primary && scores[c] >= FUSE.compoundSecond) ?? null)
+  // A visible disease is never relabelled as metal damage: with high metal risk both are reported (spec R2).
+  const metalHigh = i.metal.severity === 'high' || i.metal.severity === 'critical'
+  const compound = primary === 'biotic' && metalHigh
+  if (compound) overrides.push('Disease signs and high metal risk: reported together')
+  const secondary = primary === 'unknown' ? null
+    : compound ? 'heavy_metal'
+    : (ranked.find((c) => c !== primary && scores[c] >= FUSE.compoundSecond) ?? null)
   const pct = (n: number) => Math.round(n * 100)
 
   return {

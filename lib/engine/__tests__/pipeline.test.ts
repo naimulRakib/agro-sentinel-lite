@@ -40,12 +40,12 @@ describe('safety rules', () => {
     const v = fuse(input({ image: { isRiceLeaf: null, usable: false }, plumeLevel: 0.8 }))
     expect(v).toMatchObject({ primary_cause: 'unknown', spray_suppressed: true })
   })
-  it('critical metal risk rules out disease however confident the model is', () => {
-    const v = fuse(input({ biotic: { score: 0.85, contributions: [] }, metal: { score: 0.8, severity: 'critical', contributions: [] } }))
-    expect(v).toMatchObject({ primary_cause: 'heavy_metal', spray_suppressed: true })
+  it('keeps a visible disease beside critical metal risk, and still blocks spraying', () => {
+    const v = fuse(input({ biotic: { score: 0.95, contributions: [] }, metal: { score: 0.76, severity: 'critical', contributions: [] } }))
+    expect(v).toMatchObject({ primary_cause: 'biotic', secondary_cause: 'heavy_metal', spray_suppressed: true })
   })
   it('layers metal evidence into a severity', () => {
-    const r = scoreMetal({ arsenicRisk: 'high', canalContaminated: true, soilPh: 5, metalScans90d: 5, waterColorChange: true, nearbySources: [{ type: 'tannery', distanceKm: 2 }] })
+    const r = scoreMetal({ arsenicRisk: 'high', canalContaminated: true, soilPh: 5, confirmedMetal90d: 5, waterColorChange: true, nearbySources: [{ type: 'tannery', distanceKm: 2 }] })
     expect(r).toMatchObject({ score: 0.98, severity: 'critical' })
   })
 })

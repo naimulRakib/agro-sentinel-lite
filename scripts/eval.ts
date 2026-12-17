@@ -46,7 +46,7 @@ async function main() {
           disease: disease ? { ...disease, confidence: best!.confidence } : null,
         },
         canalContaminated: false, soilPh: null, arsenicRisk: null, neighbourSameProblem: false, smokeSeen: false,
-        waterColorChange: false, neighbourDrift: false, abioticScans30d: 0, metalScans90d: 0,
+        waterColorChange: false, neighbourDrift: false, confirmedChemical30d: 0, confirmedMetal90d: 0,
       })
       const predicted = verdict.primary_cause === 'biotic' && disease ? disease.id : 'unsure'
       cases.push({ truth: dir.name, predicted })

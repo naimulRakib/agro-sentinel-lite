@@ -16,7 +16,7 @@ const week = (fromDeg: number, speedKmh: number, humidity: number, rainMm: numbe
 
 const base = {
   field, now: NOW, canalContaminated: false, soilPh: null, arsenicRisk: 'low', neighbourSameProblem: false,
-  smokeSeen: false, waterColorChange: false, neighbourDrift: false, abioticScans30d: 0, metalScans90d: 0,
+  smokeSeen: false, waterColorChange: false, neighbourDrift: false, confirmedChemical30d: 0, confirmedMetal90d: 0,
 } satisfies Partial<Evidence>
 
 const photo = (p: Partial<Photo>): Photo => ({ isRiceLeaf: true, usable: true, burnPattern: 0, disease: null, ...p })

@@ -51,9 +51,8 @@ export const ABIOTIC = {
   neighbourDrift: 0.1,
   waterColorChange: 0.07,
   neighbourSameProblem: 0.05,
-  repeatedPattern: 0.1,
-  repeatedPatternScans: 3, // within 30 days
-  leaningScore: 0.4, // a past scan counts as "leaning" from this score up
+  /** An officer or lab found smoke or chemical damage on this plot in the past 30 days. A person's finding, never the app's own score. */
+  confirmedBefore: 0.1,
 } as const
 
 /** Points out of 100. */
@@ -62,8 +61,9 @@ export const METAL = {
   contaminatedCanal: 15,
   lowPh: 8, // acidic soil makes metals more available to the plant
   lowPhBelow: 5.5,
-  historyPerScan: 10,
-  historyMax: 30,
+  /** Per officer or lab finding of metal damage on this plot in 90 days. Never the app's own scores. */
+  confirmedPerFinding: 10,
+  confirmedMax: 30,
   waterColorChange: 10,
   fishKill: 7,
   arsenicReportedUnsafe: 15, // a farmer's report of a failed tubewell test; a lab result on file counts instead

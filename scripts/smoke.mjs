@@ -66,7 +66,7 @@ try {
   await check('non-image upload', 415, '/api/scans', { user: farmer, ...form('package.json') })
   const { id } = await (await check('scan', 201, '/api/scans', { user: farmer, ...form('public/demo_abiotic_leaf.jpg') })).response.json()
 
-  await check('own result', 200, `/scan/${id}`, { user: farmer })
+  assert.ok(!(await (await check('own result', 200, `/scan/${id}`, { user: farmer })).response.text()).includes('confirmed here before'), 'no earlier finding yet')
   for (const path of [`/scan/${id}`, `/scan/${id}/complaint`, `/api/scans/${id}/image`, `/api/scans/${id}/report`]) {
     await check(`other user blocked from ${path}`, 404, path, { user: other })
   }
@@ -196,6 +196,11 @@ try {
   assert.ok(!mine.includes('passwordHash') && !mine.includes('imagePath'), 'export leaks internal fields')
   assert.ok(mine.includes('"labResults"') && mine.includes('farmer1@gmail.com'))
   await check('officer finding', 200, `/api/scans/${id}/outcome`, { user: farmer, json: { cause: 'abiotic' } })
+  // Spec bug 1: only a person's finding counts as earlier evidence, never the app's own score.
+  const { id: next } = await (await check('scan after a confirmed finding', 201, '/api/scans', { user: farmer, ...form('public/demo_abiotic_leaf.jpg') })).response.json()
+  assert.ok((await (await check('next result', 200, `/scan/${next}`, { user: farmer })).response.text()).includes('Smoke or chemical damage confirmed here before'), 'a confirmed finding counts')
+  // Spec bug 10: no export answers a signed-out request.
+  for (const path of ['/api/dealer/export', '/api/field-reports', `/api/scans/${id}/report`, `/api/scans/${id}/image`, '/api/partner/feed']) await check(`signed-out ${path}`, 401, path)
   await check('farmer cannot export area data', 403, '/api/dealer/export', { user: farmer })
   await check('dealer export', 200, '/api/dealer/export', { user: dealer })
   assert.ok((await (await check('dealer dashboard', 200, '/dealer', { user: dealer })).response.text()).includes('By district'))

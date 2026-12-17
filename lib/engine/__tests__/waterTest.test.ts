@@ -22,7 +22,7 @@ describe('irrigation water results', () => {
 })
 
 describe('what a result changes', () => {
-  const base = { arsenicRisk: null, canalContaminated: false, soilPh: null, metalScans90d: 0, waterColorChange: false, nearbySources: [] }
+  const base = { arsenicRisk: null, canalContaminated: false, soilPh: null, confirmedMetal90d: 0, waterColorChange: false, nearbySources: [] }
   it('an over-limit result raises the metal score; a clean one does not lower it', () => {
     expect(scoreMetal({ ...base, waterTest: 'over' }).score).toBe(0.4)
     expect(scoreMetal({ ...base, waterTest: 'ok' }).score).toBe(0)

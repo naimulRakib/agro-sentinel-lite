@@ -65,7 +65,7 @@ export default function ResearchPage() {
         ]} />
         <Table caption="Heavy metal (points of 100)" rows={[
           ['Water test above FAO limit', METAL.waterOverLimit], ['Contaminated canal', METAL.contaminatedCanal], ['Reported failed water test', METAL.arsenicReportedUnsafe],
-          ['Earlier scans, each (max ' + METAL.historyMax + ')', METAL.historyPerScan], ['Tannery or dyeing within ' + METAL.sourceRadiusKm + ' km', METAL.tanneryOrDyeing], ['Acidic soil', METAL.lowPh],
+          ['Officer or lab finding of metal here, each (max ' + METAL.confirmedMax + ')', METAL.confirmedPerFinding], ['Tannery or dyeing within ' + METAL.sourceRadiusKm + ' km', METAL.tanneryOrDyeing], ['Acidic soil', METAL.lowPh],
         ]} />
         <Table caption="Disease" rows={[['Photo model, at most ×', BIOTIC.visionWeight], ['Humid, wet week', BIOTIC.strongWeather.bonus], ['Milder week', BIOTIC.mildWeather.bonus], ['Cap when smoke could mimic it', BIOTIC.mimicCap]]} />
         <Table caption="Second opinion priors (disease / chemical / metal)" rows={[['Priors', PRIORS.join(' / ')], ['Spores visible', LRS.signs.yes.join(' / ')], ['Sharp bleached edge', LRS.margin.sharp_bleached.join(' / ')], ['Full smoke exposure', LRS.plume.join(' / ')], ['Appeared suddenly', LRS.sudden.yes.join(' / ')], ['Still spreading', LRS.spreading.yes.join(' / ')]]} />

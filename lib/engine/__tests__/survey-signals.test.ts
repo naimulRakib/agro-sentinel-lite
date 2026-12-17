@@ -3,8 +3,8 @@ import { surveySchema } from '../../services/farmSchema'
 import { scoreMetal, type MetalInput } from '../metal'
 import { scoreAbiotic, type AbioticInput } from '../signals'
 
-const abiotic: AbioticInput = { plumeLevel: 0, burnPattern: 0, canalContaminated: false, smokeSeen: false, neighbourDrift: false, waterColorChange: false, neighbourSameProblem: false, abioticScans30d: 0 }
-const metal: MetalInput = { arsenicRisk: null, canalContaminated: false, soilPh: null, metalScans90d: 0, waterColorChange: false, nearbySources: [] }
+const abiotic: AbioticInput = { plumeLevel: 0, burnPattern: 0, canalContaminated: false, smokeSeen: false, neighbourDrift: false, waterColorChange: false, neighbourSameProblem: false, confirmedChemical30d: 0 }
+const metal: MetalInput = { arsenicRisk: null, canalContaminated: false, soilPh: null, confirmedMetal90d: 0, waterColorChange: false, nearbySources: [] }
 
 describe('weekly survey signals', () => {
   it('counts daily smoke more than smoke seen once, and nothing without smoke', () => {

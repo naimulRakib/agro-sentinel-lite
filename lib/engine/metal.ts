@@ -5,7 +5,7 @@ export interface MetalInput {
   arsenicRisk: 'low' | 'medium' | 'high' | null
   canalContaminated: boolean
   soilPh: number | null
-  metalScans90d: number
+  confirmedMetal90d: number
   waterColorChange: boolean
   nearbySources: { type: string; distanceKm: number }[]
   /** Latest lab result for the plot's irrigation water, if any. */
@@ -30,7 +30,7 @@ export function scoreMetal(i: MetalInput) {
     { key: 'canal', label: 'Irrigation canal marked contaminated', points: i.canalContaminated ? METAL.contaminatedCanal : 0 },
     { key: 'ph', label: 'Acidic soil', points: i.soilPh !== null && i.soilPh < METAL.lowPhBelow ? METAL.lowPh : 0 },
     { key: 'lab', label: i.waterTest === 'over' ? 'Lab test: irrigation water above the FAO limit' : 'Lab test: irrigation water near the arsenic level that can harm rice', points: i.waterTest === 'over' ? METAL.waterOverLimit : i.waterTest === 'watch' ? METAL.waterNearLimit : 0 },
-    { key: 'history', label: 'Earlier scans on this plot', points: Math.min(METAL.historyMax, i.metalScans90d * METAL.historyPerScan) },
+    { key: 'confirmed', label: 'Metal damage confirmed here before', points: Math.min(METAL.confirmedMax, i.confirmedMetal90d * METAL.confirmedPerFinding) },
     { key: 'water', label: 'Water colour changed', points: i.waterColorChange ? METAL.waterColorChange : 0 },
     { key: 'fish', label: 'Fish died nearby', points: i.fishKill ? METAL.fishKill : 0 },
     { key: 'told', label: 'You reported a water test with arsenic', points: i.arsenicReportedUnsafe && !i.waterTest ? METAL.arsenicReportedUnsafe : 0 },

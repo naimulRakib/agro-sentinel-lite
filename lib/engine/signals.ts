@@ -8,7 +8,7 @@ export interface AbioticInput {
   neighbourDrift: boolean
   waterColorChange: boolean
   neighbourSameProblem: boolean
-  abioticScans30d: number
+  confirmedChemical30d: number
   smokeFrequency?: 'once' | 'several' | 'daily' | null
   smokeNear?: boolean
   waterOdour?: boolean
@@ -32,7 +32,7 @@ export function scoreAbiotic(i: AbioticInput) {
     { key: 'drift', label: 'Spraying within 500 m in the last 6 hours', points: i.neighbourDrift ? ABIOTIC.neighbourDrift : 0 },
     { key: 'water', label: 'Water colour changed', points: i.waterColorChange ? ABIOTIC.waterColorChange : 0 },
     { key: 'neighbour', label: 'Neighbours report the same damage', points: i.neighbourSameProblem ? ABIOTIC.neighbourSameProblem : 0 },
-    { key: 'repeat', label: 'Same pattern in earlier scans', points: i.abioticScans30d >= ABIOTIC.repeatedPatternScans ? ABIOTIC.repeatedPattern : 0 },
+    { key: 'confirmed', label: 'Smoke or chemical damage confirmed here before', points: i.confirmedChemical30d > 0 ? ABIOTIC.confirmedBefore : 0 },
   ]
   const contributions = rows.filter((r) => r.points > 0).sort((a, b) => b.points - a.points)
   return { score: clamp01(contributions.reduce((s, r) => s + r.points, 0)), contributions }

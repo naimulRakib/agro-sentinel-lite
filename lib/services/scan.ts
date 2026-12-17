@@ -6,7 +6,7 @@ import { distanceKm } from '../engine/geo'
 import type { MetalInput } from '../engine/metal'
 import { diagnose, type Photo } from '../engine/pipeline'
 import { buildReplay } from '../engine/replay'
-import { ABIOTIC, EXPOSURE, SPRAY } from '../engine/thresholds'
+import { EXPOSURE, SPRAY } from '../engine/thresholds'
 import { visionSchema } from '../vision/schema'
 import { analyseWithGemini, visionCacheKey, type VisionUsage } from '../vision/gemini'
 import type { VisionResult } from '../vision/schema'
@@ -49,19 +49,20 @@ function timed<T>(stages: { name: string; ms: number }[], name: string, work: Pr
 export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer; mime: string; ext: string }, consentShare: boolean, answers: { suddenOnset: boolean | null; spreading: boolean | null }) {
   const now = new Date()
   const diseases = await db.disease.findMany()
-  // Only real, decided scans from this plot count as history.
   const stages: { name: string; ms: number }[] = []
-  const history = { farmId: farm.id, isDemoData: false, abstained: false }
+  // Earlier findings on this plot count only when a person made them (an officer's label, or the officer or
+  // lab result the farmer entered). The app's own past scores never count: that would let it confirm itself.
+  const found = (cause: string, days: number) => db.scan.count({ where: { farmId: farm.id, isDemoData: false, officerCause: cause, createdAt: { gte: daysAgo(now, days) } } })
 
-  const [{ result: vision, usage, cached }, weather, sources, zone, survey, drift, abioticScans30d, metalScans90d, waterTest] = await Promise.all([
+  const [{ result: vision, usage, cached }, weather, sources, zone, survey, drift, confirmedChemical30d, confirmedMetal90d, waterTest] = await Promise.all([
     timed(stages, 'Photo analysis', analysePhoto(image.bytes, image.mime, diseases)),
     timed(stages, 'Weather, last 7 days', getWeather(farm.lat, farm.lng)),
     db.factory.findMany(),
     db.zoneRisk.findUnique({ where: { district: farm.district } }),
     db.survey.findUnique({ where: { farmId_weekIso: { farmId: farm.id, weekIso: isoWeek(now) } } }),
     neighbourDrift(farm, now),
-    db.scan.count({ where: { ...history, abioticScore: { gte: ABIOTIC.leaningScore }, createdAt: { gte: daysAgo(now, 30) } } }),
-    db.scan.count({ where: { ...history, metalScore: { gte: ABIOTIC.leaningScore }, createdAt: { gte: daysAgo(now, 90) } } }),
+    found('abiotic', 30),
+    found('heavy_metal', 90),
     latestWaterTest(farm.id, now),
   ])
 
@@ -100,8 +101,8 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     yellowing: survey?.yellowing as 'none' | 'tips' | 'between_veins' | null | undefined,
     waterColorChange: survey?.waterColorChange ?? false,
     neighbourDrift: drift || Boolean(survey?.neighbourSprayed && now.getTime() - survey.createdAt.getTime() <= SPRAY.driftHours * 3_600_000),
-    abioticScans30d,
-    metalScans90d,
+    confirmedChemical30d,
+    confirmedMetal90d,
     waterTest,
     ...answers,
   })
