@@ -31,6 +31,7 @@ const BN: Record<string, string> = {
   // disease
   'Symptoms in the photo match a disease': 'ছবির লক্ষণ রোগের সাথে মেলে',
   'Humid, wet week favours disease': 'আর্দ্র, ভেজা সপ্তাহ রোগের অনুকূল',
+  'An officer confirmed disease nearby this month': 'এই মাসে কাছাকাছি জমিতে কৃষি কর্মকর্তা রোগ নিশ্চিত করেছেন',
   // safety rules and reasons for "not sure"
   'Strong smoke or chemical evidence: spraying blocked': 'ধোঁয়া বা রাসায়নিকের জোরালো প্রমাণ: স্প্রে বন্ধ',
   'Heavy-metal risk high: spraying blocked': 'ভারী ধাতুর ঝুঁকি বেশি: স্প্রে বন্ধ',

@@ -47,6 +47,8 @@ export interface Evidence {
   yellowing?: 'none' | 'tips' | 'between_veins' | null
   suddenOnset?: boolean | null
   spreading?: boolean | null
+  /** Officer-confirmed disease cases within BIOTIC.confirmedNearby.km and .days. */
+  confirmedDiseaseNearby?: number
 }
 
 /** Mean humidity and number of wet days over the past week, or nulls without data. */
@@ -80,6 +82,7 @@ export function diagnose(e: Evidence) {
     visionConfidence,
     canMimicPollution: e.photo.disease?.canMimicPollution ?? false,
     abioticScore: abiotic.score,
+    confirmedNearby: e.confirmedDiseaseNearby,
   })
   const verdict = fuse({
     image: e.photo, biotic, abiotic, metal, plumeLevel: exposure.level,

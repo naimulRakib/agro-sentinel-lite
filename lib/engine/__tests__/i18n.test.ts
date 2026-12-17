@@ -19,7 +19,7 @@ describe('Bangla for engine phrases', () => {
   it('covers every evidence row', () => {
     const abiotic = scoreAbiotic({ plumeLevel: 1, burnPattern: 1, canalContaminated: true, smokeSeen: true, smokeFrequency: 'daily', smokeNear: true, waterOdour: true, fishKill: true, tipYellowing: true, neighbourDrift: true, waterColorChange: true, neighbourSameProblem: true, confirmedChemical30d: 9 })
     const metals = (['over', 'watch', null] as const).map((waterTest) => scoreMetal({ arsenicRisk: 'high', canalContaminated: true, soilPh: 4, confirmedMetal90d: 3, waterColorChange: true, fishKill: true, arsenicReportedUnsafe: true, interveinalYellowing: true, waterTest, nearbySources: [{ type: 'tannery', distanceKm: 1 }] }))
-    const biotic = scoreBiotic({ visionConfidence: 0.9, canMimicPollution: false, meanHumidity: 95, wetDays: 6, abioticScore: 0 })
+    const biotic = scoreBiotic({ visionConfidence: 0.9, canMimicPollution: false, meanHumidity: 95, wetDays: 6, abioticScore: 0, confirmedNearby: 2 })
     for (const row of [abiotic, biotic, ...metals].flatMap((r) => r.contributions)) translated(row.label)
   })
 

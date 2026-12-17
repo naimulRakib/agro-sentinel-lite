@@ -84,6 +84,11 @@ export const BIOTIC = {
   wetDayMm: 1,
   mimicAbioticAbove: 0.3,
   mimicCap: 0.65,
+  /**
+   * Disease cases an officer confirmed (blind label) within 5 km in 30 days support a disease reading in the
+   * photo (spec 6.5). Officer labels only: the app's own verdicts never count. Support, never a reason alone.
+   */
+  confirmedNearby: { perCase: 0.05, max: 0.15, km: 5, days: 30 },
 } as const
 
 export const FUSE = {

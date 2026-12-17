@@ -6,7 +6,7 @@ import { distanceKm } from '../engine/geo'
 import type { MetalInput } from '../engine/metal'
 import { diagnose, type Photo } from '../engine/pipeline'
 import { buildReplay } from '../engine/replay'
-import { EXPOSURE, SPRAY } from '../engine/thresholds'
+import { BIOTIC, EXPOSURE, SPRAY } from '../engine/thresholds'
 import { visionSchema } from '../vision/schema'
 import { analyseWithGemini, visionCacheKey, visionModel, type VisionUsage } from '../vision/gemini'
 import type { VisionResult } from '../vision/schema'
@@ -17,6 +17,16 @@ import type { StoredTrace } from './trace'
 import { isoWeek } from './week'
 
 const daysAgo = (now: Date, days: number) => new Date(now.getTime() - days * 86_400_000)
+
+/** Disease cases an officer confirmed by blind label near this plot. Never the app's own verdicts. */
+async function confirmedDiseaseNearby(farm: Farm, now: Date) {
+  const { km, days } = BIOTIC.confirmedNearby
+  const cases = await db.scan.findMany({
+    where: { officerCause: 'biotic', verifiedAt: { not: null }, isDemoData: false, createdAt: { gte: daysAgo(now, days), lt: now } },
+    select: { farm: { select: { lat: true, lng: true } } },
+  })
+  return cases.filter((c) => distanceKm(farm, c.farm) <= km).length
+}
 
 async function neighbourDrift(farm: Farm, now: Date) {
   const events = await db.sprayEvent.findMany({
@@ -55,7 +65,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
   // lab result the farmer entered). The app's own past scores never count: that would let it confirm itself.
   const found = (cause: string, days: number) => db.scan.count({ where: { farmId: farm.id, isDemoData: false, officerCause: cause, createdAt: { gte: daysAgo(now, days) } } })
 
-  const [{ result: vision, usage, cached, model: photoModel }, weather, sources, zone, survey, drift, confirmedChemical30d, confirmedMetal90d, waterTest] = await Promise.all([
+  const [{ result: vision, usage, cached, model: photoModel }, weather, sources, zone, survey, drift, confirmedChemical30d, confirmedMetal90d, waterTest, diseaseNearby] = await Promise.all([
     timed(stages, 'Photo analysis', analysePhoto(image.bytes, image.mime, diseases)),
     timed(stages, 'Weather, last 7 days', getWeather(farm.lat, farm.lng)),
     db.factory.findMany(),
@@ -65,6 +75,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     found('abiotic', 30),
     found('heavy_metal', 90),
     latestWaterTest(farm.id, now),
+    confirmedDiseaseNearby(farm, now),
   ])
 
   const best = vision ? consistentCandidate(vision.candidates, vision) : undefined
@@ -106,6 +117,7 @@ export async function runScan(userId: string, farm: Farm, image: { bytes: Buffer
     confirmedMetal90d,
     waterTest,
     ...answers,
+    confirmedDiseaseNearby: diseaseNearby,
   })
 
   stages.push({ name: 'Smoke, metal and disease scoring', ms: Date.now() - engineStart })

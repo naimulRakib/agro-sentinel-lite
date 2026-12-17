@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import evaluation from '../../../data/evaluation.json'
 import { computeExposure, hourlyDose, type PollutionSource } from '../exposure'
+import { scoreBiotic } from '../biotic'
 import { fuse } from '../fuse'
 import { diagnose, type Evidence } from '../pipeline'
 import { gaussianConcentration, REFERENCE_HOURLY } from '../plume'
@@ -35,6 +36,14 @@ describe('REBUILD-SPEC known bugs stay fixed', () => {
     expect(one.contributions.find((c) => c.points > 0)?.label).toBe('Smoke or chemical damage confirmed here before')
     // The pipeline's evidence has no field for past app scores at all.
     expect(Object.keys(evidence).filter((k) => /scan|score|history/i.test(k))).toEqual([])
+  })
+
+  it('1b: confirmed disease nearby supports a disease reading, and only an officer label counts', () => {
+    const base = { canMimicPollution: false, meanHumidity: null, wetDays: null, abioticScore: 0 }
+    expect(scoreBiotic({ ...base, visionConfidence: 0.5 }).score).toBeCloseTo(0.35)
+    expect(scoreBiotic({ ...base, visionConfidence: 0.5, confirmedNearby: 1 }).score).toBeCloseTo(0.4)
+    expect(scoreBiotic({ ...base, visionConfidence: 0.5, confirmedNearby: 9 }).score).toBeCloseTo(0.5) // at most +0.15
+    expect(scoreBiotic({ ...base, visionConfidence: 0, confirmedNearby: 9 }).score).toBe(0) // never a reason on its own
   })
 
   it('2: forecast and same-hour weather never count as past exposure', () => {

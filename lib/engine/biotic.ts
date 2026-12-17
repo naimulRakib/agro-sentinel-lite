@@ -6,6 +6,8 @@ export interface BioticInput {
   meanHumidity: number | null
   wetDays: number | null
   abioticScore: number
+  /** Officer-confirmed disease cases nearby (see BIOTIC.confirmedNearby). */
+  confirmedNearby?: number
 }
 
 /** Evidence for a living pathogen: the photo model, supported by the week's weather. */
@@ -19,6 +21,9 @@ export function scoreBiotic(i: BioticInput) {
     const tier = [BIOTIC.strongWeather, BIOTIC.mildWeather].find((t) => i.meanHumidity! > t.humidity && i.wetDays! >= t.wetDays)
     if (tier) contributions.push({ key: 'weather', label: 'Humid, wet week favours disease', points: tier.bonus })
   }
+
+  const cases = Math.min(BIOTIC.confirmedNearby.max, (i.confirmedNearby ?? 0) * BIOTIC.confirmedNearby.perCase)
+  if (cases > 0) contributions.push({ key: 'nearby', label: 'An officer confirmed disease nearby this month', points: cases })
 
   const raw = contributions.reduce((s, c) => s + c.points, 0)
   const capped = i.canMimicPollution && i.abioticScore > BIOTIC.mimicAbioticAbove && raw > BIOTIC.mimicCap
