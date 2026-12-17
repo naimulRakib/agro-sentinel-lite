@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import PrintButton from '../../../components/PrintButton'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
+import { decimalsToBigha } from '@/lib/engine/polygon'
 import { plotPlan } from '@/lib/engine/plotPlan'
 import { assessWater } from '@/lib/engine/waterTest'
 import { plotConditions, plotFacts } from '@/lib/services/conditions'
@@ -37,7 +38,7 @@ export default async function OfficerNote({ params }: { params: Promise<{ id: st
 
       <section className="grid gap-1">
         <h2 className="m-0 text-[1.05rem] font-semibold">Plot</h2>
-        <p className="m-0">{farm.district} · {farm.lat.toFixed(4)}, {farm.lng.toFixed(4)} · {farm.areaDecimal} decimal · Water: {WATER[farm.irrigationSource] ?? farm.irrigationSource}{farm.canalContaminated ? ' (farmer reports waste in the water)' : ''} · Soil pH: {farm.soilPh ?? 'not tested'}{farm.neighbourSameProblem ? ' · Neighbours report the same problem' : ''}</p>
+        <p className="m-0">{farm.district} · {farm.lat.toFixed(4)}, {farm.lng.toFixed(4)} · {farm.areaDecimal} decimals (about {decimalsToBigha(farm.areaDecimal).toFixed(2)} bigha) · Water: {WATER[farm.irrigationSource] ?? farm.irrigationSource}{farm.canalContaminated ? ' (farmer reports waste in the water)' : ''} · Soil pH: {farm.soilPh ?? 'not tested'}{farm.neighbourSameProblem ? ' · Neighbours report the same problem' : ''}</p>
         <p className="m-0">Smoke exposure, past 7 days: {conditions.current ? `level ${Math.round(conditions.exposure.level * 100)} of 100 (100 means among the most exposed tenth of the Dhaka region), from ${conditions.exposure.sources.length} mapped source(s); an estimate from wind and mapped sites, not a measurement` : 'weather unavailable'}.</p>
       </section>
 

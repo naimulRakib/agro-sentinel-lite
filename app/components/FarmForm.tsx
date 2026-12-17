@@ -1,11 +1,11 @@
 'use client'
 import { useState } from 'react'
 import PlotPicker from './PlotPicker'
-import { areaDecimals, centre, type Point } from '@/lib/engine/polygon'
+import { areaDecimals, centre, decimalsToBigha, type Point } from '@/lib/engine/polygon'
 import { districtBn } from '@/lib/engine/complaint'
 import { DISTRICTS, WATER } from '@/lib/services/farmSchema'
 import { FormError } from './AuthShell'
-import { pick, type Lang } from '@/lib/i18n/text'
+import { num, pick, type Lang } from '@/lib/i18n/text'
 
 const WATER_LABEL = { tubewell: 'Tube well · টিউবওয়েল', canal: 'Canal · খাল', river: 'River · নদী', rain: 'Rain · বৃষ্টি' }
 
@@ -70,7 +70,8 @@ export default function FarmForm({ lang = 'en' }: { lang?: Lang }) {
           </label>
         ))}
       </div>
-      <label className={label}>{t('Area in decimals · শতাংশ', 'জমির পরিমাণ (শতাংশ)')} <input className="form-input" name="areaDecimal" type="number" min={1} step="any" required value={area} onChange={(e) => setArea(e.target.value)} /></label>
+      <label className={label}>{t('Area in decimals · শতাংশ', 'জমির পরিমাণ (শতাংশ)')} <input className="form-input" name="areaDecimal" type="number" min={1} step="any" required value={area} onChange={(e) => setArea(e.target.value)} aria-describedby="area-bigha" />
+        <span id="area-bigha" className="text-[13px] font-normal text-[var(--ink-3)]">{Number(area) > 0 ? t(`About ${decimalsToBigha(Number(area)).toFixed(2)} bigha (1 bigha = 33 decimals = 1338 m²)`, `প্রায় ${num(lang, decimalsToBigha(Number(area)), 2)} বিঘা (১ বিঘা = ৩৩ শতাংশ)`) : t('1 bigha = 33 decimals', '১ বিঘা = ৩৩ শতাংশ')}</span></label>
       <label className={label}>{t('Irrigation water · সেচের পানি', 'সেচের পানি')}
         <select className="form-input" name="irrigationSource">{WATER.map((w) => <option key={w} value={w}>{half(WATER_LABEL[w])}</option>)}</select>
       </label>

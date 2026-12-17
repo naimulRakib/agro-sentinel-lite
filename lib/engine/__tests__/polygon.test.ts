@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { plumesNow, type MapSource } from '../plumesNow'
-import { areaDecimals, areaM2, centre, type Point } from '../polygon'
+import { areaDecimals, areaM2, centre, type Point, decimalsToBigha } from '../polygon'
 
 const d = 100 / 111_320 // about 100 m of latitude
 const lng = 100 / (111_320 * Math.cos((23.8 * Math.PI) / 180))
@@ -30,5 +30,13 @@ describe('plumes right now', () => {
   it('drops sites out of season or too far, and lists reaching sites first', () => {
     const result = plumesNow(field, [at('far', 23.0), at('off', 23.79, { activeMonths: [6] }), at('north', 23.801), at('south', 23.75)], 180, now)
     expect(result.map((s) => s.id)).toEqual(['south', 'north'])
+  })
+})
+
+describe('bigha', () => {
+  it('converts decimals to the standard 1338 m² bigha', () => {
+    expect(decimalsToBigha(33)).toBeCloseTo(0.998, 3)
+    expect(decimalsToBigha(0)).toBe(0)
+    expect(decimalsToBigha(100)).toBeCloseTo(3.02, 2)
   })
 })

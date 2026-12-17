@@ -21,6 +21,10 @@ export function areaM2(points: Point[]): number {
 
 export const areaDecimals = (points: Point[]) => areaM2(points) / M2_PER_DECIMAL
 
+/** The standard bigha used in Bangladesh, 1338 m² (about 33 decimals). Local bighas differ, so it is shown as "about". */
+export const M2_PER_BIGHA = 1338
+export const decimalsToBigha = (decimals: number) => (decimals * M2_PER_DECIMAL) / M2_PER_BIGHA
+
 export const centre = (points: Point[]): Point => [
   points.reduce((s, p) => s + p[0], 0) / points.length,
   points.reduce((s, p) => s + p[1], 0) / points.length,

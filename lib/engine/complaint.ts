@@ -2,6 +2,7 @@
  * A complaint letter to the Department of Environment, built only from what a scan recorded.
  * Fixed Bangla text, no AI: it must never state more than the evidence does, and it accuses no one.
  */
+import { decimalsToBigha } from './polygon'
 export interface ComplaintInput {
   district: string
   lat: number
@@ -62,7 +63,7 @@ export function complaint(i: ComplaintInput): Complaint | null {
     subject: metal ? 'ধানের জমিতে ভারী ধাতু দূষণের আশঙ্কা: পানি ও মাটি পরীক্ষার আবেদন' : 'ধোঁয়া বা রাসায়নিকে ধানের ক্ষতির আশঙ্কা: সরেজমিন পরিদর্শনের আবেদন',
     body: [
       'জনাব,',
-      `আমি ${i.farmerName}, ${districtBn(i.district)} এলাকার একজন কৃষক। আমার ${bn(i.areaDecimal)} শতাংশ ধানের জমির অবস্থান ${bn(i.lat, 4)}° উত্তর, ${bn(i.lng, 4)}° পূর্ব।`,
+      `আমি ${i.farmerName}, ${districtBn(i.district)} এলাকার একজন কৃষক। আমার ${bn(i.areaDecimal)} শতাংশ (প্রায় ${bn(decimalsToBigha(i.areaDecimal), 2)} বিঘা) ধানের জমির অবস্থান ${bn(i.lat, 4)}° উত্তর, ${bn(i.lng, 4)}° পূর্ব।`,
       metal
         ? `${bnDate(i.scannedAt)} তারিখে ফসল পরীক্ষা করলে AgroSentinel অ্যাপের প্রাথমিক যাচাইয়ে ভারী ধাতুজনিত চাপের আশঙ্কা পাওয়া যায়।`
         : `${bnDate(i.scannedAt)} তারিখে ধানের পাতায় ক্ষতি দেখে পরীক্ষা করলে AgroSentinel অ্যাপের প্রাথমিক যাচাইয়ে ধোঁয়া বা রাসায়নিকজনিত ক্ষতির আশঙ্কা পাওয়া যায়।`,

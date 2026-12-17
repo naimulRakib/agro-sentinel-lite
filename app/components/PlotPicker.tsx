@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useLeaflet } from './useLeaflet'
-import { areaDecimals, type Point } from '@/lib/engine/polygon'
+import { areaDecimals, decimalsToBigha, type Point } from '@/lib/engine/polygon'
 import { num, pick, type Lang } from '@/lib/i18n/text'
 
 /** Tap to place the plot, or tap its corners to draw it and measure the area. */
@@ -60,7 +60,7 @@ export default function PlotPicker({ position, corners, lang, onPoint, onCorners
         <button type="button" className={drawing ? 'btn-secondary' : 'btn-ghost'} aria-pressed={drawing} onClick={() => { setDrawing((d) => !d); onCorners([]) }}>{t('Draw the boundary', 'সীমানা আঁকুন')}</button>
         {corners.length > 0 && <button type="button" className="btn-ghost" onClick={() => onCorners(corners.slice(0, -1))}>{t('Undo', 'পেছনে যান')}</button>}
         <button type="button" className="btn-ghost" onClick={() => setSatellite((s) => !s)}>{satellite ? t('Street map', 'রাস্তার মানচিত্র') : t('Satellite', 'স্যাটেলাইট')}</button>
-        {decimals !== null && <span role="status" className="text-[14px] font-medium">{t(`Measured area: about ${decimals.toFixed(1)} decimals`, `মাপা জমি: প্রায় ${num(lang, decimals, 1)} শতাংশ`)}</span>}
+        {decimals !== null && <span role="status" className="text-[14px] font-medium">{t(`Measured area: about ${decimals.toFixed(1)} decimals (${decimalsToBigha(decimals).toFixed(2)} bigha)`, `মাপা জমি: প্রায় ${num(lang, decimals, 1)} শতাংশ (${num(lang, decimalsToBigha(decimals), 2)} বিঘা)`)}</span>}
       </div>
     </div>
   )
