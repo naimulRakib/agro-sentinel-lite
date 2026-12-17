@@ -214,6 +214,8 @@ model FieldReport {
   lat          Float
   lng          Float
   accuracyM    Float?
+  locatedBy    String    @default("typed") // gps | map | typed
+  measures     Json? // optional readings for the category, checked by range (lib/services/fieldSchema.ts)
   district     String
   imagePath    String?
   status       String    @default("submitted") // submitted | verified | rejected

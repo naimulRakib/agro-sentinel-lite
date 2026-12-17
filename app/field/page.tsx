@@ -6,7 +6,7 @@ import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
 import { isOfficer } from '@/lib/services/officer'
 import { districtScope } from '@/lib/services/field'
-import { canReport, CATEGORY_NAME, SEVERITY_NAME, type Category } from '@/lib/services/fieldSchema'
+import { canReport, CATEGORY_NAME, describeMeasures, SEVERITY_NAME, type Category } from '@/lib/services/fieldSchema'
 import { getLang } from '@/lib/i18n/server'
 import { dateLocale, pick } from '@/lib/i18n/text'
 
@@ -48,7 +48,8 @@ export default async function FieldPage() {
             <article key={r.id} className="card grid gap-2">
               <p className="m-0 font-medium">{title(r)}</p>
               {r.note && <p className="m-0 text-[14px]">{r.note}</p>}
-              <p className="m-0 text-[13px] text-[var(--ink-3)]">{r.lat.toFixed(4)}, {r.lng.toFixed(4)}{r.accuracyM !== null && ` (±${Math.round(r.accuracyM)} m)`}</p>
+              {describeMeasures(r.measures, at) && <p className="m-0 text-[14px]">{describeMeasures(r.measures, at)}</p>}
+              <p className="m-0 text-[13px] text-[var(--ink-3)]">{r.lat.toFixed(4)}, {r.lng.toFixed(4)}{r.accuracyM !== null && ` (±${Math.round(r.accuracyM)} m)`}{r.locatedBy === 'map' && t(', placed on the map', ', মানচিত্রে বসানো')}</p>
               {r.imagePath && <img src={`/api/field-reports/${r.id}/image`} alt={t('Photo from the field', 'মাঠের ছবি')} className="max-h-48 justify-self-start rounded-lg" />}
               <FieldReview id={r.id} />
             </article>
