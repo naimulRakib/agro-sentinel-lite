@@ -92,6 +92,10 @@ Not taking from the spec, and why:
 - A "Farm Health Index" from past scans: it would rank the plot by the app's own unverified verdicts, which spec rule 4 forbids as evidence. The risk indicator covers the same need from outside evidence.
 - `/ecogrid` and `/slide` pages: no clear user need.
 
+**Dec 17 done:** A, B, C and D are built, tested and pushed. The bug audit found and fixed two real problems:
+- A plot's earlier scans with high smoke or metal scores added points to its next scan, so the app was confirming its own guesses (spec bug 1). Only a person's finding counts now: an officer's label, or the officer or lab result the farmer entered.
+- Critical metal risk removed "disease" from the answer even when the photo showed disease. Spec rule R2: both are now reported, and spraying stays blocked.
+
 Schedule (build ends Dec 20, 11:59 PM; code freeze Dec 21, 2 PM):
 
 | Day | Build | Team, in parallel |

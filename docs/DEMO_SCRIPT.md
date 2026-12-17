@@ -3,6 +3,7 @@
 Slot: 8 min demo, 5 min business, 5 min questions.
 
 ## Before going on stage
+- Run `npm run preflight -- http://<laptop Wi-Fi address>:3000` on the demo laptop, with the app running. It signs in as every demo account, checks weather, map tiles and the photo model, makes one test scan with its PDF and deletes it. Fix every FAIL; read every WARN. Run it again at the venue.
 - `npm run demo` (sets up the database, builds, starts; first run takes a few minutes). Needs `.env` from `.env.example` with `AUTH_SECRET` set; `GEMINI_API_KEY` is optional, without it scans still work and the assistant uses keyword answers.
 - The build needs free disk space; keep a few GB free.
 - The plot plan items depend on the plot. Open the dashboard beforehand and know which items your demo plot shows.
