@@ -5,6 +5,19 @@
  */
 export const DEFAULT_BACKUPS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash']
 
+/** One attempt may take this long. */
+export const ATTEMPT_MS = 20_000
+/**
+ * All attempts together stay inside this, so the server answers ("not sure" if the photo was not analysed)
+ * before the scan form gives up at 65 s. Without it, four slow attempts could take 80 s.
+ */
+export const VISION_BUDGET_MS = 50_000
+/** Time for the next attempt, or 0 when too little of the budget is left to be worth starting one. */
+export const attemptMs = (deadline: number, now: number) => {
+  const left = deadline - now
+  return left < 3_000 ? 0 : Math.min(ATTEMPT_MS, left)
+}
+
 export function visionModels(env: Record<string, string | undefined> = process.env): string[] {
   const main = env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
   const backups = env.GEMINI_FALLBACK_MODELS === undefined

@@ -2,7 +2,7 @@ import 'server-only'
 import { createHash } from 'node:crypto'
 import { visionSchema, type VisionResult } from './schema'
 import { SIGNS } from './signs'
-import { firstAnswer, visionModels } from './models'
+import { attemptMs, firstAnswer, VISION_BUDGET_MS, visionModels } from './models'
 
 interface DiseaseHint {
   id: string
@@ -45,13 +45,16 @@ export async function analyseWithGemini(image: Buffer, mimeType: string, disease
   if (!key) return { result: null, usage: null, model: null }
 
   const usage: VisionUsage = { tokensIn: 0, tokensOut: 0, ms: 0 }
+  const deadline = Date.now() + VISION_BUDGET_MS
   const answer = await firstAnswer(visionModels(), async (model) => {
     const started = Date.now()
+    const allowed = attemptMs(deadline, started)
+    if (!allowed) throw new Error('vision time budget used up; not trying ' + model)
     try {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        signal: AbortSignal.timeout(20_000),
+        signal: AbortSignal.timeout(allowed),
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt(diseases) }, { inline_data: { mime_type: mimeType, data: image.toString('base64') } }] }],
           generationConfig: { temperature: 0, responseMimeType: 'application/json' },
