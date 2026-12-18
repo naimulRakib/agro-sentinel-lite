@@ -23,3 +23,14 @@ describe('scan cost', () => {
     expect(summariseCost([]).measured).toBe(0)
   })
 })
+
+describe('saved cost run (data/cost.json)', () => {
+  it('holds real measured calls from the main model, with a date and code version', async () => {
+    const { readFileSync } = await import('node:fs')
+    const run = JSON.parse(readFileSync('data/cost.json', 'utf8'))
+    expect(run.calls.length).toBeGreaterThanOrEqual(5)
+    expect(run.calls.every((c: { tokensIn: number; tokensOut: number; ms: number }) => c.tokensIn > 0 && c.tokensOut > 0 && c.ms > 0)).toBe(true)
+    expect(run.ranAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    expect(run.model).toBeTruthy()
+  })
+})

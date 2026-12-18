@@ -1,0 +1,69 @@
+{
+  "source": "Dhan-Shomadhan field photos (Hossain et al., CC BY 4.0)",
+  "model": "gemini-3.5-flash-lite",
+  "ranAt": "2026-12-18T17:01:52.291Z",
+  "commit": "3ae8022",
+  "failed": 0,
+  "calls": [
+    {
+      "photo": "blast/rbf_0.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 143,
+      "ms": 12319
+    },
+    {
+      "photo": "blast/rbf_4.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 190,
+      "ms": 17529
+    },
+    {
+      "photo": "blast/rbf_71.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 119,
+      "ms": 8564
+    },
+    {
+      "photo": "brown_spot/bsf_26.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 183,
+      "ms": 15602
+    },
+    {
+      "photo": "brown_spot/bsf_47.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 189,
+      "ms": 12243
+    },
+    {
+      "photo": "leaf_scald/lsf_30.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 191,
+      "ms": 5483
+    },
+    {
+      "photo": "leaf_scald/lsf_62.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 186,
+      "ms": 7726
+    },
+    {
+      "photo": "sheath_blight/sbf_24.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 137,
+      "ms": 27048
+    },
+    {
+      "photo": "sheath_blight/sbf_50.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 124,
+      "ms": 9095
+    },
+    {
+      "photo": "tungro/rtf_22.jpg",
+      "tokensIn": 1809,
+      "tokensOut": 187,
+      "ms": 9099
+    }
+  ]
+}

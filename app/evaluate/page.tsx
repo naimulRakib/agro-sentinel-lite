@@ -31,6 +31,9 @@ export default async function EvaluatePage() {
   const answered = reported.filter((s) => s.primaryCause !== 'unknown')
   const blind = officerAgreement(reported.filter((s) => s.verifiedAt).map((s) => ({ app: s.primaryCause, officer: s.officerCause! })))
   const cost = summariseCost(await db.scan.findMany({ where: { isDemoData: false }, select: { tokensIn: true, tokensOut: true, visionMs: true } }))
+  // Without real scans on this machine, show the saved measurement run (npm run cost) instead.
+  const costRun = await readJson<{ source: string; model: string; ranAt: string; commit: string | null; calls: { tokensIn: number; tokensOut: number; ms: number }[] }>('cost.json')
+  const runCost = costRun ? summariseCost(costRun.calls.map((c) => ({ tokensIn: c.tokensIn, tokensOut: c.tokensOut, visionMs: c.ms }))) : null
   const agreed = answered.filter((s) => s.primaryCause === s.officerCause).length
   const fieldLabels = await db.scan.findMany({ where: { fieldAt: { not: null }, isDemoData: false }, select: { primaryCause: true, fieldCause: true, officerCause: true, verifiedAt: true } })
   const fieldBlind = officerAgreement(fieldLabels.map((s) => ({ app: s.primaryCause, officer: s.fieldCause! })))
@@ -109,7 +112,11 @@ export default async function EvaluatePage() {
       </section>
       <section className="card grid gap-1">
         <h2 className="m-0 text-[1.1rem] font-semibold">What one scan costs us</h2>
-        {cost.measured === 0 ? <p className="m-0 text-[14px]">No real scan has been measured yet.</p> : (
+        {cost.measured === 0 ? (
+          runCost && costRun ? (
+            <p className="m-0 text-[14px]">No real scan on this copy has been measured, so this is the saved measurement run: {runCost.measured} photo-model calls on {costRun.source}, {costRun.ranAt.slice(0, 10)}, model {costRun.model}. About {runCost.avgTokensIn} tokens in and {runCost.avgTokensOut} out, {runCost.avgSeconds !== null ? `${runCost.avgSeconds.toFixed(1)} seconds, ` : ''}which is ${runCost.avgUsd.toFixed(4)} (about BDT {runCost.avgBdt.toFixed(2)}) at Google&apos;s list price. The dearest call was ${runCost.maxUsd.toFixed(4)}. From <span className="mono">npm run cost</span>, not typed in.</p>
+          ) : <p className="m-0 text-[14px]">No real scan has been measured yet.</p>
+        ) : (
           <p className="m-0 text-[14px]">Measured on {cost.measured} real scans: about {cost.avgTokensIn} tokens in and {cost.avgTokensOut} out, {cost.avgSeconds !== null ? `${cost.avgSeconds.toFixed(1)} seconds, ` : ''}which is ${cost.avgUsd.toFixed(4)} (about BDT {cost.avgBdt.toFixed(2)}) at Google&apos;s list price. The dearest scan was ${cost.maxUsd.toFixed(4)}. {cost.unmeasured > 0 ? `${cost.unmeasured} scans were not measured.` : ''}</p>
         )}
       </section>

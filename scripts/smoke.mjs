@@ -259,6 +259,7 @@ try {
   const evaluate = await (await check('public /evaluate', 200, '/evaluate')).response.text()
   assert.ok(evaluate.includes('What each kind of evidence changes') && evaluate.includes('Synthetic:'), 'evaluate page shows the ablation, stamped synthetic')
   assert.ok(evaluate.includes('Macro-F1'), 'evaluate page shows macro-F1')
+  assert.ok(evaluate.includes('saved measurement run') && evaluate.includes('npm run cost'), 'evaluate page shows the saved cost run when no real scan is measured')
   passed += 3
   console.log(`smoke: ${passed} checks passed`)
 } finally {
