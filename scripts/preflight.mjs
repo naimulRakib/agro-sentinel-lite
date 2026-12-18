@@ -48,7 +48,7 @@ await step('Server and database', async () => {
 })
 
 const cookies = {}
-for (const [role, email, lands] of [['farmer', 'farmer1@gmail.com', '/dashboard'], ['dealer', 'dealer1@gmail.com', '/dealer'], ['officer', 'officer1@gmail.com', '/officer'], ['field', 'field1@gmail.com', '/field']]) {
+for (const [role, email, lands] of [['farmer', 'farmer1@gmail.com', '/dashboard'], ['dealer', 'dealer1@gmail.com', '/dealer'], ['officer', 'officer1@gmail.com', '/officer'], ['field', 'field1@gmail.com', '/field'], ['admin', 'admin1@gmail.com', '/admin/team']]) {
   await step(`Log in: ${role}`, async () => {
     const r = await call('/api/auth/login', { json: { email, password: PASSWORD } })
     if (r.status !== 200) throw new Error(`${email} answered ${r.status} (run npm run db:setup?)`)
