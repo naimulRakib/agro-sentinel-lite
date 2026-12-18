@@ -1,6 +1,6 @@
 # Business pitch (5 minutes)
 
-Slides for this pitch: `AgroSentinel-pitch.pptx` (13 slides with speaker notes, same numbers and sources as below, and one slide of app screenshots as a backup for the live demo). Every number below has a source. Anything unproven is called a plan or an assumption; say it that way on stage.
+Slides for this pitch: `AgroSentinel-pitch.pptx` (15 slides with speaker notes, same numbers and sources as below, and four slides of app screenshots as a backup for the live demo). Rebuild with `docs/deck/build.js`; the evidence and cost slides read their numbers from `data/ablation.json` and `data/cost.json`. Every number below has a source. Anything unproven is called a plan or an assumption; say it that way on stage.
 
 ## 1. Problem (0:00 – 1:00)
 - Damage from smoke or contaminated water can look like disease. A farmer who reads it as disease buys a spray that cannot help.
@@ -25,9 +25,9 @@ Farmers use it free. All of these are **untested assumptions** until we have spo
 |---|---|---|
 | Agro-input dealers | Area dashboard: what is damaging crops nearby | Monthly subscription |
 | NGOs and DAE | District view from shared, anonymised scans | Licence |
-| Insurers, exporters | Evidence reports, area risk | Per report |
+| Insurers, exporters | Per-plot risk with an example trigger (marked "not an insurance policy"); screening flags | Per report |
 
-Cost per scan is mainly the vision call, plus hosting. **Not yet measured**: measure it before stating a margin.
+Cost per scan is mainly the photo-model call: **measured** at about USD 0.0010 (BDT 0.11) on 10 calls on 18 Dec (`npm run cost`, `data/cost.json`). Hosting, support and field checks are not measured, so state no margin.
 Break-even per area = (hosting + support) ÷ (dealer price − that dealer's scan costs). Fill in only with measured cost and a price dealers accepted.
 
 ## 5. Impact and next steps (4:00 – 5:00)
@@ -36,6 +36,7 @@ Break-even per area = (hosting + support) ÷ (dealer price − that dealer's sca
 
 ## Hard questions
 - **"How accurate is it?"** Disease naming: Gemini got 6 of 70 field photos [4] and 20 of 39 close-ups; our own trained model got 27 of 84 field photos (different photo sets, so do not compare them directly). Neither is good enough, so the app names no disease. Pollution side: not measured.
+- **"Is the AI just a wrapper?"** Take the evidence away and see: on 18 scenarios we wrote, the photo alone got 5 right, everything together 11, with no smoke or metal case called disease. Say these are synthetic, not field accuracy.
 - **"Plantix already does this."** It diagnoses from a photo. We add the pollution side and tell the farmer when spraying will not help.
 - **"Your data is fake."** The area dashboard data is labelled synthetic. Source positions come from OpenStreetMap; their emission weights are our estimates. Real use needs field data.
 - **"Why would a dealer pay to tell farmers not to spray?"** A real tension. The offer is trust and knowing what the area needs; we have to test it. NGO, DAE and insurer buyers do not have this conflict.

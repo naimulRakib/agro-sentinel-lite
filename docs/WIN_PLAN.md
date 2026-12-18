@@ -106,13 +106,20 @@ Not taking from the spec, and why:
 - I: field reports take range-checked measurements per category; when GPS is worse than 100 m or fails, a map opens to place the report, and the report records GPS, map or typed.
 - J: insurer rows carry `example_trigger` with "an example, not an insurance policy" on every row, and `crop_loss_pct: null` with the reason; `/data` explains it with a made-up sample row.
 - K: bigha beside decimals on the plot form, map measurement, officer note and complaint letter.
-- L: Lighthouse 12, phone settings (simulated slow 4G), production build on the laptop, Dec 19:
+- L: Lighthouse 12, phone settings (simulated slow 4G), production build on the laptop, run 17 Dec (the Dec 19 item was done early):
 
 | Page | Performance | Accessibility | Best practices |
 |---|---|---|---|
 | Home | 88 (was 76: hero image now 93 KB instead of 709 KB, preloaded) | 100 | 100 |
 | Dashboard (farmer) | 91 | 100 | 100 |
 | Scan result | 95 | 100 | 96 (photo 404 in the test copy only, which had an empty upload folder) |
+
+**Dec 20 items done (on 18 Dec):** docs, deck, screenshots and preflight from the final build. **Feature freeze is now in effect: fixes only.**
+- Found and fixed while refreshing: (1) the deck quoted a measured cost from `/evaluate`, but the measurement lived only on scan rows, so a fresh demo database showed none. `npm run cost` now saves it to `data/cost.json` and `/evaluate` shows it. (2) The photo model is slower than on Dec 16 (12.5 s average, up to 27 s), and in the worst case the photo step could outlast the scan form's 65 s limit; all attempts now share a 50 s budget.
+- Deck: 15 slides, new "The photo alone is not enough" slide from `data/ablation.json` (marked synthetic), cost and time from `data/cost.json`, insurer example, field workers' labels. Built by `docs/deck/build.js`; checked by rendering in Keynote. Keynote shows imported native charts as blank, so the bars are drawn as shapes.
+- Screenshots refreshed from a seeded copy of the demo database, plus new ones for the calculator, ablation, insurer example, team page and field report.
+- Preflight: every check passes, including the new admin log-in; the test scan was deleted afterwards.
+- Left for the team: `npm run db:setup` on the demo laptop after pulling; preflight there and at the venue; rehearsals; interview answers into the business slide.
 
 Schedule (build ends Dec 20, 11:59 PM; code freeze Dec 21, 2 PM):
 

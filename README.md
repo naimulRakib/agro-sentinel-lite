@@ -9,10 +9,10 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Sign-up and login, plot registration, weekly field survey
 - The scan form asks whether the damage appeared suddenly and whether it is spreading (both optional, used by the second opinion only), and says plainly when the upload is slow, timed out, failed or offline, with a retry
 - Neighbour signals, opt-in: a farmer can warn plots within 500 m of a spray, and report polluted water that plots within 3 km see for a week. No names, plots or coordinates are shown, and water reports are labelled unverified
-- Field reports: a field worker files an observation with GPS and an optional photo, a supervisor approves or rejects it (never their own), only approved ones reach farmers within 5 km, without names; CSV download for the district
+- Field reports: a field worker files an observation with GPS and an optional photo, plus range-checked readings for its type (soil pH and EC, water colour and smell, dead fish, smoke direction, % plants affected, growth stage); when GPS is worse than 100 m a map opens to place it by tap. A supervisor approves or rejects it (never their own), only approved ones reach farmers within 5 km, without names; CSV download for the district
 - A 0–100 risk indicator per plot with its breakdown (smoke, water, nearby kilns, soil, disease weather, approved field reports), showing what could not be checked. Weights are hand-set; it is not a measurement
 - MCP endpoint (`/api/mcp`) for partners' own AI tools: read-only area reports and cited guidance, with the same keys, licensed districts and anonymisation as the partner feed
-- Place a plot by tapping a map and draw its boundary to measure the area; the dashboard maps your plots, the mapped sites around them and where this hour's wind carries smoke, with a satellite view
+- Place a plot by tapping a map and draw its boundary to measure the area (decimals, with bigha beside: 1 bigha = 1338 m²); the dashboard maps your plots, the mapped sites around them and where this hour's wind carries smoke, with a satellite view
 - Leaf scan: photo analysis, 7-day smoke exposure from a Gaussian plume model (hourly Pasquill–Turner stability from Open-Meteo wind, cloud and sunshine; Briggs open-country spread; only the hours before the scan; the earlier cone heuristic is kept for comparison), abiotic and heavy-metal scoring, rule-based final decision
 - "Why?" panel listing every piece of evidence and safety rule
 - Dashboard with live weather, a 48-hour spray-weather window and a spray record that enforces a 72-hour gap
@@ -28,7 +28,8 @@ Built by Team **Green Hydra** for Aethermind 2026. Licensed [MIT](LICENSE).
 - Plan for each plot: what to test (soil, grain, tubewell) and watch, from its water source, mapped industry and smoke exposure, each item citing the research it rests on
 - Disease-weather indicator for blast and sheath blight (a rule of thumb, not a forecast)
 - Officers sign in (`officer1@gmail.com`), see only shared scans from their own district without names, and label each one **blind**: the app's answer is shown only after their finding is stored. Field workers label the same way; their labels are kept apart, scored on `/evaluate`, and never count as an officer's confirmation. `/evaluate` reports agreement with 95% ranges and how often the app said "disease" when the officer found something else
-- Partner feeds (`/data`): a dealer or admin issues an API key for a government office, insurer, exporter or NGO. Each type gets its own fields (JSON or CSV) from consented scans only, with no names, phones, photos or locations; plots appear as salted hash codes; every pull is logged
+- Partner feeds (`/data`): a dealer or admin issues an API key for a government office, insurer, exporter or NGO. Each type gets its own fields (JSON or CSV) from consented scans only, with no names, phones, photos or locations; plots appear as salted hash codes; every pull is logged. Insurer rows carry an example trigger marked "an example, not an insurance policy", and values the app does not measure (crop loss) are sent as null with the reason
+- Staff accounts: an admin adds field workers and officers at `/admin/team` and switches them off after an event; a switched-off account cannot sign in and its open sessions end
 - Weekly survey: smoke (how often, how near), water colour and smell, fish deaths, arsenic test, neighbours, spraying nearby and where leaves yellow; answers move the smoke and metal scores
 - Money at stake per plot, only from the price, yield and spray cost the farmer types
 - `/research`: each step with a link to its code, weights read from that code (a test fails if the page and the engine disagree), a heavy-metal score calculator that runs the real function, and what is measured or not
@@ -53,7 +54,9 @@ Disease recognition has been measured and is **not reliable**: **6 of 70** field
 npm run eval -- <folder-of-labelled-photos> "<dataset name and licence>"
 ```
 
-Each run saves every photo's answer and confidence, the code version and the case count. `/evaluate` computes macro-F1, calibration error and bootstrap 95% ranges from that file (`lib/engine/metrics.ts`); no number on the page is typed in.
+What a scan costs and how long the photo model takes are measured by `npm run cost -- <folder> "<source>"`, which saves token counts and times to `data/cost.json`. On 18 Dec, 10 calls on Dhan-Shomadhan field photos: about USD 0.0010 a scan and 12.5 s on average (5 to 27 s). `/evaluate` shows live scans when there are any, otherwise this file.
+
+Each `npm run eval` run saves every photo's answer and confidence, the code version and the case count. `/evaluate` computes macro-F1, calibration error and bootstrap 95% ranges from that file (`lib/engine/metrics.ts`); no number on the page is typed in.
 
 `npm run ablation -- --allow-synthetic` judges 18 labelled scenarios (disease, smoke or chemical, heavy metal) with parts of the evidence removed: photo only, plus sources and wind, plus weather, everything, everything except the plume, everything except metal evidence. The scenarios are synthetic, written by the team (`lib/demo/evalScenarios.ts`), so the run is refused without the flag and the results are stamped synthetic. They show what each kind of evidence changes, not field accuracy. A test fails if `data/ablation.json` no longer matches the code. See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
 
@@ -68,7 +71,7 @@ npm run dev
 
 For a demo, `npm run demo` sets up the database, builds and starts the production server in one step.
 
-Screenshots of the running app (desktop and phone) are in `docs/screenshots/`.
+Screenshots of the running app (desktop and phone) are in `docs/screenshots/`. The pitch deck is `docs/AgroSentinel-pitch.pptx`, rebuilt by `docs/deck/build.js` from the result files and screenshots. Lighthouse on phone settings (production build on a laptop): performance 88 home, 91 dashboard, 95 scan result; accessibility 100 on all three.
 
 Demo logins: `farmer1@gmail.com` (farmer) `dealer1@gmail.com` (area dashboard) `officer1@gmail.com` (confirm scans and approve field reports, Gazipur), `field1@gmail.com` (field worker: field reports and blind labels) and `admin1@gmail.com` (adds field and officer accounts at `/admin/team` and switches them off), password `12345678`. After pulling, run `npm run db:setup` again: the database has new columns. Before a demo: `npm run preflight -- http://<address>:3000` checks a running copy end to end (log-ins, weather, map tiles, photo model, a test scan that it then deletes). Checks: `npm test`, `npm run typecheck`, and `npm run build && npm run smoke` for the end-to-end flow. CI runs all of them on every push. `scripts/e2e-browser.mjs` clicks through the real forms in a headless browser (24 flows; not in CI because it needs a browser download, see the file's header).
 
@@ -118,7 +121,7 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 - **OpenStreetMap:** map tiles.
 - **Reference texts read for the library and disease notes:** FAO Irrigation and Drainage Paper 29, IRRI Rice Knowledge Bank fact sheets, DPHE water standards, SRDI pages, and the paper abstracts cited in `data/knowledge.json`. The knowledge-base text is paraphrased, not copied.
 - **Satellite background on maps:** Esri World Imagery tiles (Esri, Maxar, Earthstar Geographics), shown with that credit.
-- **Backup photo models:** if the main Gemini model fails twice, `gemini-3.1-flash-lite` and then `gemini-2.5-flash` are tried (`GEMINI_FALLBACK_MODELS`). The result page names the model that answered; measured accuracy is for the main model only.
+- **Backup photo models:** if the main Gemini model fails twice, `gemini-3.1-flash-lite` and then `gemini-2.5-flash` are tried (`GEMINI_FALLBACK_MODELS`). All attempts share a 50 s budget, so a scan always answers before the scan form gives up (as "not sure" if the photo could not be analysed). The result page names the model that answered; measured accuracy is for the main model only.
 - **Published measurements shown on `/research`:** soil metal averages from Mizan et al. 2023 (Heliyon, doi:10.1016/j.heliyon.2023.e13856) and Ahmed et al. 2022 (Toxicology Reports, doi:10.1016/j.toxrep.2022.03.009), in `data/literature/heavy_metals_bd.json`. Context only; no score uses them.
 - **Open source:** Leaflet, pdf-lib, qrcode, Next.js, React, Tailwind CSS, Lucide, Prisma, SQLite, jose, bcryptjs, Zod, Vitest, tsx.
 - **AI assistance:** code and documentation are written with the help of Claude Code (Anthropic).

@@ -3,6 +3,7 @@
 Slot: 8 min demo, 5 min business, 5 min questions.
 
 ## Before going on stage
+- After pulling the final code, run `npm run db:setup` (or `npm run demo`) once on the demo laptop: the database has new columns and the seed adds `admin1@gmail.com`.
 - Run `npm run preflight -- http://<laptop Wi-Fi address>:3000` on the demo laptop, with the app running. It signs in as every demo account, checks weather, map tiles and the photo model, makes one test scan with its PDF and deletes it. Fix every FAIL; read every WARN. Run it again at the venue.
 - `npm run demo` (sets up the database, builds, starts; first run takes a few minutes). Needs `.env` from `.env.example` with `AUTH_SECRET` set; `GEMINI_API_KEY` is optional, without it scans still work and the assistant uses keyword answers.
 - The build needs free disk space; keep a few GB free.
@@ -14,9 +15,9 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 - No internet: use `/demo`. It needs none except the map background.
 
 ## The morning of the demo: check the live scan
-Smoke exposure comes from the real wind of the past 7 days, so the live result changes from week to week. Before going on, scan the sample burnt-leaf photo on the **Narayanganj** plot (the most exposed demo plot on Dec 16; its result was "chemical injury, do not spray"). On the Savar plot the same photo said "not sure" that day, because the smoke index was 0.33, under the 0.35 block level. If Narayanganj is also "not sure" that morning, say so on stage: the app is reading this week's wind, and the scripted case on `/demo` shows the blocked-spray result.
+Smoke exposure comes from the real wind of the past 7 days, so the live result changes from week to week. Before going on, scan the sample burnt-leaf photo on the **Narayanganj** plot (the most exposed demo plot; it said "chemical injury, do not spray" on Dec 16 and again on Dec 18). On the Savar plot the same photo said "not sure" that day, because the smoke index was 0.33, under the 0.35 block level. If Narayanganj is also "not sure" that morning, say so on stage: the app is reading this week's wind, and the scripted case on `/demo` shows the blocked-spray result.
 
-A photo that has been scanned before is not sent to Gemini again: "How this result was made" then says the analysis was reused. That keeps the scan working if the venue internet is slow. To show a real model call on stage, scan a different photo there from the one you checked with.
+A first-time photo waits for the model: on Dec 18 it took 12.5 s on average and up to 27 s (`data/cost.json`). Keep talking while it works; after 50 s the scan answers "not sure" rather than hang. A photo that has been scanned before is not sent to Gemini again: "How this result was made" then says the analysis was reused. That keeps the scan working if the venue internet is slow. To show a real model call on stage, scan a different photo there from the one you checked with.
 
 ## Demo (8 min)
 | Time | Screen | Say |
@@ -27,8 +28,8 @@ A photo that has been scanned before is not sent to Gemini again: "How this resu
 | 2:30 | `/scan`, Narayanganj plot, live photo | Real scan. Point at "How this result was made". If it says "not sure", that is deliberate. Then tap **বাংলা**: the whole result, with the reasons, is in the farmer's language. |
 | 3:30 | Dashboard | The risk indicator and what it could not check; the map with this hour's wind over the mapped kilns (tap Satellite). Money at stake (example figures on the demo plots, say so), spray weather, the plan with its sources. Ask the assistant in Bangla about brick-kiln smoke; then ask for a dose and show it refusing. |
 | 4:45 | `officer1@gmail.com` | The officer labels a shared scan **before** seeing the app's answer. That is how we will measure it. |
-| 5:30 | Dealer window, then `/data` | Clusters (synthetic data, say so). Pull the insurer feed; show plot codes, no names or places, and the log entry. |
-| 6:45 | `/evaluate`, `/research` | Measured: 6 of 70. Not measured: smoke and metal. Every number links to its code. |
+| 5:30 | Dealer window, then `/data` | Clusters (synthetic data, say so). Pull the insurer feed; show plot codes, no names or places, and the log entry. Point at the insurer example: "an example, not an insurance policy", and crop loss sent as empty with the reason. |
+| 6:45 | `/evaluate`, `/research` | Measured: 6 of 70. Then the evidence table: photo alone 5 of 18, everything 11 of 18, on scenarios we wrote (say "synthetic" first). On `/research`, set the metal calculator (lab over the limit, high-arsenic district) and show it is the same code a scan runs. |
 | 7:30 | Complaint letter, then evidence report | On the pollution result, open the Bangla letter to the Department of Environment: the farmer signs and submits it, the app sends nothing. Then download the report and scan its QR with a phone. |
 
 Before the demo: share one Gazipur scan (tick "Share this result") so the officer has something to label, and issue one insurer key on `/data`.
@@ -37,6 +38,9 @@ Before the demo: share one Gazipur scan (tick "Share this result") so the office
 - **Draw a plot:** Add plot → tap the map to zoom in → "Draw the boundary" → the area is measured.
 - **Neighbours:** tick "Warn neighbouring plots" when logging a spray, or report polluted water; a second farmer account within range sees it without a name.
 - **Field reports:** `field1@gmail.com` files one with location and photo; `officer1@gmail.com` approves it on `/field`; only then do nearby farmers see it.
+- **Field report with a reading:** as `field1@gmail.com`, choose Soil, type a pH, tap "Place on the map" and tap the field; the officer sees the reading and "placed on the map".
+- **Staff accounts:** as `admin1@gmail.com`, `/admin/team`: add a field worker, then switch them off; their next click signs them out.
+- **Field workers label blind too:** `field1@gmail.com` → "Label shared scans blind". Their labels are scored on `/evaluate` but never count as an officer's confirmation.
 - **For partners' AI tools:** `/api/mcp` with the insurer key from `/data` (read-only, same licence and anonymisation).
 
 ## Questions to expect
@@ -50,4 +54,6 @@ Before the demo: share one Gazipur scan (tick "Share this result") so the office
 - **Why did the same photo give a different answer on another plot?** The wind and nearby sources differ. That is the point: the photo alone cannot tell.
 - **Are those factories real?** They are sites mapped in OpenStreetMap. The scripted demo cases use an illustrative kiln. We do not know which sites are operating or what they emit.
 - **Who pays?** Dealers, insurers and NGOs; farmers use it free. Give prices only if we asked buyers.
+- **Is 11 of 18 your accuracy?** No. Those are 18 scenarios we wrote, with the answer chosen by us, run once. They show what each kind of evidence changes in the rules. Field accuracy needs officers' blind labels, which the app collects.
+- **Why does a scan take 10 to 20 seconds?** That is the photo model's answer time, measured: 12.5 s on average on Dec 18. The result page shows how long each step took. If the model is down, backups are tried, all within 50 s.
 - **What if it is wrong?** It never names a chemical, it sends the farmer to an officer, and it records the officer's finding. Officers label scans blind, and `/evaluate` counts how often the app agrees.
