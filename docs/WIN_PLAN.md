@@ -121,6 +121,8 @@ Not taking from the spec, and why:
 - Preflight: every check passes, including the new admin log-in; the test scan was deleted afterwards.
 - Left for the team: `npm run db:setup` on the demo laptop after pulling; preflight there and at the venue; rehearsals; interview answers into the business slide.
 
+**Dec 19 check:** clean clone of the pushed code installs, seeds, passes 217 tests and builds. Final demo check on a copy of the demo database at the Wi-Fi address: every preflight check passed (five role log-ins, weather, both tile sets, main and backup photo models, a live-analysed test scan in 3.8 s, PDF report; the test scan was deleted). `npm run ready` added for the demo laptop; what only the team can finish is in `docs/TEAM_TASKS.md`.
+
 Schedule (build ends Dec 20, 11:59 PM; code freeze Dec 21, 2 PM):
 
 | Day | Build | Team, in parallel |
