@@ -3,7 +3,7 @@
 Slot: 8 min demo, 5 min business, 5 min questions.
 
 ## Before going on stage
-- After pulling the final code, run `npm run db:setup` (or `npm run demo`) once on the demo laptop: the database has new columns and the seed adds `admin1@gmail.com`.
+- After pulling the final code, run `npm run ready` on the demo laptop (checks `.env`, sets up the database, builds). The database has new columns and the seed adds `admin1@gmail.com`. The full list of what only the team can finish is in [TEAM_TASKS.md](TEAM_TASKS.md).
 - Run `npm run preflight -- http://<laptop Wi-Fi address>:3000` on the demo laptop, with the app running. It signs in as every demo account, checks weather, map tiles and the photo model, makes one test scan with its PDF and deletes it. Fix every FAIL; read every WARN. Run it again at the venue.
 - `npm run demo` (sets up the database, builds, starts; first run takes a few minutes). Needs `.env` from `.env.example` with `AUTH_SECRET` set; `GEMINI_API_KEY` is optional, without it scans still work and the assistant uses keyword answers.
 - The build needs free disk space; keep a few GB free.

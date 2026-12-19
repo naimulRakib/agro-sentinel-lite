@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "db:setup": "prisma db push && tsx prisma/seed.ts",
     "postinstall": "prisma generate",
-    "preflight": "node scripts/preflight.mjs"
+    "preflight": "node scripts/preflight.mjs",
+    "ready": "node scripts/ready.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
