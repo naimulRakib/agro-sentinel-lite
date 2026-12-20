@@ -26,3 +26,14 @@ Do not put a price on a slide that nobody agreed to.
 ## 4. Disease naming
 Measured and not good enough (Gemini 6 of 70, our model 27 of 84), so the app names no disease. Improving that needs more labelled field photos and training time, not a code fix, and the app is designed not to depend on it: the spray advice comes from wind, water and survey evidence.
 **Say:** "We measured it, it was not reliable, so we built the product so that it does not need it."
+
+## 5. Rulebook check (read on Dec 20) — decisions for the team
+Checked against the Official Rulebook. Fine: Agro category, SDG targets 2.4, 3.9, 12.4 named, repo created Dec 5 (after Nov 25), public, MIT licence, AI tools and outside APIs listed in the README, AI-made images labelled, 20-minute slot (8 demo, 5 pitch, 5 questions).
+
+Two risks the code cannot fix:
+- **Commit days (rule 5.2: 8 of the 10 build days, Dec 11–20, each coder from their own account).** Commits exist on Dec 14, 15, 16, 17, 18 and 19, and now Dec 20: 7 days at most, because nothing was committed on Dec 11–13. All commits are from one account; any other member who wrote code must push from their own. Do not backdate. Tell the organizers plainly.
+- **Backend code on Dec 5 (rule 5.3).** The first commits on Dec 5 (17:43) contained engine code (plume model, vision-output check, thresholds) before the Dec 11 12:00 start. It was removed at 19:36 the same day (commit d104158) but is still in the public history. Do not rewrite the history; ask the organizers and say what the history holds.
+
+Also: at least two registered members must be physically at BRAC University on Dec 21, or the team is disqualified.
+
+Ask at the 09:00 briefing: may we demo from our own laptop running the app locally, and will there be Wi-Fi? (The rulebook says "live product demo" and "test their live deployment" but names no public address.) Backups if there is no internet: `/demo`, a screen recording of the full demo, and the deck's screenshot slides.
