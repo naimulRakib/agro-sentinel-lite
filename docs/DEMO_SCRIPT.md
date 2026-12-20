@@ -13,6 +13,7 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 - Two browser windows logged in: farmer and dealer. One earlier scan already open as a backup.
 - Judges who want to try it themselves: point them to `/try`.
 - No internet: use `/demo`. It needs none except the map background.
+- Backups: the captioned walkthrough video `docs/video/AgroSentinel-walkthrough.mp4` (3 min 23 s, no sound; talk over it) and the PDF of the deck. Put both on a phone and a USB stick. The run sheet, pitch script and answers are in [PITCH_SCRIPT.md](PITCH_SCRIPT.md).
 
 ## The morning of the demo: check the live scan
 Smoke exposure comes from the real wind of the past 7 days, so the live result changes from week to week. Before going on, scan the sample burnt-leaf photo on the **Narayanganj** plot (the most exposed demo plot; it said "chemical injury, do not spray" on Dec 16 and again on Dec 18). On the Savar plot the same photo said "not sure" that day, because the smoke index was 0.33, under the 0.35 block level. If Narayanganj is also "not sure" that morning, say so on stage: the app is reading this week's wind, and the scripted case on `/demo` shows the blocked-spray result.

@@ -1,6 +1,6 @@
 # Business pitch (5 minutes)
 
-Slides for this pitch: `AgroSentinel-pitch.pptx` (15 slides with speaker notes, same numbers and sources as below, and four slides of app screenshots as a backup for the live demo). Rebuild with `docs/deck/build.js`; the evidence and cost slides read their numbers from `data/ablation.json` and `data/cost.json`. Every number below has a source. Anything unproven is called a plan or an assumption; say it that way on stage.
+Slides for this pitch: `AgroSentinel-pitch.pptx` (13 slides for the opening, the demo map and the 5-minute pitch, then an appendix of app screens as a backup for the live demo; speaker notes carry the script). The word-for-word script with timings, the Demo Day run sheet and the answers to likely questions are in [PITCH_SCRIPT.md](PITCH_SCRIPT.md); this page keeps the sources and the reasoning behind each number. Rebuild with `docs/deck/build.js`; the evidence and cost slides read their numbers from `data/ablation.json` and `data/cost.json`. Every number below has a source. Anything unproven is called a plan or an assumption; say it that way on stage.
 
 ## 1. Problem (0:00 – 1:00)
 - Damage from smoke or contaminated water can look like disease. A farmer who reads it as disease buys a spray that cannot help.
