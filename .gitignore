@@ -8,6 +8,8 @@ next-env.d.ts
 prisma/*.db*
 uploads/
 uploads-smoke/
+uploads-apicheck/
+uploads-manual/
 .DS_Store
 
 # machine learning: environment, images and checkpoints stay local

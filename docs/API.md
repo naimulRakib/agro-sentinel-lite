@@ -561,7 +561,7 @@ Dealer or admin issues a feed key for a partner organisation (shown once).
 }
 ```
 
-**Responses:** `201` Created. Copy the key now · `400` Invalid input · `401` Not signed in, or wrong key · `403` Not allowed for this role · `429` Too many requests; try later
+**Responses:** `201` Created. Copy the key now: only its hash is stored · `400` Invalid input · `401` Not signed in, or wrong key · `403` Not allowed for this role · `429` Too many requests; try later
 
 ### DELETE `/api/partner/keys/{id}`
 

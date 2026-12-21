@@ -1153,11 +1153,22 @@ paths:
                 - "Gazipur"
       responses:
         "201":
-          description: "Created. Copy the key now"
+          description: "Created. Copy the key now: only its hash is stored"
           content:
             "application/json":
               schema:
                 type: "object"
+                required:
+                  - "id"
+                  - "key"
+                properties:
+                  id:
+                    type: "string"
+                    description: "Use with DELETE /api/partner/keys/{id} to revoke"
+                  key:
+                    type: "string"
+                    pattern: "^as_"
+                    description: "Send as the x-api-key header"
         "400":
           "$ref": "#/components/responses/E400"
         "401":

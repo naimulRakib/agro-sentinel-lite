@@ -97,6 +97,8 @@ Every route under `app/api` is documented in OpenAPI 3.1 at `/api/openapi` and c
 
 The same spec is exported as files for tools that import OpenAPI (Postman, Insomnia, other Swagger UIs): [docs/openapi.yaml](docs/openapi.yaml) and [docs/openapi.json](docs/openapi.json). A readable reference for every call, with curl examples, auth, request fields, responses and error codes, is in [docs/API.md](docs/API.md). Regenerate all three with `npm run openapi` after changing a route.
 
+`npm run api-check` (after `npm run build`) calls every documented operation on a throwaway copy and checks the status, content type and JSON shape against the spec, and that every protected call refuses a signed-out request; CI runs it. How to test the API by hand, role by role, in Swagger UI or with curl: [docs/API_TESTING.md](docs/API_TESTING.md).
+
 ## The assistant
 
 The model chooses which tools to call; the tools take no arguments and are bound to the signed-in farmer's plot. Code then checks the answer: a product name or dose replaces the whole answer with a referral, and blocked spraying is stated whenever spraying comes up. The name list is not complete, so this lowers the risk rather than removing it. Limits: 4 tool calls, 20 seconds, 20 questions an hour.
