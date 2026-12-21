@@ -69,7 +69,9 @@ export function fuse(i: FuseInput) {
     detection_scores: {
       biotic: { percentage: pct(scores.biotic) },
       abiotic: { percentage: pct(scores.abiotic) },
-      heavy_metal: { percentage: pct(scores.heavy_metal) },
+      // Always reported, whichever cause is primary: a photo cannot show heavy metals, so this is a
+      // standing warning-sign count, never a soil measurement (lib/engine/metal.ts).
+      heavy_metal: { percentage: pct(scores.heavy_metal), severity: i.metal.severity },
     },
     trace: { biotic: i.biotic.contributions, abiotic: i.abiotic.contributions, heavy_metal: i.metal.contributions, overrides },
   }

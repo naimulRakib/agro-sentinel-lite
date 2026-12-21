@@ -13,6 +13,7 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 - Two browser windows logged in: farmer and dealer. One earlier scan already open as a backup.
 - Judges who want to try it themselves: point them to `/try`.
 - No internet: use `/demo`. It needs none except the map background.
+- On `/scan` itself, above the upload form: three switchable sample results (disease, chemical burn, not sure), each with a heavy-metal status. Good for a quick second pass through all three verdicts without a fresh upload, or as a backup for this step if a live photo is slow.
 - Backups: the captioned walkthrough video `docs/video/AgroSentinel-walkthrough.mp4` (3 min 23 s, no sound; talk over it) and the PDF of the deck. Put both on a phone and a USB stick. The run sheet, pitch script and answers are in [PITCH_SCRIPT.md](PITCH_SCRIPT.md).
 
 ## The morning of the demo: check the live scan

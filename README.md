@@ -112,7 +112,8 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 
 ## AI tools, APIs and libraries
 
-- **AI-generated images:** the two sample leaf pictures in `public/demo_*_leaf.jpg` were made with AI. They are illustrations, not field photos.
+- **AI-generated images:** two of the three sample leaf pictures in `public/demo_*_leaf.jpg` (disease, chemical burn) were made with AI; they are illustrations, not field photos. The third (`demo_unclear_leaf.jpg`, the "not sure" sample) is a real photo from the UCI Rice Leaf Diseases dataset, CC BY 4.0.
+- **Sample results on the scan page:** `/scan` offers three fixed example results (disease, chemical or smoke, not sure) a person can switch between without uploading anything, built from the same scripted inputs and real engine as `/demo`. They are not a live analysis of the pictures shown; a note on the page says so. Every result, scripted or live, also reports a heavy-metal status, because the engine scores all three causes on every scan (`lib/engine/fuse.ts`).
 - **Google Gemini** (optional): reads the leaf photo and answers questions. The photo, the question and the plot's readings (weather, exposure, latest verdict; no name or coordinates) are sent to Google.
 - **Our own classifier:** MobileNetV3-Large (timm, PyTorch) trained on public CC BY 4.0 photos. Measured, found too weak, not used by the app.
 - **Browser speech services:** voice questions use the browser's recogniser, which in Chrome sends audio to Google.

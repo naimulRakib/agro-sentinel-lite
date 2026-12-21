@@ -27,7 +27,7 @@ export interface VerdictInput {
   detection_scores?: {
     biotic?: { percentage: number; disease_name_bn?: string }
     abiotic?: { percentage: number }
-    heavy_metal?: { percentage: number }
+    heavy_metal?: { percentage: number; severity?: 'low' | 'moderate' | 'high' | 'critical' }
   }
   compound_stress?: { detected: boolean; compound_warning_bn?: string } | null
 }
@@ -37,6 +37,13 @@ const CAUSE = {
   abiotic:     { key: 'chem',   name: 'Chemical injury', short: 'Chemical', color: 'var(--chem)',   soft: 'var(--chem-soft)',   edge: '#e6c79b' },
   heavy_metal: { key: 'metal',  name: 'Heavy-metal stress', short: 'Metal', color: 'var(--metal)',  soft: 'var(--metal-soft)',  edge: '#cbc4e6' },
   unknown:     { key: 'none',   name: 'Not sure yet',    short: 'Unclear',  color: 'var(--ink-2)',  soft: 'var(--surface-2)',   edge: 'var(--line-strong)' },
+} as const
+
+const SEVERITY = {
+  low:      { en: 'Low',      bn: 'স্বল্প' },
+  moderate: { en: 'Moderate', bn: 'মাঝারি' },
+  high:     { en: 'High',     bn: 'বেশি' },
+  critical: { en: 'Critical', bn: 'অত্যন্ত বেশি' },
 } as const
 
 const CONFIRM: Record<Cause, string> = {
@@ -70,6 +77,9 @@ export default function ScanVerdict({ result, label = 'Scan result', lang = 'en'
     { cause: 'abiotic' as const,     pct: result.detection_scores?.abiotic?.percentage },
     { cause: 'heavy_metal' as const, pct: result.detection_scores?.heavy_metal?.percentage },
   ]
+  // Shown on every scan, whatever the primary cause: a photo cannot show heavy metals, so this is
+  // always reported as its own status, never folded only into the comparison bars below.
+  const metalSeverity = result.detection_scores?.heavy_metal?.severity
   const suppressed = result.spray_suppressed === true
 
   // Mirrors the server's decision; only the wording depends on the cause.
@@ -130,6 +140,13 @@ export default function ScanVerdict({ result, label = 'Scan result', lang = 'en'
           <h3 className="font-[family-name:var(--font-body)] text-[13px] font-semibold text-[var(--ink-2)]">{t('Evidence for each cause', 'প্রতিটি কারণের প্রমাণ')}</h3>
           <p className="m-0 text-[12px] text-[var(--ink-3)]">{t('Evidence scores, not probabilities. They do not add up to 100%.', 'এগুলো প্রমাণের স্কোর, সম্ভাবনা নয়। যোগফল ১০০% হয় না।')}</p>
         </div>
+        {metalSeverity && (
+          <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px]" style={{ color: 'var(--ink-2)' }}>
+            <span className="cause cause-metal" style={{ padding: '3px 9px', fontSize: 12 }}>{t('Heavy-metal status', 'ভারী ধাতুর অবস্থা')}</span>
+            <b style={{ color: 'var(--metal)' }}>{t(SEVERITY[metalSeverity].en, SEVERITY[metalSeverity].bn)}</b>
+            <span className="text-[12px] text-[var(--ink-3)]">{t('— a count of warning signs on every scan, not a soil test.', '— প্রতিটি স্ক্যানে সতর্ক-সংকেতের গণনা, মাটির পরীক্ষা নয়।')}</span>
+          </p>
+        )}
         <ul className="grid gap-3">
           {scores.map(({ cause: k, pct }) => {
             const s = CAUSE[k]

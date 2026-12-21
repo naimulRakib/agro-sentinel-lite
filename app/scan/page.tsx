@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import ScanExamples from '../components/ScanExamples'
 import ScanForm from '../components/ScanForm'
 import { requireSession } from '@/lib/auth/session'
 import { db } from '@/lib/db'
@@ -17,6 +18,7 @@ export default async function ScanPage() {
     <div className="container-x grid max-w-xl gap-5 py-8">
       <h1 className="section-title">{t('New scan · পাতা পরীক্ষা', 'পাতা পরীক্ষা')}</h1>
       <p className="text-[var(--ink-2)]">{t('One leaf, close up, in daylight. · দিনের আলোতে একটি পাতার কাছ থেকে ছবি তুলুন।', 'দিনের আলোতে একটি পাতার কাছ থেকে ছবি তুলুন।')}</p>
+      <ScanExamples lang={lang} />
       <ScanForm farms={farms} lang={lang} />
     </div>
   )
