@@ -5,7 +5,7 @@ The calls themselves are described in [API.md](API.md) and in the spec ([openapi
 
 ## 1. Automatic checks (about 2 minutes)
 
-Run these from the project folder after any change to a route:
+Run these from the app folder ([agro-sentinel-lite](https://github.com/naimulRakib/agro-sentinel-lite)) after any change to a route:
 
 ```bash
 npm run build        # the checks run against the production build
