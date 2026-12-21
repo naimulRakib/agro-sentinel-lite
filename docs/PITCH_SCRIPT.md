@@ -5,7 +5,7 @@ For the team on stage on 21 December. The slot is 2 min to set up, 8 min live de
 What you need:
 - Slides: [AgroSentinel-pitch.pptx](AgroSentinel-pitch.pptx). Slides 1 to 13 are the talk; the appendix holds backups. The speaker notes carry the same script as below. The PDF copy, [AgroSentinel-pitch.pdf](AgroSentinel-pitch.pdf), is for a venue computer without PowerPoint or Keynote.
 - Demo steps with timings: [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
-- Backup video, 3 min 23 s, captioned, no sound: [video/AgroSentinel-walkthrough.mp4](video/AgroSentinel-walkthrough.mp4). Recorded on 20 Dec from the running app. Re-record with `node scripts/record-walkthrough.mjs <address> --share` against a demo copy.
+- Backup videos, captioned, no sound, the captions written as a script to read aloud (not transcript-style labels) so a presenter can narrate straight off the screen if the room can't hear them, or a judge can read them unaided: [video/AgroSentinel-pitch-3min.mp4](video/AgroSentinel-pitch-3min.mp4) (3 min) and [video/AgroSentinel-pitch-5min.mp4](video/AgroSentinel-pitch-5min.mp4) (5 min). Recorded on 21 Dec from the running app. Re-record with `node scripts/record-pitch-video.mjs <address> --share --cut=3min` (or `--cut=5min`) against a demo copy.
 
 ## Roles
 At least two registered members must be there in person. Decide the names before the day.
