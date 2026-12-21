@@ -96,9 +96,9 @@ async function build() {
   const demo = [
     ['A sample kiln case', '"Do not spray", with every reason and the safety rules that fired'],
     ['Wind replay', '7 days of wind through a published plume model, over mapped kilns'],
-    ['A live scan', 'A leaf photo on a real plot, then the whole result in Bangla'],
+    ['A live scan', 'A leaf photo on a real plot \u2014 or switch between 3 sample results, no upload needed'],
     ['The farmer\u2019s dashboard', 'Risk indicator, spray weather, assistant answering in Bangla'],
-    ['A blind check', 'The officer labels a scan before seeing the app\u2019s answer'],
+    ['A blind check', 'The officer labels a scan blind; anyone can practice the same move on /demo'],
     ['Partners', 'Dealer area view (synthetic data) and the anonymised partner feed'],
     ['What we measured', 'Accuracy, the evidence test and cost; the open scoring rules'],
     ['Evidence for the farmer', 'A Bangla complaint letter and a report anyone can verify'],
@@ -110,7 +110,7 @@ async function build() {
     text(s, t, { x: x + 0.7, y: y + 0.33, w: 3.6, h: 0.5, fontSize: 13, color: INK })
   })
   source(s, 'Backup if the live demo fails: the scripted cases at /demo work offline; a 3-minute recorded walkthrough is in docs/video; appendix slides show the main screens.')
-  s.addNotes('Leave this slide up while the demo laptop is connected. The step-by-step demo script with timings is docs/DEMO_SCRIPT.md. If the venue internet fails: /demo needs none, and the recorded walkthrough is docs/video/AgroSentinel-walkthrough.mp4.')
+  s.addNotes('Leave this slide up while the demo laptop is connected. The step-by-step demo script with timings is docs/DEMO_SCRIPT.md. If the venue internet fails: /demo needs none, and the recorded walkthrough is docs/video/AgroSentinel-walkthrough.mp4. New since yesterday: /scan now has 3 switchable sample results above the upload form (disease, chemical burn, not sure), each reporting a heavy-metal status; and both /demo and that switcher let anyone pick a finding blind first, the same move an officer makes, before seeing what the app said.')
 
   // ───────── Pitch ─────────
   section = 'Pitch'; pres.addSection({ title: section })
@@ -176,7 +176,7 @@ async function build() {
   })
   box(s, 0.6, 4.75, 8.8, 0.38, 'FBE9DA')
   text(s, 'Officers label scans blind. Their labels measure the app and never feed back in as evidence.', { x: 0.8, y: 4.78, w: 8.4, h: 0.32, fontSize: 13, bold: true, color: DARK, valign: 'middle' })
-  s.addNotes('1:40\u20132:10. "This is not a prompt wrapper. Gemini only reports what it sees in the photo. Our own code adds seven days of real wind run through a published plume model, kilns and factories mapped in OpenStreetMap, water tests and the farmer\'s survey. A rules engine with 217 automated tests makes the decision and can block the spray. Officers label scans blind, and those labels measure us; they never feed back as evidence."\n\nIf asked: the assistant also only reads the plot through our tools, and code checks its answers. We trained our own classifier too, measured it, and left it out.')
+  s.addNotes('1:40\u20132:10. "This is not a prompt wrapper. Gemini only reports what it sees in the photo. Our own code adds seven days of real wind run through a published plume model, kilns and factories mapped in OpenStreetMap, water tests and the farmer\'s survey. A rules engine with 217 automated tests makes the decision and can block the spray. Officers label scans blind, and those labels measure us; they never feed back as evidence."\n\nIf asked: the assistant also only reads the plot through our tools, and code checks its answers. We trained our own classifier too, measured it, and left it out. Also worth saying: every scan scores all three causes, so a heavy-metal status is reported even when metal is not the primary one \u2014 nothing is only computed when convenient. And anyone, including a judge, can try the same blind labelling move an officer makes, on /demo, before seeing the app\'s answer.')
 
   s = slide('Light', 'Take the evidence away and the answers get worse')
   const order = ['photo', 'photo_weather', 'photo_plume', 'full_minus_metal', 'full_minus_plume', 'full']
@@ -362,6 +362,18 @@ async function build() {
   text(s, `Measured on ${COST.calls.length} real calls to ${COST.model} on ${COST.ranAt.slice(0, 10)} with public field photos, from the token counts the API returns, at Google list price. Photo analysis only: not hosting, SMS or field checks.`, { x: 0.6, y: 3.9, w: 8.8, h: 0.9, fontSize: 14 })
   source(s, 'Source: npm run cost, data/cost.json (shown on the accuracy page); price list at ai.google.dev/gemini-api/docs/pricing')
   s.addNotes('A scan waits for the model: say so if the live scan takes 10 to 20 seconds. A photo scanned before is not sent again; the result page then says the analysis was reused.')
+
+  s = slide('Light', 'Anyone can try the blind move an officer makes')
+  const pw = shot(s, 'scan-examples-practice.jpg', 0.6, 1.3, 3.85, 'A sample result on the scan page: the chemical-burn case, with a heavy-metal status line and the practice reveal \u2014 \u201cThe app had said smoke or chemical signs\u2026 you disagree\u2026\u201d')
+  const px = 0.9 + pw, pw2 = 9.4 - px
+  text(s, [
+    { text: '/scan\u2019s three sample results, and /demo, both let anyone pick a finding first and reveal the app\u2019s answer after \u2014 the same blind move an officer makes on /officer', options: { bullet: true, breakLine: true } },
+    { text: 'Practice only: run entirely on the page, nothing is sent to the server, never counted on /evaluate', options: { bullet: true, breakLine: true } },
+    { text: '/demo needs no login or plot, so officer and field accounts (who have none of their own) can reach it directly', options: { bullet: true, breakLine: true } },
+    { text: 'Every result, practice or live, also carries the heavy-metal status line shown here \u2014 scored on every scan, not only when metal is the primary cause', options: { bullet: true } },
+  ], { x: px, y: 1.3, w: pw2, h: 3.7, fontSize: 14, paraSpaceAfter: 9 })
+  source(s, 'Screen from the running app, 21 Dec 2026.')
+  s.addNotes('Good to show if a judge asks to try the app themselves, or asks how officer labelling actually works: hand them a phone on /demo and let them pick a finding before you reveal the app\u2019s answer.')
 
   await pres.writeFile({ fileName: OUT })
   // Write the palette into the theme, so PowerPoint's and Keynote's colour pickers offer the deck's colours.
