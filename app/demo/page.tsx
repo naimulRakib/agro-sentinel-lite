@@ -2,6 +2,7 @@ import ScanVerdict from '../components/ScanVerdict'
 import PlumeMap from '../components/PlumeMap'
 import WhyPanel from '../components/WhyPanel'
 import SecondOpinionCard from '../components/SecondOpinionCard'
+import PracticeLabel from '../components/PracticeLabel'
 import { SCENARIOS } from '@/lib/demo/scenarios'
 import { diagnose } from '@/lib/engine/pipeline'
 import { buildReplay } from '@/lib/engine/replay'
@@ -23,6 +24,7 @@ export default function DemoPage() {
             <h2 className="m-0 text-[1.2rem] font-semibold">{s.title}</h2>
             <p className="m-0 text-[14px] text-[var(--ink-2)]">{s.story}</p>
             <ScanVerdict result={verdict} label={`Scan result: ${s.title}`} />
+            <PracticeLabel key={s.id} primaryCause={verdict.primary_cause} spraySuppressed={verdict.spray_suppressed} label={`Practice label: ${s.title}`} />
             <WhyPanel verdict={verdict} sources={exposure.sources} label={`Why this result: ${s.title}`} />
             <SecondOpinionCard opinion={second} label={`Second opinion: ${s.title}`} />
             {s.evidence.sources.length > 0 && <PlumeMap replay={buildReplay(s.evidence.field, s.evidence.sources, s.evidence.weather, s.evidence.now)} label={`Wind replay: ${s.title}`} />}

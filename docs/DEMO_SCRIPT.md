@@ -14,6 +14,7 @@ Slot: 8 min demo, 5 min business, 5 min questions.
 - Judges who want to try it themselves: point them to `/try`.
 - No internet: use `/demo`. It needs none except the map background.
 - On `/scan` itself, above the upload form: three switchable sample results (disease, chemical burn, not sure), each with a heavy-metal status. Good for a quick second pass through all three verdicts without a fresh upload, or as a backup for this step if a live photo is slow.
+- `/demo` has no login or plot requirement, so officer and field accounts (who have no plot of their own) can reach it too. Each of its three scenarios now has a "try it like an officer would" button row: pick a finding, then see what the app said, same move as `/officer`, but practice only — nothing is saved or counted.
 - Backups: the captioned walkthrough video `docs/video/AgroSentinel-walkthrough.mp4` (3 min 23 s, no sound; talk over it) and the PDF of the deck. Put both on a phone and a USB stick. The run sheet, pitch script and answers are in [PITCH_SCRIPT.md](PITCH_SCRIPT.md).
 
 ## The morning of the demo: check the live scan

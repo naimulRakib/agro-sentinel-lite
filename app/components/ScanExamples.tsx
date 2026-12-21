@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import ScanVerdict from './ScanVerdict'
 import SecondOpinionCard from './SecondOpinionCard'
+import PracticeLabel from './PracticeLabel'
 import { SCENARIOS } from '@/lib/demo/scenarios'
 import { diagnose } from '@/lib/engine/pipeline'
 import { pick, type Lang } from '@/lib/i18n/text'
@@ -58,6 +59,7 @@ export default function ScanExamples({ lang = 'en' }: { lang?: Lang }) {
         <p className="m-0 self-center text-[14px] text-[var(--ink-2)]">{scenario.story}</p>
       </div>
       <ScanVerdict result={verdict} label={`${t('Sample result', 'নমুনা ফলাফল')}: ${example.title}`} lang={lang} />
+      <PracticeLabel key={pick_} primaryCause={verdict.primary_cause} spraySuppressed={verdict.spray_suppressed} label={`${t('Practice label', 'অনুশীলন লেবেল')}: ${example.title}`} lang={lang} />
       <SecondOpinionCard opinion={second} label={`${t('Second opinion', 'দ্বিতীয় মতামত')}: ${example.title}`} lang={lang} />
       <p className="m-0 text-[13px] text-[var(--ink-3)]">{t('This is not this photo\u2019s real analysis. For a live result on your own plot, use the form below.', 'এটি এই ছবির আসল বিশ্লেষণ নয়। নিজের জমির আসল ফলাফলের জন্য নিচের ফর্মটি ব্যবহার করুন।')}</p>
     </section>
