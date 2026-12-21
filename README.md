@@ -95,6 +95,8 @@ The model only reports whether the image is a rice leaf, how scorched it looks, 
 
 Every route under `app/api` is documented in OpenAPI 3.1 at `/api/openapi` and can be called from Swagger UI at `/api-docs` (linked in the footer). Sign in on that page with `POST /api/auth/login` and a demo login; the browser keeps the session cookie for the other calls. Partner calls take an `x-api-key` header, pasted under *Authorize*. Request bodies are generated from the same Zod schemas the routes validate with (`lib/openapi.ts`), and a test fails if a route or method is added without being documented (`lib/__tests__/openapi.test.ts`). Swagger UI is served from `public/swagger-ui`, so the page works without internet. Calls change the database the page is served from, so use a demo copy.
 
+The same spec is exported as files for tools that import OpenAPI (Postman, Insomnia, other Swagger UIs): [docs/openapi.yaml](docs/openapi.yaml) and [docs/openapi.json](docs/openapi.json). A readable reference for every call, with curl examples, auth, request fields, responses and error codes, is in [docs/API.md](docs/API.md). Regenerate all three with `npm run openapi` after changing a route.
+
 ## The assistant
 
 The model chooses which tools to call; the tools take no arguments and are bound to the signed-in farmer's plot. Code then checks the answer: a product name or dose replaces the whole answer with a referral, and blocked spraying is stated whenever spraying comes up. The name list is not complete, so this lowers the risk rather than removing it. Limits: 4 tool calls, 20 seconds, 20 questions an hour.

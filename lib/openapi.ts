@@ -133,10 +133,10 @@ export function openApiSpec(): Json {
       '/api/account/export': { get: { tags: ['Account'], summary: 'Download everything the app holds about you, as JSON', security: signedIn, responses: { 200: { description: 'Your data', content: json({ type: 'object' }) }, ...errors(401, 404) } } },
 
       '/api/admin/team': {
-        get: { tags: ['Admin'], summary: 'List field and officer accounts', security: signedIn, responses: { 200: { description: 'Staff', content: json({ type: 'object', properties: { staff: { type: 'array', items: { type: 'object' } } } }) }, ...errors(401, 403) } },
-        post: { tags: ['Admin'], summary: 'Create a field worker or officer account', security: signedIn, requestBody: { required: true, content: json(staffSchema) }, responses: { 201: { description: 'Created', content: json({ type: 'object' }) }, ...errors(400, 401, 403, 409) } },
+        get: { tags: ['Admin'], summary: 'List field and officer accounts (admin only)', description: 'Switched-off accounts last, newest first.', security: signedIn, responses: { 200: { description: 'Staff', content: json({ type: 'object', required: ['staff'], properties: { staff: { type: 'array', items: ref('Staff') } } }) }, ...errors(401, 403) } },
+        post: { tags: ['Admin'], summary: 'Create a field worker or officer account (admin only)', description: 'The admin hands the password over in person. 409 means the email is already registered.', security: signedIn, requestBody: { required: true, content: json(staffSchema, { email: 'field2@gmail.com', name: 'Field Worker Two', role: 'field', district: 'Gazipur', password: '12345678' }) }, responses: { 201: { description: 'Created', content: json({ type: 'object', required: ['id'], properties: { id: { type: 'string' } } }) }, ...errors(400, 401, 403, 409) } },
       },
-      '/api/admin/team/{id}': { patch: { tags: ['Admin'], summary: 'Switch a staff account on or off', security: signedIn, parameters: [idParam('User')], requestBody: { required: true, content: json({ type: 'object', required: ['active'], properties: { active: { type: 'boolean' } } }) }, responses: { ...ok(), ...errors(400, 401, 403, 404) } } },
+      '/api/admin/team/{id}': { patch: { tags: ['Admin'], summary: 'Switch a staff account on or off (admin only)', description: 'Switching off also ends that account\'s sessions. Only field and officer accounts can be switched.', security: signedIn, parameters: [idParam('User')], requestBody: { required: true, content: json({ type: 'object', required: ['active'], properties: { active: { type: 'boolean' } } }) }, responses: { ...ok(), ...errors(400, 401, 403, 404) } } },
 
       '/api/health': { get: { tags: ['System'], summary: 'Liveness: the server and its database answer', responses: { 200: { description: 'Up', content: json(ref('Ok')) }, 503: { description: 'Database unreachable', content: json({ type: 'object', properties: { ok: { const: false } } }) } } } },
       '/api/openapi': { get: { tags: ['System'], summary: 'This document', responses: { 200: { description: 'OpenAPI 3.1', content: json({ type: 'object' }) } } } },
@@ -150,6 +150,15 @@ export function openApiSpec(): Json {
       schemas: {
         Ok: { type: 'object', properties: { ok: { type: 'boolean', const: true } } },
         Error: { type: 'object', required: ['error'], properties: { error: { type: 'string', examples: ['invalid', 'unauthorised', 'forbidden', 'not_found', 'rate'] } } },
+        Staff: {
+          type: 'object',
+          description: 'A field or officer account, as listed to an admin. No password hash.',
+          properties: {
+            id: { type: 'string' }, email: { type: 'string', format: 'email' }, name: { type: 'string' },
+            role: { type: 'string', enum: ['field', 'officer'] }, district: { type: ['string', 'null'] },
+            disabledAt: { type: ['string', 'null'], format: 'date-time', description: 'Set when switched off' }, createdAt: { type: 'string', format: 'date-time' },
+          },
+        },
         Role: { type: 'object', properties: { role: { type: 'string', enum: ['farmer', 'field', 'dealer', 'officer', 'admin'] } } },
         Farm: {
           type: 'object',

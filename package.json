@@ -10,6 +10,7 @@
     "demo": "npm run db:setup && npm run build && next start",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
+    "openapi": "tsx scripts/export-openapi.ts",
     "eval": "tsx --env-file=.env --conditions=react-server scripts/eval.ts",
     "ablation": "tsx scripts/ablation.ts",
     "cost": "tsx --env-file=.env --conditions=react-server scripts/cost.ts",
