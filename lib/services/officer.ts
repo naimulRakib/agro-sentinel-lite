@@ -2,11 +2,8 @@ import 'server-only'
 import { db } from '../db'
 import type { Session } from '../auth/token'
 
-/** An officer may also find the crop healthy, or be unable to tell. */
-export const CAUSES = ['biotic', 'abiotic', 'heavy_metal', 'healthy', 'unclear'] as const
-export type Cause = (typeof CAUSES)[number]
-export const METHODS = ['field_visual', 'officer_visit', 'lab_test'] as const
-export type Method = (typeof METHODS)[number]
+import { CAUSES, METHODS, type Cause, type Method } from './labels'
+export { CAUSES, METHODS, type Cause, type Method }
 
 export const isOfficer = (role: string) => role === 'officer' || role === 'admin'
 /** Field workers label shared scans blind too. Their labels are scored on /evaluate but are not an officer's confirmation. */

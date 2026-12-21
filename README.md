@@ -91,6 +91,10 @@ The model only reports whether the image is a rice leaf, how scorched it looks, 
 | `lib/auth`, `app/api` | Sessions and API routes |
 | `prisma` | Schema and demo seed |
 
+## API
+
+Every route under `app/api` is documented in OpenAPI 3.1 at `/api/openapi` and can be called from Swagger UI at `/api-docs` (linked in the footer). Sign in on that page with `POST /api/auth/login` and a demo login; the browser keeps the session cookie for the other calls. Partner calls take an `x-api-key` header, pasted under *Authorize*. Request bodies are generated from the same Zod schemas the routes validate with (`lib/openapi.ts`), and a test fails if a route or method is added without being documented (`lib/__tests__/openapi.test.ts`). Swagger UI is served from `public/swagger-ui`, so the page works without internet. Calls change the database the page is served from, so use a demo copy.
+
 ## The assistant
 
 The model chooses which tools to call; the tools take no arguments and are bound to the signed-in farmer's plot. Code then checks the answer: a product name or dose replaces the whole answer with a referral, and blocked spraying is stated whenever spraying comes up. The name list is not complete, so this lowers the risk rather than removing it. Limits: 4 tool calls, 20 seconds, 20 questions an hour.
@@ -125,5 +129,5 @@ Hashed passwords, signed HTTP-only session cookies, ownership checks on every re
 - **Satellite background on maps:** Esri World Imagery tiles (Esri, Maxar, Earthstar Geographics), shown with that credit.
 - **Backup photo models:** if the main Gemini model fails twice, `gemini-3.1-flash-lite` and then `gemini-2.5-flash` are tried (`GEMINI_FALLBACK_MODELS`). All attempts share a 50 s budget, so a scan always answers before the scan form gives up (as "not sure" if the photo could not be analysed). The result page names the model that answered; measured accuracy is for the main model only.
 - **Published measurements shown on `/research`:** soil metal averages from Mizan et al. 2023 (Heliyon, doi:10.1016/j.heliyon.2023.e13856) and Ahmed et al. 2022 (Toxicology Reports, doi:10.1016/j.toxrep.2022.03.009), in `data/literature/heavy_metals_bd.json`. Context only; no score uses them.
-- **Open source:** Leaflet, pdf-lib, qrcode, Next.js, React, Tailwind CSS, Lucide, Prisma, SQLite, jose, bcryptjs, Zod, Vitest, tsx.
+- **Open source:** Leaflet, pdf-lib, qrcode, Next.js, React, Tailwind CSS, Lucide, Prisma, SQLite, jose, bcryptjs, Zod, Vitest, tsx, Swagger UI (Apache-2.0, `swagger-ui-dist` 5.36.0; script and licence in `public/swagger-ui/`, styles in `app/api-docs/`).
 - **AI assistance:** code and documentation are written with the help of Claude Code (Anthropic).

@@ -151,7 +151,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="grid gap-1.5 text-sm text-[var(--ink-2)] md:justify-items-end md:text-right">
               <p className="font-semibold text-[var(--ink)]">Built for Aethermind 2026</p>
               <p>Team Green Hydra</p>
-              <p><Link href="/research">How it decides</Link> · <Link href="/data">Data for partners</Link></p>
+              <p><Link href="/research">How it decides</Link> · <Link href="/data">Data for partners</Link> · <Link href="/api-docs">API</Link></p>
             </div>
           </div>
           <div className="border-t border-[var(--line)] bg-[var(--paper)]">
